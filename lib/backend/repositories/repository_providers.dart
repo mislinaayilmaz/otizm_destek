@@ -1,0 +1,69 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:otizm_destek/backend/config/app_config.dart';
+import 'package:otizm_destek/backend/firebase/firebase_auth_repository.dart';
+import 'package:otizm_destek/backend/firebase/firestore_activity_repository.dart';
+import 'package:otizm_destek/backend/firebase/firestore_child_repository.dart';
+import 'package:otizm_destek/backend/firebase/firestore_refs.dart';
+import 'package:otizm_destek/backend/firebase/firestore_schedule_repository.dart';
+import 'package:otizm_destek/backend/mock/mock_activity_repository.dart';
+import 'package:otizm_destek/backend/mock/mock_auth_repository.dart';
+import 'package:otizm_destek/backend/mock/mock_child_repository.dart';
+import 'package:otizm_destek/backend/mock/mock_database.dart';
+import 'package:otizm_destek/backend/mock/mock_schedule_repository.dart';
+
+import 'activity_repository.dart';
+import 'auth_repository.dart';
+import 'child_repository.dart';
+import 'schedule_repository.dart';
+
+// Uygulamanın geri kalanı yalnızca soyut repository'leri tanır.
+// Hangi uygulamanın kullanılacağına burada, AppConfig.backend'e göre karar verilir.
+
+final mockDatabaseProvider = Provider<MockDatabase>(
+  (ref) => MockDatabase.seeded(),
+);
+
+final firestoreRefsProvider = Provider<FirestoreRefs>(
+  (ref) => FirestoreRefs(FirebaseFirestore.instance),
+);
+
+final authRepositoryProvider = Provider<AuthRepository>(
+  (ref) => switch (AppConfig.backend) {
+    Backend.mock => MockAuthRepository(ref.watch(mockDatabaseProvider)),
+    Backend.firebase => FirebaseAuthRepository(
+      FirebaseAuth.instance,
+      ref.watch(firestoreRefsProvider),
+    ),
+  },
+);
+
+final childRepositoryProvider = Provider<ChildRepository>(
+  (ref) => switch (AppConfig.backend) {
+    Backend.mock => MockChildRepository(ref.watch(mockDatabaseProvider)),
+    Backend.firebase => FirestoreChildRepository(
+      ref.watch(firestoreRefsProvider),
+      FirebaseAuth.instance,
+    ),
+  },
+);
+
+final scheduleRepositoryProvider = Provider<ScheduleRepository>(
+  (ref) => switch (AppConfig.backend) {
+    Backend.mock => MockScheduleRepository(ref.watch(mockDatabaseProvider)),
+    Backend.firebase => FirestoreScheduleRepository(
+      ref.watch(firestoreRefsProvider),
+    ),
+  },
+);
+
+final activityRepositoryProvider = Provider<ActivityRepository>(
+  (ref) => switch (AppConfig.backend) {
+    Backend.mock => MockActivityRepository(ref.watch(mockDatabaseProvider)),
+    Backend.firebase => FirestoreActivityRepository(
+      ref.watch(firestoreRefsProvider),
+    ),
+  },
+);

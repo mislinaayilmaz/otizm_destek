@@ -13,6 +13,7 @@ class LocalStorage {
   static const _deviceModeKey = 'device_mode';
   static const _pairedChildKey = 'paired_child_id';
   static const _parentPinKey = 'parent_pin';
+  static const _biometricKey = 'biometric_enabled';
   static const _usagePrefix = 'usage_minutes_';
 
   DeviceMode get deviceMode {
@@ -37,6 +38,12 @@ class LocalStorage {
       _prefs.getString(_parentPinKey) ?? AppConfig.defaultParentPin;
 
   Future<void> setParentPin(String pin) => _prefs.setString(_parentPinKey, pin);
+
+  /// Ebeveyn alanı Face ID ile mi açılsın? Kapalıysa yalnızca PIN sorulur.
+  bool get biometricEnabled => _prefs.getBool(_biometricKey) ?? true;
+
+  Future<void> setBiometricEnabled(bool enabled) =>
+      _prefs.setBool(_biometricKey, enabled);
 
   /// O gün çocuk modunda geçen dakika (ekran süresi sınırı için).
   int usedMinutesOn(DateTime day) => _prefs.getInt(_usageKey(day)) ?? 0;

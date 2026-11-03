@@ -4,35 +4,122 @@ import 'package:go_router/go_router.dart';
 import 'package:otizm_destek/backend/models/activity_type.dart';
 
 import 'package:otizm_destek/frontend/routes.dart';
+import 'package:otizm_destek/frontend/theme/app_colors.dart';
+import 'package:otizm_destek/frontend/theme/ui_constants.dart';
 
 import 'activity_scope.dart';
 
-/// Tüm çocuk etkinlik ekranlarının ortak iskeleti.
+/// Tüm çocuk ekranlarının ortak iskeleti.
 ///
-/// Her etkinlikte başlık ve geri butonu aynı yerde durur (öngörülebilirlik),
-/// ve ekran otomatik olarak [ActivityScope] ile izlenir.
+/// Geri düğmesi ve başlık her ekranda aynı yerde durur (öngörülebilirlik).
+/// [trackAs] verilirse ekran [ActivityScope] ile izlenir: ebeveyn "şu an ne
+/// yapıyor" bilgisini görür ve çıkışta oturum kaydedilir.
 class ChildPage extends StatelessWidget {
-  const ChildPage({super.key, required this.activity, required this.body});
+  const ChildPage({
+    super.key,
+    required this.title,
+    required this.emoji,
+    required this.body,
+    this.trackAs,
+    this.trailing,
+  });
 
-  final ActivityType activity;
+  /// Bir ana bölümün sayfası: başlık ve emoji bölümden gelir, izlenir.
+  ChildPage.activity(
+    ActivityType activity, {
+    super.key,
+    required this.body,
+    this.trailing,
+  }) : title = activity.label,
+       emoji = activity.emoji,
+       trackAs = activity;
+
+  final String title;
+  final String emoji;
   final Widget body;
+  final ActivityType? trackAs;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
-    return ActivityScope(
-      activity: activity,
-      child: Scaffold(
-        appBar: AppBar(
-          toolbarHeight: 72,
-          leading: IconButton(
-            iconSize: 36,
-            tooltip: 'Ana ekran',
-            icon: const Icon(Icons.home_rounded),
-            onPressed: () => context.go(Routes.childHome),
-          ),
-          title: Text('${activity.emoji}  ${activity.label}'),
+    final page = Scaffold(
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.md,
+                AppSpacing.sm,
+                AppSpacing.md,
+                AppSpacing.sm,
+              ),
+              child: Row(
+                children: [
+                  ChildRoundButton(
+                    icon: Icons.arrow_back_rounded,
+                    label: 'Geri',
+                    onTap: () => context.canPop()
+                        ? context.pop()
+                        : context.go(Routes.childHome),
+                  ),
+                  Expanded(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        '$emoji  $title',
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.titleLarge,
+                        maxLines: 1,
+                      ),
+                    ),
+                  ),
+                  trailing ?? const SizedBox(width: ChildUi.minTouchSize),
+                ],
+              ),
+            ),
+            Expanded(child: body),
+          ],
         ),
-        body: SafeArea(top: false, child: body),
+      ),
+    );
+    final activity = trackAs;
+    return activity == null
+        ? page
+        : ActivityScope(activity: activity, child: page);
+  }
+}
+
+/// Çocuk ekranlarındaki yuvarlak, beyaz ikon düğmesi (geri, tekrar dinle…).
+class ChildRoundButton extends StatelessWidget {
+  const ChildRoundButton({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: label,
+      child: Material(
+        color: AppColors.childSurface,
+        shape: const CircleBorder(),
+        elevation: 0,
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onTap,
+          child: SizedBox.square(
+            dimension: ChildUi.minTouchSize,
+            child: Icon(icon, size: 32, color: AppColors.childText),
+          ),
+        ),
       ),
     );
   }

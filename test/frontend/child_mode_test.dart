@@ -1,0 +1,87 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:otizm_destek/backend/repositories/repository_providers.dart';
+
+import 'test_app.dart';
+
+const childDevice = {'device_mode': 'child', 'paired_child_id': 'child_demo'};
+
+void main() {
+  testWidgets('modunu seç: "Üzgün" Bulut ile sohbeti o duyguyla başlatır', (
+    tester,
+  ) async {
+    final (container, device) = await pumpApp(tester, prefs: childDevice);
+
+    await tester.tap(find.text('Üzgün'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Üzgün hissettiğini söyledin'), findsOneWidget);
+    expect(device.speech.spoken.single, contains('Üzgün hissettiğini'));
+    expect(find.text('🫧  Birlikte nefes alalım'), findsOneWidget);
+
+    // Seçilen duygu ebeveyn raporundaki duygu günlüğüne yazılır.
+    final emotions = container
+        .read(mockDatabaseProvider)
+        .emotions['child_demo']!;
+    expect(emotions.last.emotion.label, 'Üzgün');
+  });
+
+  testWidgets('konuşamayan çocuk resimli cevapla sohbet edebilir', (
+    tester,
+  ) async {
+    final (_, device) = await pumpApp(tester, prefs: childDevice);
+    await openSection(tester, 'Konuşalım');
+
+    await tester.tap(find.text('Korkuyorum'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sen: Korkuyorum'), findsOneWidget);
+    expect(device.speech.spoken.last, contains('güvendesin'));
+  });
+
+  testWidgets('oyunlar: altı oyun listelenir ve oyun yönergeyle açılır', (
+    tester,
+  ) async {
+    final (_, device) = await pumpApp(tester, prefs: childDevice);
+    await openSection(tester, 'Oyunlar');
+
+    for (final title in [
+      'Aynısını Bul',
+      'Renkler',
+      'Duygular',
+      'Sayalım',
+      'Sırala',
+      'Hafıza',
+    ]) {
+      expect(find.text(title), findsOneWidget, reason: title);
+    }
+    await tester.tap(find.text('Renkler'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('olanı bul'), findsOneWidget);
+    expect(device.speech.spoken.last, contains('olanı bul'));
+  });
+
+  testWidgets('videolar listelenir', (tester) async {
+    await pumpApp(tester, prefs: childDevice);
+    await openSection(tester, 'Videolar');
+    expect(find.text('Ellerimizi Yıkayalım'), findsOneWidget);
+    expect(find.text('Dişlerimizi Fırçalayalım'), findsOneWidget);
+  });
+
+  testWidgets('telsiz: basılı tutup bırakınca mesaj gönderilir', (
+    tester,
+  ) async {
+    final (container, _) = await pumpApp(tester, prefs: childDevice);
+    await openSection(tester, 'Telsiz');
+
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.text('Basılı tut ve konuş')) - const Offset(0, 80),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    await gesture.up();
+    await tester.pumpAndSettle();
+
+    final messages = container
+        .read(mockDatabaseProvider)
+        .voiceMessages['child_demo']!;
+    expect(messages.single.from.name, 'child');
+  });
+}

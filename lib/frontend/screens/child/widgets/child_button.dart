@@ -34,7 +34,7 @@ class ChildButton extends StatelessWidget {
             children: [
               Icon(icon, size: 32),
               const SizedBox(width: AppSpacing.sm),
-              Text(label),
+              Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
             ],
           );
 

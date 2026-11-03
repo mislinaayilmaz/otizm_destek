@@ -4,8 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:otizm_destek/backend/repositories/repository_providers.dart';
 import 'package:otizm_destek/backend/state/auth_controller.dart';
-
-import 'package:otizm_destek/frontend/routes.dart';
+import 'package:otizm_destek/backend/state/data_providers.dart';
 
 class AddChildScreen extends ConsumerStatefulWidget {
   const AddChildScreen({super.key});
@@ -78,7 +77,8 @@ class _AddChildScreenState extends ConsumerState<AddChildScreen> {
         ],
       ),
     );
-    if (mounted) context.pushReplacement(Routes.childDetail(child.id));
+    ref.read(selectedChildIdProvider.notifier).select(child.id);
+    if (mounted) context.pop();
   }
 
   @override

@@ -1,0 +1,94 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:otizm_destek/backend/local/local_storage.dart';
+import 'package:otizm_destek/backend/models/child_settings.dart';
+import 'package:otizm_destek/backend/repositories/repository_providers.dart';
+import 'package:otizm_destek/backend/services/biometric_service.dart';
+import 'package:otizm_destek/backend/services/listening_service.dart';
+import 'package:otizm_destek/backend/services/notification_service.dart';
+import 'package:otizm_destek/backend/services/speech_service.dart';
+import 'package:otizm_destek/backend/services/voice_audio_service.dart';
+import 'package:otizm_destek/frontend/app.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// Testlerde cihaza bağlı servislerin yerine geçen sahteler.
+class TestDevice {
+  final biometric = FakeBiometricAuth();
+  final speech = DebugSpeechService();
+  final notifier = FakeAlertNotifier();
+  final player = FakeVoicePlayer();
+}
+
+/// Uygulamayı demo verisiyle açar. Ekran süresi kısıtı testin saatinden
+/// bağımsız olsun diye demo çocuğun kullanım saatleri 0–24 yapılır.
+Future<(ProviderContainer, TestDevice)> pumpApp(
+  WidgetTester tester, {
+  Map<String, Object> prefs = const {},
+  TestDevice? device,
+  bool phoneSize = true,
+}) async {
+  SharedPreferences.setMockInitialValues(prefs);
+  final storage = LocalStorage(await SharedPreferences.getInstance());
+  final fakes = device ?? TestDevice();
+  final container = ProviderContainer(
+    overrides: [
+      localStorageProvider.overrideWithValue(storage),
+      biometricAuthProvider.overrideWithValue(fakes.biometric),
+      speechServiceProvider.overrideWithValue(fakes.speech),
+      listeningServiceProvider.overrideWithValue(UnavailableListeningService()),
+      voiceRecorderProvider.overrideWithValue(FakeVoiceRecorder()),
+      voicePlayerProvider.overrideWithValue(fakes.player),
+      alertNotifierProvider.overrideWithValue(fakes.notifier),
+    ],
+  );
+  addTearDown(container.dispose);
+  await container
+      .read(childRepositoryProvider)
+      .updateSettings(
+        'child_demo',
+        const ChildSettings(allowedFromHour: 0, allowedToHour: 24),
+      );
+
+  // Telefon boyutunda çiz (iPhone 16/17 Pro: 402 × 874 nokta).
+  // Simülatörde çalışan ekran turunda gerçek ekran boyutu kullanılır.
+  if (phoneSize) {
+    tester.view.physicalSize = const Size(1206, 2622);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+  }
+
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: const OtizmDestekApp(),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return (container, fakes);
+}
+
+/// Demo ebeveyn hesabıyla giriş yapar (kilit ekranına kadar).
+Future<void> signInAsDemoParent(WidgetTester tester) async {
+  await tester.tap(find.text('Ebeveyn telefonu'));
+  await tester.pumpAndSettle();
+  await tester.enterText(find.byType(TextField).at(0), 'demo@otizm.app');
+  await tester.enterText(find.byType(TextField).at(1), '123456');
+  await tester.tap(find.text('Giriş yap'));
+  await tester.pumpAndSettle();
+}
+
+/// Ana ekranda aşağıda kalan bir bölüm kartına kaydırıp dokunur.
+Future<void> openSection(WidgetTester tester, String label) async {
+  final scrollable = find.byType(Scrollable).first;
+  await tester.scrollUntilVisible(
+    find.text(label),
+    200,
+    scrollable: scrollable,
+  );
+  // Kart alttaki Sakinleş/Yardım çubuğunun arkasında kalmasın.
+  await tester.drag(scrollable, const Offset(0, -160));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(label));
+  await tester.pumpAndSettle();
+}

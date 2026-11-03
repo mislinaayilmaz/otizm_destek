@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 
 import 'package:otizm_destek/backend/config/app_config.dart';
 
+import 'package:otizm_destek/frontend/theme/app_colors.dart';
+import 'package:otizm_destek/frontend/theme/ui_constants.dart';
+
 /// Rakam tuşları ve dolan noktalarla PIN girişi.
 class PinPad extends StatefulWidget {
   const PinPad({super.key, required this.onCompleted, this.errorText});
@@ -34,11 +37,12 @@ class _PinPadState extends State<PinPad> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-
     Widget key(String digit) => _PinKey(
       onPressed: () => _press(digit),
-      child: Text(digit, style: const TextStyle(fontSize: 24)),
+      child: Text(
+        digit,
+        style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w500),
+      ),
     );
 
     return Column(
@@ -48,23 +52,28 @@ class _PinPadState extends State<PinPad> {
           mainAxisSize: MainAxisSize.min,
           children: [
             for (var i = 0; i < AppConfig.pinLength; i++)
-              Container(
-                margin: const EdgeInsets.all(8),
-                width: 16,
-                height: 16,
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 150),
+                margin: const EdgeInsets.all(AppSpacing.sm),
+                width: 14,
+                height: 14,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: i < _pin.length ? colors.primary : null,
-                  border: Border.all(color: colors.primary, width: 2),
+                  color: i < _pin.length ? AppColors.primary : AppColors.border,
                 ),
               ),
           ],
         ),
         SizedBox(
-          height: 24,
-          child: widget.errorText == null
-              ? null
-              : Text(widget.errorText!, style: TextStyle(color: colors.error)),
+          height: 28,
+          child: Center(
+            child: widget.errorText == null
+                ? null
+                : Text(
+                    widget.errorText!,
+                    style: const TextStyle(color: AppColors.danger),
+                  ),
+          ),
         ),
         for (final row in const [
           ['1', '2', '3'],
@@ -78,10 +87,11 @@ class _PinPadState extends State<PinPad> {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const SizedBox(width: 72, height: 72),
+            const SizedBox(width: 80, height: 80),
             key('0'),
             _PinKey(
               onPressed: _backspace,
+              color: Colors.transparent,
               child: const Icon(Icons.backspace_outlined),
             ),
           ],
@@ -92,25 +102,27 @@ class _PinPadState extends State<PinPad> {
 }
 
 class _PinKey extends StatelessWidget {
-  const _PinKey({required this.onPressed, required this.child});
+  const _PinKey({
+    required this.onPressed,
+    required this.child,
+    this.color = AppColors.surfaceMuted,
+  });
 
   final VoidCallback onPressed;
   final Widget child;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(4),
-      child: SizedBox(
-        width: 64,
-        height: 64,
-        child: OutlinedButton(
-          onPressed: onPressed,
-          style: OutlinedButton.styleFrom(
-            shape: const CircleBorder(),
-            padding: EdgeInsets.zero,
-          ),
-          child: child,
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      child: Material(
+        color: color,
+        shape: const CircleBorder(),
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onPressed,
+          child: SizedBox.square(dimension: 64, child: Center(child: child)),
         ),
       ),
     );

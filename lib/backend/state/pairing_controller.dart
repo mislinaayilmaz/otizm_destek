@@ -17,6 +17,13 @@ class PairingController extends Notifier<String?> {
     return true;
   }
 
+  /// Aynı telefonda ebeveynden çocuk moduna geçerken: kod gerekmez, çünkü
+  /// ebeveyn bu çocuğun zaten sahibidir.
+  Future<void> useChildOnThisDevice(String childId) async {
+    await ref.read(localStorageProvider).setPairedChildId(childId);
+    state = childId;
+  }
+
   Future<void> unpair() async {
     await ref.read(localStorageProvider).setPairedChildId(null);
     state = null;

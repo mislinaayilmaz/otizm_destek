@@ -12,7 +12,7 @@ class BigCardButton extends StatelessWidget {
     required this.emoji,
     required this.label,
     required this.onTap,
-    this.color = AppColors.calmBlue,
+    this.color = AppColors.sky,
     this.emojiSize = 56,
   });
 
@@ -58,15 +58,19 @@ class BigCardButton extends StatelessWidget {
                   ),
                   if (label.isNotEmpty) ...[
                     const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      label,
-                      textAlign: TextAlign.center,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.childText,
+                    // Dar kartta kelime ortadan bölünmesin ("İstiyoru-m");
+                    // etiket tek satırda kalır, gerekirse küçülür.
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        label,
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.childText,
+                        ),
                       ),
                     ),
                   ],

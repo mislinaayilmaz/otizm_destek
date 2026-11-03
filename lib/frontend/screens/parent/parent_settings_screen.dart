@@ -3,50 +3,175 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:otizm_destek/backend/local/local_storage.dart';
 import 'package:otizm_destek/backend/models/device_mode.dart';
+import 'package:otizm_destek/backend/services/biometric_service.dart';
 import 'package:otizm_destek/backend/state/auth_controller.dart';
+import 'package:otizm_destek/backend/state/data_providers.dart';
 import 'package:otizm_destek/backend/state/device_mode_controller.dart';
+import 'package:otizm_destek/backend/state/parent_lock_controller.dart';
 
+import 'package:otizm_destek/frontend/theme/app_colors.dart';
+import 'package:otizm_destek/frontend/theme/ui_constants.dart';
 import 'package:otizm_destek/frontend/widgets/widgets.dart';
 
-class ParentSettingsScreen extends ConsumerWidget {
+class ParentSettingsScreen extends ConsumerStatefulWidget {
   const ParentSettingsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final parent = ref.watch(authControllerProvider);
+  ConsumerState<ParentSettingsScreen> createState() =>
+      _ParentSettingsScreenState();
+}
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('Ayarlar')),
-      body: ListView(
+class _ParentSettingsScreenState extends ConsumerState<ParentSettingsScreen> {
+  late bool _biometric = ref.read(localStorageProvider).biometricEnabled;
+
+  Future<void> _toggleBiometric(bool enable) async {
+    if (enable) {
+      // Açarken Face ID'nin gerçekten çalıştığını doğrula.
+      final ok = await ref
+          .read(biometricAuthProvider)
+          .authenticate('Face ID ile kilidi açmayı etkinleştirin');
+      if (!ok) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                'Face ID doğrulanamadı. Cihaz ayarlarından Face ID\'yi kontrol edin.',
+              ),
+            ),
+          );
+        }
+        return;
+      }
+    }
+    await ref.read(localStorageProvider).setBiometricEnabled(enable);
+    setState(() => _biometric = enable);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final parent = ref.watch(authControllerProvider);
+    final child = ref.watch(selectedChildProvider);
+    final initial = (parent?.name.isNotEmpty ?? false) ? parent!.name[0] : '?';
+
+    return SafeArea(
+      child: ListView(
+        padding: AppSpacing.page,
         children: [
-          ListTile(
-            leading: const Icon(Icons.person_outline),
-            title: Text(parent?.name ?? ''),
-            subtitle: Text(parent?.email ?? ''),
-          ),
-          const Divider(),
-          ListTile(
-            leading: const Icon(Icons.pin_outlined),
-            title: const Text('Ebeveyn PIN\'ini değiştir'),
-            subtitle: const Text('Çocuk modundan çıkarken sorulur'),
-            onTap: () => showDialog<void>(
-              context: context,
-              builder: (_) => const _ChangePinDialog(),
+          Text('Ayarlar', style: text.displaySmall),
+          const SizedBox(height: AppSpacing.lg),
+          AppCard(
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 28,
+                  backgroundColor: AppColors.primarySoft,
+                  child: Text(
+                    initial.toUpperCase(),
+                    style: text.titleLarge?.copyWith(color: AppColors.primary),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(parent?.name ?? '', style: text.titleMedium),
+                      Text(parent?.email ?? '', style: text.bodyMedium),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
-          ListTile(
-            leading: const Icon(Icons.child_care),
-            title: const Text('Bu cihazı çocuk cihazı yap'),
-            subtitle: const Text('Cihaz bir çocuk profiline eşleştirilir'),
-            onTap: () =>
-                ref.read(deviceModeProvider.notifier).select(DeviceMode.child),
+          const SectionHeader('Güvenlik'),
+          _Group(
+            children: [
+              SwitchListTile(
+                secondary: const Icon(Icons.face_rounded),
+                title: const Text('Face ID ile kilit'),
+                subtitle: const Text(
+                  'Ebeveyn alanına geçerken Face ID sorulur',
+                ),
+                value: _biometric,
+                onChanged: _toggleBiometric,
+              ),
+              ListTile(
+                leading: const Icon(Icons.pin_outlined),
+                title: const Text('Ebeveyn PIN\'ini değiştir'),
+                subtitle: const Text('Face ID kullanılamadığında sorulur'),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => showDialog<void>(
+                  context: context,
+                  builder: (_) => const _ChangePinDialog(),
+                ),
+              ),
+            ],
           ),
-          const Divider(),
-          ListTile(
-            leading: const Icon(Icons.logout),
-            title: const Text('Çıkış yap'),
-            onTap: () => ref.read(authControllerProvider.notifier).signOut(),
+          const SectionHeader('Bu cihaz'),
+          _Group(
+            children: [
+              if (child != null)
+                ListTile(
+                  leading: const Icon(Icons.child_care_rounded),
+                  title: Text('${child.name} için çocuk moduna geç'),
+                  subtitle: const Text('Geri dönmek için Face ID gerekir'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () =>
+                      ref.read(modeSwitcherProvider).switchToChild(child.id),
+                ),
+              ListTile(
+                leading: const Icon(Icons.swap_horiz_rounded),
+                title: const Text('Cihaz türünü değiştir'),
+                subtitle: const Text('Bu telefonu çocuğun kendi cihazı yap'),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => ref
+                    .read(deviceModeProvider.notifier)
+                    .select(DeviceMode.unset),
+              ),
+            ],
           ),
+          const SectionHeader('Gizlilik'),
+          AppCard(
+            child: Text(
+              'Bulut ile yapılan sohbetler kaydedilmez; yalnızca seçilen duygu '
+              'raporlarda görünür. Konum ve sesli mesajlar yalnızca sizin ve '
+              'eşleşmiş cihazın erişebildiği şekilde saklanır.',
+              style: text.bodyMedium,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger),
+            onPressed: () {
+              ref.read(parentUnlockedProvider.notifier).lock();
+              ref.read(authControllerProvider.notifier).signOut();
+            },
+            icon: const Icon(Icons.logout_rounded),
+            label: const Text('Çıkış yap'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Ayarlarda birbiriyle ilgili satırları tek kartta toplar.
+class _Group extends StatelessWidget {
+  const _Group({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+      child: Column(
+        children: [
+          for (var i = 0; i < children.length; i++) ...[
+            if (i > 0) const Divider(indent: 56),
+            children[i],
+          ],
         ],
       ),
     );

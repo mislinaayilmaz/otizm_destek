@@ -21,5 +21,33 @@ abstract final class TimeFormat {
     return minutes == 0 ? '$hours sa' : '$hours sa $minutes dk';
   }
 
+  /// Video ve ses süreleri: "0:07", "1:42"
+  static String clock(Duration d) => '${d.inMinutes}:${_two(d.inSeconds % 60)}';
+
+  /// "Bugün", "Dün" ya da "3 Kas"
+  static String day(DateTime time, {DateTime? now}) {
+    final today = now ?? DateTime.now();
+    final date = DateTime(time.year, time.month, time.day);
+    final diff = DateTime(today.year, today.month, today.day).difference(date);
+    if (diff.inDays == 0) return 'Bugün';
+    if (diff.inDays == 1) return 'Dün';
+    return '${time.day} ${_months[time.month - 1]}';
+  }
+
+  static const _months = [
+    'Oca',
+    'Şub',
+    'Mar',
+    'Nis',
+    'May',
+    'Haz',
+    'Tem',
+    'Ağu',
+    'Eyl',
+    'Eki',
+    'Kas',
+    'Ara',
+  ];
+
   static String _two(int n) => n.toString().padLeft(2, '0');
 }

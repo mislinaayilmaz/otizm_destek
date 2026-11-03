@@ -1,0 +1,149 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+
+import '../test/frontend/test_app.dart';
+
+/// Simülatörde uygulamanın tüm ana ekranlarını gezip ekran görüntüsü alır.
+///
+/// Çalıştırma (simülatör kimliğiyle):
+///   flutter drive --driver=test_driver/integration_test.dart \
+///     --target=integration_test/screenshot_tour_test.dart -d SIMULATOR_ID
+/// Görüntüler: build/screenshots/
+void main() {
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  Future<void> shot(WidgetTester tester, String name) async {
+    await tester.pump(const Duration(milliseconds: 600));
+    await binding.takeScreenshot(name);
+  }
+
+  Future<void> settle(WidgetTester tester, [int ms = 1200]) async {
+    for (var t = 0; t < ms; t += 100) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  Future<void> tapText(
+    WidgetTester tester,
+    String text, {
+    int ms = 1200,
+  }) async {
+    await tester.tap(find.text(text).first);
+    await settle(tester, ms);
+  }
+
+  /// Çocuk sayfalarındaki büyük yuvarlak geri düğmesi.
+  Future<void> childBack(WidgetTester tester) async {
+    await tester.tap(find.byIcon(Icons.arrow_back_rounded).first);
+    await settle(tester);
+  }
+
+  testWidgets('ekran turu', (tester) async {
+    final device = TestDevice()..biometric.available = false;
+    await pumpApp(tester, device: device, phoneSize: false);
+
+    // --- Ebeveyn ---
+    await shot(tester, '01_mod_secimi');
+    await tapText(tester, 'Ebeveyn telefonu');
+    await shot(tester, '02_giris');
+    await tester.enterText(find.byType(TextField).at(0), 'demo@otizm.app');
+    await tester.enterText(find.byType(TextField).at(1), '123456');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tapText(tester, 'Giriş yap');
+    await shot(tester, '03_kilit_pin');
+    for (final d in ['1', '2', '3', '4']) {
+      await tester.tap(find.text(d));
+      await tester.pump(const Duration(milliseconds: 150));
+    }
+    await settle(tester);
+    await shot(tester, '04_ebeveyn_ana');
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -600));
+    await settle(tester);
+    await shot(tester, '05_ebeveyn_ana_alt');
+
+    await tapText(tester, 'Konum');
+    await shot(tester, '06_konum');
+    await tapText(tester, 'Telsiz');
+    await shot(tester, '07_ebeveyn_telsiz');
+    await tapText(tester, 'Ayarlar');
+    await shot(tester, '08_ayarlar');
+    await tapText(tester, 'Ana Sayfa');
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -600));
+    await settle(tester);
+    await tapText(tester, 'Raporlar');
+    await shot(tester, '09_raporlar');
+    await tester.pageBack();
+    await settle(tester);
+    await tapText(tester, 'Kısıtlamalar');
+    await shot(tester, '10_kisitlamalar');
+    await tester.pageBack();
+    await settle(tester);
+
+    // --- Aynı telefonda çocuk moduna geçiş ---
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 800));
+    await settle(tester);
+    await tapText(tester, 'Çocuk moduna geç');
+    await shot(tester, '11_cocuk_ana');
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -500));
+    await settle(tester);
+    await shot(tester, '12_cocuk_ana_alt');
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 500));
+    await settle(tester);
+
+    await tapText(tester, 'Üzgün', ms: 1500);
+    await shot(tester, '13_bulut_uzgun');
+    await childBack(tester);
+    await tapText(tester, 'Mutlu', ms: 1500);
+    await shot(tester, '14_bulut_mutlu');
+    await childBack(tester);
+
+    await openSection(tester, 'Oyunlar');
+    await shot(tester, '15_oyunlar');
+    for (final (title, name) in [
+      ('Renkler', '16_oyun_renkler'),
+      ('Sayalım', '17_oyun_sayalim'),
+      ('Duygular', '18_oyun_duygular'),
+      ('Sırala', '19_oyun_sirala'),
+      ('Hafıza', '20_oyun_hafiza'),
+    ]) {
+      await tapText(tester, title);
+      await shot(tester, name);
+      await childBack(tester);
+    }
+    await childBack(tester);
+
+    await openSection(tester, 'Videolar');
+    await shot(tester, '21_videolar');
+    await tapText(tester, 'Ellerimizi Yıkayalım', ms: 4000);
+    await shot(tester, '22_video_oynatici');
+    await childBack(tester);
+    await childBack(tester);
+
+    await openSection(tester, 'Günüm');
+    await shot(tester, '23_gunum');
+    await childBack(tester);
+    await openSection(tester, 'Kartlar');
+    await shot(tester, '24_kartlar');
+    await childBack(tester);
+    await openSection(tester, 'Telsiz');
+    await shot(tester, '25_cocuk_telsiz');
+    await childBack(tester);
+
+    await tapText(tester, 'Sakinleş', ms: 2500);
+    await shot(tester, '26_sakinles');
+    await tapText(tester, 'Yardım', ms: 1500);
+    await shot(tester, '27_yardim');
+
+    // --- Ebeveyne geri dön: Face ID ile, açık yardım çağrısı ekrana düşer ---
+    // (Çağrıyı iptal etmeden ana ekrana: sakinleşme üzerinden geri.)
+    await tapText(tester, 'Birlikte nefes alalım');
+    await childBack(tester);
+    device.biometric.available = true;
+    // Ana ekran önceki adımlardan aşağı kaydırılmış kalır; "Ebeveyn" en üstte.
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 1500));
+    await settle(tester);
+    await tapText(tester, 'Ebeveyn', ms: 2500);
+    await shot(tester, '28_ebeveyn_acil_uyari');
+  });
+}

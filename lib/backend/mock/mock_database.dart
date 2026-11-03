@@ -22,6 +22,8 @@ class MockDatabase {
   final Map<String, List<ScheduleItem>> schedules = {};
   final Map<String, List<ActivitySession>> sessions = {};
   final Map<String, List<EmotionEntry>> emotions = {};
+  final Map<String, List<VoiceMessage>> voiceMessages = {};
+  final Map<String, List<EmergencyAlert>> alerts = {};
 
   final _changes = StreamController<void>.broadcast();
 
@@ -132,7 +134,7 @@ class MockDatabase {
       ActivitySession(
         id: 'a1',
         childId: childId,
-        activity: ActivityType.matching,
+        activity: ActivityType.games,
         startedAt: now.subtract(const Duration(days: 1, minutes: 10)),
         endedAt: now.subtract(const Duration(days: 1, minutes: 2)),
         correct: 8,
@@ -144,6 +146,13 @@ class MockDatabase {
         activity: ActivityType.communication,
         startedAt: now.subtract(const Duration(hours: 3, minutes: 6)),
         endedAt: now.subtract(const Duration(hours: 3)),
+      ),
+      ActivitySession(
+        id: 'a3',
+        childId: childId,
+        activity: ActivityType.videos,
+        startedAt: now.subtract(const Duration(hours: 2, minutes: 4)),
+        endedAt: now.subtract(const Duration(hours: 2)),
       ),
     ];
 

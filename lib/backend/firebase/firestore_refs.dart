@@ -15,6 +15,8 @@ typedef JsonDoc = DocumentReference<Map<String, dynamic>>;
 ///   schedule/{itemId}                 ScheduleItem
 ///   sessions/{sessionId}              ActivitySession
 ///   emotions/{entryId}                EmotionEntry
+///   walkie/{messageId}                VoiceMessage (telsiz, ses belgede)
+///   alerts/{alertId}                  EmergencyAlert (acil yardım)
 /// ```
 class FirestoreRefs {
   const FirestoreRefs(this._db);
@@ -36,4 +38,6 @@ class FirestoreRefs {
       child(childId).collection('sessions');
   JsonCollection emotions(String childId) =>
       child(childId).collection('emotions');
+  JsonCollection walkie(String childId) => child(childId).collection('walkie');
+  JsonCollection alerts(String childId) => child(childId).collection('alerts');
 }

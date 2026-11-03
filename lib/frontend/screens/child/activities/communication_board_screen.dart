@@ -38,8 +38,8 @@ class _CommunicationBoardScreenState
 
   @override
   Widget build(BuildContext context) {
-    return ChildPage(
-      activity: ActivityType.communication,
+    return ChildPage.activity(
+      ActivityType.communication,
       body: Column(
         children: [
           _SentenceStrip(
@@ -54,7 +54,7 @@ class _CommunicationBoardScreenState
                 AppSpacing.md,
                 AppSpacing.sm,
                 AppSpacing.md,
-                ChildUi.calmButtonClearance,
+                ChildUi.dockClearance,
               ),
               mainAxisSpacing: 12,
               crossAxisSpacing: 12,
@@ -64,7 +64,7 @@ class _CommunicationBoardScreenState
                     emoji: card.emoji,
                     label: card.text,
                     emojiSize: 40,
-                    color: AppColors.calmGreen,
+                    color: AppColors.mint,
                     onTap: () => _addCard(card),
                   ),
               ],

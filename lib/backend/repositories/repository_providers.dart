@@ -6,17 +6,20 @@ import 'package:otizm_destek/backend/config/app_config.dart';
 import 'package:otizm_destek/backend/firebase/firebase_auth_repository.dart';
 import 'package:otizm_destek/backend/firebase/firestore_activity_repository.dart';
 import 'package:otizm_destek/backend/firebase/firestore_child_repository.dart';
+import 'package:otizm_destek/backend/firebase/firestore_communication_repository.dart';
 import 'package:otizm_destek/backend/firebase/firestore_refs.dart';
 import 'package:otizm_destek/backend/firebase/firestore_schedule_repository.dart';
 import 'package:otizm_destek/backend/mock/mock_activity_repository.dart';
 import 'package:otizm_destek/backend/mock/mock_auth_repository.dart';
 import 'package:otizm_destek/backend/mock/mock_child_repository.dart';
+import 'package:otizm_destek/backend/mock/mock_communication_repository.dart';
 import 'package:otizm_destek/backend/mock/mock_database.dart';
 import 'package:otizm_destek/backend/mock/mock_schedule_repository.dart';
 
 import 'activity_repository.dart';
 import 'auth_repository.dart';
 import 'child_repository.dart';
+import 'communication_repository.dart';
 import 'schedule_repository.dart';
 
 // Uygulamanın geri kalanı yalnızca soyut repository'leri tanır.
@@ -63,6 +66,17 @@ final activityRepositoryProvider = Provider<ActivityRepository>(
   (ref) => switch (AppConfig.backend) {
     Backend.mock => MockActivityRepository(ref.watch(mockDatabaseProvider)),
     Backend.firebase => FirestoreActivityRepository(
+      ref.watch(firestoreRefsProvider),
+    ),
+  },
+);
+
+final communicationRepositoryProvider = Provider<CommunicationRepository>(
+  (ref) => switch (AppConfig.backend) {
+    Backend.mock => MockCommunicationRepository(
+      ref.watch(mockDatabaseProvider),
+    ),
+    Backend.firebase => FirestoreCommunicationRepository(
       ref.watch(firestoreRefsProvider),
     ),
   },

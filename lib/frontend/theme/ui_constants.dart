@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-/// Boşluklar: tüm ekranlarda aynı ölçüler kullanılır.
+/// Boşluklar: tüm ekranlarda aynı ölçüler kullanılır (4'ün katları).
 abstract final class AppSpacing {
   static const double xs = 4;
   static const double sm = 8;
@@ -15,8 +15,9 @@ abstract final class AppSpacing {
 /// Köşe yuvarlaklıkları.
 abstract final class AppRadius {
   static const double sm = 12;
-  static const double md = 20;
-  static const double lg = 28;
+  static const double md = 16;
+  static const double lg = 24;
+  static const double xl = 32;
 }
 
 /// Çocuk arayüzüne özel ölçüler.
@@ -27,15 +28,19 @@ abstract final class ChildUi {
   /// Butonlar için en küçük dokunma alanı (dp).
   static const double minTouchSize = 64;
 
-  /// Ana ekranda aynı anda gösterilecek en fazla etkinlik kartı.
+  /// Ana ekranda aynı anda gösterilecek en fazla bölüm kartı.
   static const int maxHomeCards = 6;
 
-  /// Sağ alttaki sakinleşme butonunun kapladığı alan; içerik bunun altında kalmasın.
-  static const double calmButtonClearance = 104;
+  /// Alttaki Sakinleş / Yardım çubuğunun yüksekliği.
+  static const double dockHeight = 84;
 
-  /// Çocuk modundan çıkmak için kilide basılı tutma süresi.
-  static const Duration exitHoldDuration = Duration(seconds: 3);
+  /// Sayfa içeriği çubuğun altında kalmasın diye bırakılan boşluk:
+  /// çubuk + alt kenar payı + iPhone ana ekran çizgisi alanı (34) + nefes payı.
+  static const double dockClearance = dockHeight + 8 + 34 + 24;
 
   /// Sakinleşme köşesindeki bir nefes döngüsünün yarısı (al veya ver).
   static const Duration breathHalfCycle = Duration(seconds: 4);
+
+  /// Doğru cevaptan sonra yeni tura geçmeden önceki sakin bekleme.
+  static const Duration pauseAfterCorrect = Duration(milliseconds: 1500);
 }

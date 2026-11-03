@@ -49,3 +49,47 @@ final emotionsProvider = StreamProvider.family<List<EmotionEntry>, String>(
   (ref, childId) =>
       ref.watch(activityRepositoryProvider).watchEmotions(childId),
 );
+
+// --- Ebeveyn arayüzünde seçili çocuk ---
+
+/// Ebeveynin şu an baktığı çocuk; seçim yapılmadıysa ilk çocuk.
+class SelectedChildController extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void select(String childId) => state = childId;
+}
+
+final selectedChildIdProvider =
+    NotifierProvider<SelectedChildController, String?>(
+      SelectedChildController.new,
+    );
+
+final selectedChildProvider = Provider<ChildProfile?>((ref) {
+  final children = ref.watch(myChildrenProvider).value ?? const [];
+  if (children.isEmpty) return null;
+  final selectedId = ref.watch(selectedChildIdProvider);
+  return children.firstWhere(
+    (c) => c.id == selectedId,
+    orElse: () => children.first,
+  );
+});
+
+// --- Telsiz ve acil yardım ---
+
+final voiceMessagesProvider = StreamProvider.family<List<VoiceMessage>, String>(
+  (ref, childId) =>
+      ref.watch(communicationRepositoryProvider).watchVoiceMessages(childId),
+);
+
+final openAlertsProvider = StreamProvider.family<List<EmergencyAlert>, String>(
+  (ref, childId) =>
+      ref.watch(communicationRepositoryProvider).watchOpenAlerts(childId),
+);
+
+final alertProvider =
+    StreamProvider.family<EmergencyAlert?, ({String childId, String alertId})>(
+      (ref, key) => ref
+          .watch(communicationRepositoryProvider)
+          .watchAlert(key.childId, key.alertId),
+    );

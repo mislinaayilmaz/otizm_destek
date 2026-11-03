@@ -2,28 +2,49 @@ import 'package:flutter/material.dart';
 
 /// Renk paleti.
 ///
-/// Çocuk tarafı bilinçli olarak düşük doygunluklu, pastel tonlardan oluşur:
-/// parlak kırmızı ve yüksek kontrastlı uyarı renkleri kullanılmaz.
+/// Ebeveyn tarafı: açık gri zemin, beyaz kartlar, tek bir sakin vurgu rengi.
+/// Çocuk tarafı: sıcak krem zemin, düşük doygunluklu pastel kartlar;
+/// parlak kırmızı ve yanıp sönen uyarı renkleri yoktur.
 abstract final class AppColors {
-  // Ebeveyn arayüzü
-  static const Color parentSeed = Color(0xFF4A7BA6);
+  // --- Ebeveyn ---
+  static const background = Color(0xFFF5F6FA);
+  static const surface = Color(0xFFFFFFFF);
+  static const surfaceMuted = Color(0xFFEFF1F7);
+  static const border = Color(0xFFE5E8EF);
+  static const textPrimary = Color(0xFF1C2333);
+  static const textSecondary = Color(0xFF6A7285);
 
-  // Çocuk arayüzü
-  static const Color childBackground = Color(0xFFF7F5F0);
-  static const Color childSurface = Color(0xFFFFFFFF);
-  static const Color childText = Color(0xFF3A3F47);
-  static const Color childTextSoft = Color(0xFF6B717A);
+  static const primary = Color(0xFF4C6FFF);
+  static const primarySoft = Color(0xFFE9EDFF);
+  static const success = Color(0xFF2EB67D);
+  static const successSoft = Color(0xFFE3F6EE);
+  static const warning = Color(0xFFE59A2F);
+  static const warningSoft = Color(0xFFFDF2E0);
 
-  static const Color calmBlue = Color(0xFFA9C7E3);
-  static const Color calmGreen = Color(0xFFB5D8B8);
-  static const Color calmYellow = Color(0xFFF3E3A6);
-  static const Color calmPeach = Color(0xFFF2C9B0);
-  static const Color calmLavender = Color(0xFFCFC3E6);
-  static const Color calmTeal = Color(0xFFA7D7D2);
+  /// Yalnızca acil yardım çağrısı için.
+  static const danger = Color(0xFFE8574A);
+  static const dangerSoft = Color(0xFFFDECEA);
+
+  // --- Çocuk ---
+  static const childBackground = Color(0xFFFFF9F3);
+  static const childSurface = Color(0xFFFFFFFF);
+  static const childText = Color(0xFF34404F);
+  static const childTextSoft = Color(0xFF6E7887);
+
+  static const sky = Color(0xFFCFE4F8);
+  static const mint = Color(0xFFCDEDDC);
+  static const butter = Color(0xFFF8E9B8);
+  static const peach = Color(0xFFF8D7C6);
+  static const lavender = Color(0xFFDFD6F4);
+  static const aqua = Color(0xFFC9ECE7);
+  static const rose = Color(0xFFF7D3DC);
+
+  /// Çocuğun "Yardım" düğmesi: fark edilir ama korkutmayan yumuşak mercan.
+  static const help = Color(0xFFF5B7AB);
 
   /// Olumlu geri bildirim (doğru cevap, tamamlanan adım).
-  static const Color success = Color(0xFF7FB685);
+  static const childSuccess = Color(0xFF6DBB8C);
 
-  /// "Tekrar deneyelim" gibi nazik uyarılar; kırmızı yerine yumuşak turuncu.
-  static const Color gentleWarning = Color(0xFFE5B27A);
+  /// "Tekrar deneyelim" gibi nazik yönlendirmeler; kırmızı yerine yumuşak turuncu.
+  static const gentleWarning = Color(0xFFD9A066);
 }

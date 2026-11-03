@@ -88,6 +88,29 @@ service cloud.firestore {
         allow read: if canAccess(childId);
         allow create: if canAccess(childId);
       }
+
+      // Telsiz: kısa ses mesajları belgenin içinde (en fazla ~400 KB).
+      // Yalnızca "dinlendi" işareti değiştirilebilir; eski mesajları ebeveyn siler.
+      match /walkie/{messageId} {
+        allow read: if canAccess(childId);
+        allow create: if canAccess(childId)
+          && request.resource.data.from in ['parent', 'child']
+          && request.resource.data.audio is bytes
+          && request.resource.data.audio.size() <= 400000;
+        allow update: if canAccess(childId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['heard']);
+        allow delete: if isParentOf(childId);
+      }
+
+      // Acil yardım: çocuk oluşturur, iki taraf da yalnızca durumu değiştirebilir.
+      match /alerts/{alertId} {
+        allow read: if canAccess(childId);
+        allow create: if canAccess(childId)
+          && request.resource.data.status == 'active';
+        allow update: if canAccess(childId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+          && request.resource.data.status in ['acknowledged', 'cancelled'];
+      }
     }
   }
 }

@@ -28,8 +28,8 @@ void main() {
   test('son 7 gün toplanır, eskiler dışarıda kalır', () {
     final report = ReportSummary.fromRecords(
       sessions: [
-        session(ActivityType.matching, daysAgo: 1, correct: 8, wrong: 2),
-        session(ActivityType.matching, daysAgo: 2, correct: 2, wrong: 8),
+        session(ActivityType.games, daysAgo: 1, correct: 8, wrong: 2),
+        session(ActivityType.games, daysAgo: 2, correct: 2, wrong: 8),
         session(ActivityType.calm, daysAgo: 3, minutes: 5),
         session(ActivityType.calm, daysAgo: 10),
       ],
@@ -42,7 +42,7 @@ void main() {
 
     expect(report.totalSessions, 3);
     expect(report.totalTime, const Duration(minutes: 25));
-    expect(report.byActivity[ActivityType.matching]!.successRate, 0.5);
+    expect(report.byActivity[ActivityType.games]!.successRate, 0.5);
     expect(report.byActivity[ActivityType.calm]!.successRate, isNull);
     expect(report.emotionCounts[Emotion.happy], 2);
   });

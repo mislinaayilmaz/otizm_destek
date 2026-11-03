@@ -1,12 +1,33 @@
 # Otizm Destek
 
-Otizmli çocuklar ve aileleri için Flutter ile geliştirilen bitirme projesi.
-Tek uygulama iki modda çalışır:
+Otizmli çocuklar ve aileleri için Flutter ile geliştirilen bitirme projesi (iOS).
+Tek uygulama iki modda çalışır; aynı telefonda iki mod arasında geçilebilir ya da
+çocuğa ayrı bir cihaz verilebilir.
 
-- **Ebeveyn modu** (ebeveynin telefonu): çocuk profilleri, canlı durum ("şu an ne yapıyor"),
-  konum, ekran süresi ve içerik kısıtlamaları, görsel program düzenleme, raporlar.
-- **Çocuk modu** (çocuğun cihazı): sade, sakin, büyük kartlı arayüz; görsel günlük program,
-  konuşma kartları, duygu günlüğü, eşleştirme oyunu, sakinleşme köşesi.
+## Özellikler
+
+**Ebeveyn modu** — alt menü: Ana Sayfa · Konum · Telsiz · Ayarlar
+
+| Özellik | Açıklama |
+| --- | --- |
+| Face ID ile giriş | Şifreyle giriş + Face ID; sonraki açılışlarda yalnızca Face ID. Face ID yoksa PIN. 2 dk'dan uzun arka planda kalınca yeniden kilitlenir. |
+| Canlı durum | Çocuk şu an hangi bölümde, en son ne zaman görüldü, yıldızları |
+| Çocuk moduna geç | Ana sayfadaki anahtar: telefon çocuk moduna geçer, ebeveyn alanı kilitlenir |
+| Acil yardım | Çocuk "Yardım"a basınca bildirim + büyük uyarı; "Gördüm, geliyorum" çocuğun ekranına yansır |
+| Telsiz | Bas-konuş sesli mesaj; çocuktan mesaj gelince bildirim |
+| Konum | Son konum, Apple Haritalar'da açma |
+| Kısıtlamalar, program, raporlar | Ekran süresi, kullanım saatleri, açık bölümler, zorluk; resimli günlük program; 7 günlük rapor ve duygu günlüğü |
+
+**Çocuk modu** — her ekranın altında aynı yerde **Sakinleş** ve **Yardım**
+
+| Bölüm | Açıklama |
+| --- | --- |
+| Modunu seç | Ana ekranda Bulut "Bugün nasıl hissediyorsun?" diye sorar; seçilen duygu sohbeti başlatır ve ebeveyn raporuna yazılır |
+| Konuşalım (Bulut) | Sesli sohbet arkadaşı: yavaş, yumuşak Türkçe ses; konuşamayan çocuklar için resimli cevaplar; birlikte nefes egzersizi |
+| Oyunlar | Aynısını Bul, Renkler, Duygular, Sayalım, Sırala, Hafıza — yanlışta ceza yok |
+| Videolar | 5 eğitici video: el yıkama, diş fırçalama, duygular, nefes, selamlaşma |
+| Günüm, Kartlar, Telsiz | Görsel program, konuşma kartları (AAC), ailesiyle bas-konuş |
+| Ebeveyn | Küçük düğme; Face ID (yoksa PIN) ile ebeveyn moduna döner |
 
 ## Çalıştırma
 
@@ -23,18 +44,26 @@ flutter test
 VS Code'da aynı iki seçenek **Çalıştır ve Hata Ayıkla** menüsünde hazır:
 "Otizm Destek (Firebase)" ve "Otizm Destek (Demo verisi)".
 
-```
-```
-
 Demo modunda uygulama her açılışta aynı örnek veriyle başlar:
 
 | | |
 | --- | --- |
 | Ebeveyn girişi | `demo@otizm.app` / `123456` |
 | Çocuk cihazı eşleştirme kodu | `123456` |
-| Ebeveyn PIN'i (çocuk modundan çıkış) | `1234` |
+| Ebeveyn PIN'i (Face ID yoksa) | `1234` |
 
-Çocuk modundan çıkmak için sağ üstteki kilide **3 saniye basılı tutun**, ardından PIN'i girin.
+**Simülatörde Face ID:** Simulator menüsünden **Features → Face ID → Enrolled** seçin;
+uygulama Face ID istediğinde **Features → Face ID → Matching Face** ile onaylayın
+(**Non-matching Face** ile başarısız denemeyi görebilirsiniz).
+
+**Ekran turu:** tüm ekranların görüntüsünü simülatörde otomatik almak için
+
+```bash
+flutter drive --driver=test_driver/integration_test.dart \
+  --target=integration_test/screenshot_tour_test.dart -d <simülatör-kimliği>
+```
+
+Görüntüler `build/screenshots/` altına kaydedilir.
 
 ## Proje yapısı
 
@@ -59,14 +88,20 @@ otizm_destek/
 ```
 backend/
 ├── config/          AppConfig: demo mu Firebase mi, PIN ve kod uzunlukları
-├── models/          ParentUser, ChildProfile, ChildSettings, ChildStatus, ScheduleItem, ...
-├── repositories/    Soyut sözleşmeler ("ne yapılabilir") + hangi uygulamanın kullanılacağı
+├── content/         Uygulamayla gelen içerik (eğitici video kataloğu)
+├── models/          ParentUser, ChildProfile, ChildStatus, VoiceMessage, EmergencyAlert, ...
+├── repositories/    Soyut sözleşmeler + hangi uygulamanın kullanılacağı
 ├── mock/            Bellek içi demo uygulaması
 ├── firebase/        Firebase Auth + Firestore uygulaması
-├── local/           Yalnızca bu cihaza ait ayarlar (mod, eşleşme, PIN, kullanım süresi)
-├── state/           Riverpod: oturum, cihaz modu, eşleşme ve ekranların dinlediği canlı veriler
-├── logic/           Saf kurallar: ekran süresi, eşleştirme oyunu, rapor hesapları
-├── services/        Konum ve sesli okuma (şimdilik sahte)
+├── local/           Yalnızca bu cihaza ait ayarlar (mod, eşleşme, PIN, Face ID tercihi, süre)
+├── state/           Riverpod: oturum, ebeveyn kilidi, mod geçişi, canlı veri akışları
+├── logic/           Saf kurallar (testli):
+│   ├── companion_brain.dart   Bulut'un sohbet kuralları ve nefes egzersizi
+│   ├── games/                 6 oyunun kuralları
+│   ├── screen_time_policy.dart, report_summary.dart
+├── services/        Cihaz servisleri (arayüz + cihaz uygulaması + test sahtesi):
+│                    Face ID, sakin sesli okuma, konuşma tanıma, telsiz ses kaydı/çalma,
+│                    bildirim, konum
 └── utils/           Hata tipi, kimlik üretici
 ```
 
@@ -74,22 +109,29 @@ backend/
 
 ```
 frontend/
-├── app.dart         MaterialApp
-├── router.dart      Tüm sayfalar ve cihaz moduna göre yönlendirme kuralları
-├── routes.dart      Adres sabitleri
-├── theme/           Renkler, ebeveyn ve çocuk temaları, ölçüler (AppSpacing, AppRadius, ChildUi)
-├── widgets/         Ortak bileşenler (widgets.dart ile tek satırda içe aktarılır)
+├── app.dart, router.dart, routes.dart
+├── theme/           Renkler, ebeveyn ve çocuk temaları, ölçüler
+├── widgets/         Ortak bileşenler (widgets.dart) + telsiz bileşenleri (walkie.dart)
 ├── utils/           Zaman biçimlendirme
 └── screens/
     ├── welcome/     "Bu cihazı kim kullanacak?"
     ├── auth/        Ebeveyn giriş / kayıt
     ├── pairing/     Çocuk cihazını profile bağlama
-    ├── parent/      Ebeveyn modu ekranları (+ widgets/)
-    └── child/       Çocuk modu
-        ├── child_home_screen.dart
-        ├── shell/        Ortak kabuk: tema, ekran süresi, konum, sakinleşme butonu, mola ekranı
-        ├── activities/   Program, konuşma kartları, duygular, eşleştirme, sakinleşme
-        └── widgets/      Çocuk arayüz kiti (child_widgets.dart)
+    ├── parent/      Kabuk (alt menü) + Face ID kilidi, ana sayfa, konum, telsiz, ayarlar,
+    │                kısıtlamalar, program, raporlar; widgets/ (acil uyarı, dinleyiciler…)
+    └── child/
+        ├── child_home_screen.dart   Modunu seç + bölüm kartları
+        ├── shell/        Ortak kabuk: tema, süre, konum, Sakinleş/Yardım çubuğu, mola ekranı
+        ├── companion/    Bulut ile sesli sohbet
+        ├── games/        Oyun listesi ve 3 oyun görünümü (seçmeli, sırala, hafıza)
+        ├── videos/       Video listesi ve oynatıcı
+        ├── walkie/       Çocuk telsizi
+        ├── help/         Acil yardım
+        ├── activities/   Günüm, Kartlar, Sakinleş
+        └── widgets/      Çocuk arayüz kiti (Bulut karakteri, ChildPage, ChildDock…)
+
+tools/videos/        Eğitici videoları üreten betik
+integration_test/    Simülatörde ekran turu
 ```
 
 ### Katmanlar nasıl konuşur?
@@ -119,7 +161,8 @@ bu sayede testler ve demo Firebase olmadan çalışır.
 | --- | --- | --- |
 | Seçilmedi | — | `/welcome` |
 | Ebeveyn | Giriş yok | `/login` |
-| Ebeveyn | Giriş var | `/parent/...` |
+| Ebeveyn | Giriş var, kilitli | `/parent-lock` (Face ID / PIN) |
+| Ebeveyn | Kilit açık | `/parent`, `/parent/location`, `/parent/walkie`, `/parent/settings` |
 | Çocuk | Eşleşme yok | `/pair` |
 | Çocuk | Eşleşmiş | `/child/...` |
 
@@ -132,8 +175,13 @@ Sayılar ekranlara tek tek yazılmaz; [ui_constants.dart](lib/frontend/theme/ui_
 | Sınıf | İçerik |
 | --- | --- |
 | `AppSpacing` | `xs 4 · sm 8 · md 16 · lg 24 · xl 32` |
-| `AppRadius` | `sm 12 · md 20 · lg 28` |
-| `ChildUi` | en küçük dokunma alanı (64), ana ekranda en fazla kart (6), çıkış basılı tutma süresi, nefes döngüsü |
+| `AppRadius` | `sm 12 · md 16 · lg 24 · xl 32` |
+| `ChildUi` | en küçük dokunma alanı (64), ana ekranda en fazla kart (6), alt çubuk yüksekliği, nefes döngüsü |
+
+**Tasarım dili.** Ebeveyn tarafı "sakin kontrol": açık gri zemin, beyaz ince kenarlı kartlar,
+tek vurgu rengi (indigo), net başlık hiyerarşisi, alt menü. Çocuk tarafı "yumuşak ve
+öngörülebilir": sıcak krem zemin, düşük doygunluklu pastel kartlar, büyük emoji, her ekranın
+altında aynı yerde Sakinleş / Yardım. Bulut, uygulamanın kodla çizilmiş sakin karakteridir.
 
 ### Ortak bileşenler
 
@@ -145,12 +193,15 @@ Sayılar ekranlara tek tek yazılmaz; [ui_constants.dart](lib/frontend/theme/ui_
 | `ErrorText` | `widgets/` | Form hata mesajı |
 | `SectionHeader` | `widgets/` | Bölüm başlığı |
 | `PinPad`, `showParentPinDialog` | `widgets/` | PIN girişi ve ebeveyn doğrulaması |
-| `StatCard`, `NavTile`, `ChildStatusLine` | `screens/parent/widgets/` | Rapor kartı, menü satırı, canlı durum |
-| `ChildPage` | `screens/child/widgets/` | Her etkinlik ekranının iskeleti (başlık, ana ekran butonu, izleme) |
-| `BigCardButton` | `screens/child/widgets/` | Büyük resimli kart |
-| `ChildButton` | `screens/child/widgets/` | Geniş eylem butonu (`secondary` = dolgusuz) |
-| `ChildMessage` | `screens/child/widgets/` | "Oyun bitti", "Mola zamanı" gibi durum ekranları |
-| `HoldToExitButton` | `screens/child/widgets/` | 3 sn basılı tutma + PIN ile çıkış |
+| `AppCard`, `AvatarBadge`, `StatusPill` | `widgets/` | Kart yüzeyi, emoji avatar, durum etiketi |
+| `verifyParent` | `widgets/` | Önce Face ID, olmazsa PIN |
+| `PushToTalkButton`, `VoiceMessageBubble` | `widgets/walkie.dart` | Telsiz (ebeveyn ve çocuk ortak) |
+| `QuickActionTile`, `StatCard`, `ChildPresencePill` | `screens/parent/widgets/` | Hızlı işlem, rapor kartı, canlı durum |
+| `ChildPage` | `screens/child/widgets/` | Her çocuk ekranının iskeleti (geri, başlık, izleme) |
+| `BulutCharacter` | `screens/child/widgets/` | Yüz ifadeli, nefes alabilen Bulut |
+| `ChildDock` | `screens/child/widgets/` | Alttaki Sakinleş / Yardım çubuğu |
+| `BigCardButton`, `ChildButton`, `ChildMessage` | `screens/child/widgets/` | Büyük kart, geniş buton, durum ekranı |
+| `ParentSwitchButton` | `screens/child/widgets/` | Face ID ile ebeveyn moduna dönüş |
 
 ### Çocuk arayüzü tasarım ilkeleri
 
@@ -162,14 +213,29 @@ Sayılar ekranlara tek tek yazılmaz; [ui_constants.dart](lib/frontend/theme/ui_
 | Az seçenek | Ana ekranda en fazla 6 kart; her durum ekranında tek belirgin buton |
 | Öngörülebilirlik | `ChildPage` ile sabit başlık/geri yeri, "Şimdi → Sonra", her etkinliğin sabit rengi |
 | Ceza yok | Eşleştirmede yanlış cevapta "Tekrar deneyelim", hata sesi yok |
-| Kontrollü çıkış | 3 sn basılı tutma + PIN; geri tuşu ana ekranda devre dışı |
+| Kontrollü çıkış | "Ebeveyn" düğmesi Face ID (yoksa PIN) ister; geri tuşu ana ekranda devre dışı |
+| Sakin ses | Bulut ve yönergeler normalden yavaş, hafif düşük perdeli, cümle arası duraklamalı Türkçe ses |
+| Konuşmadan iletişim | Bulut ile sohbette resimli hazır cevaplar; Kartlar bölümü (AAC) |
+| Her zaman yardım | Yardım düğmesi mola ekranı dahil her ekranda |
 
-### Yeni bir çocuk etkinliği eklemek
+### Yeni bir çocuk bölümü eklemek
 
-1. [activity_type.dart](lib/backend/models/activity_type.dart) içindeki `ActivityType`'a değer ekle.
-2. `lib/frontend/screens/child/activities/` altında `ChildPage` kullanan ekranı yaz.
-3. [router.dart](lib/frontend/router.dart) içindeki `_activityScreen` eşlemesine ekle.
-4. [activity_style.dart](lib/frontend/screens/child/widgets/activity_style.dart)'ta rengini ver.
+1. [activity_type.dart](lib/backend/models/activity_type.dart) içindeki `ActivityType`'a değer ekle
+   (ana ekranda görünecekse `homeTiles`'a da).
+2. `lib/frontend/screens/child/` altında `ChildPage.activity(...)` kullanan ekranı yaz.
+3. [router.dart](lib/frontend/router.dart) içinde `/child` altına rotasını ekle.
+4. [activity_style.dart](lib/frontend/screens/child/widgets/activity_style.dart)'ta rengini ve açıklamasını ver.
+
+### Eğitici videoları yeniden üretmek
+
+```bash
+python3 tools/videos/generate_videos.py          # hepsi
+python3 tools/videos/generate_videos.py nefes    # yalnızca biri
+```
+
+macOS `say` (Türkçe "Yelda" sesi), ffmpeg ve Pillow gerekir. Senaryolar betiğin içindedir;
+çıktı `assets/videos/` altına yazılır. Süre değişirse
+[video_catalog.dart](lib/backend/content/video_catalog.dart) güncellenir.
 
 ## Firebase
 
@@ -214,6 +280,8 @@ children/{childId}           profil + ayarlar
   schedule/{itemId}          görsel program adımları
   sessions/{id}              etkinlik oturumları
   emotions/{id}              duygu günlüğü
+  walkie/{id}                telsiz mesajı (ses belgenin içinde, en fazla ~400 KB)
+  alerts/{id}                acil yardım çağrısı (active → acknowledged / cancelled)
 ```
 
 [firebase/firestore.rules](firebase/firestore.rules) bir çocuğun verisini yalnızca `parentIds`
@@ -221,12 +289,21 @@ listesindeki ebeveynlere ve o çocuğa eşleşmiş cihazlara açar. Çocuk cihaz
 girdiğinde anonim oturum açar ve `devices/{uid}` belgesine kendini kaydeder; kural bu kaydı
 yalnızca kod doğruysa kabul eder. Çocuk cihazı programda sadece "tamamlandı" alanını değiştirebilir.
 
+## Bilinen sınırlar
+
+| Konu | Durum | Çözüm |
+| --- | --- | --- |
+| Uygulama kapalıyken bildirim | Yardım çağrısı ve telsiz bildirimleri ebeveyn uygulaması açıkken / arka plandayken gelir | FCM + Cloud Functions (Firebase Blaze planı) ve Apple Developer hesabı ile APNs |
+| Konum | Şimdilik örnek konum (İstanbul) gönderilir | `geolocator` ile gerçek konum ve arka plan izni |
+| Bulut'un sohbeti | Kural tabanlı; anahtar sözcüklerle anlar | İleride serbest sohbet, sunucu üzerinden (çocuk verisi gizliliği değerlendirilerek) |
+| Telsiz | Bas-konuş sesli mesaj; canlı görüşme değil | Gerekirse WebRTC ile canlı ses |
+
 ## Sonraki adımlar
 
-`TODO(...)` yorumları kodda ilgili yerleri işaretler (`TODO(konum)`, `TODO(ses)`, `TODO(bildirim)`...).
+`TODO(...)` yorumları kodda ilgili yerleri işaretler (`TODO(konum)`, `TODO(ses)`, `TODO(içerik)`...).
 
-1. İki gerçek cihazla uçtan uca dene (Firebase bağlı, güvenlik kuralları test edildi)
-2. Gerçek konum (`geolocator`) ve harita (`google_maps_flutter`), güvenli bölgeler
-3. Sesli okuma (`flutter_tts`, tr-TR)
-4. Bildirimler (FCM): güvenli bölge, sakinleşme köşesi, SOS
-5. Sosyal hikayeler, ses-kelime oyunu, rapor grafikleri
+1. İki simülatörle uçtan uca dene: biri ebeveyn, biri çocuk (Firebase ile)
+2. Gerçek konum ve güvenli bölgeler
+3. Uygulama kapalıyken bildirim (FCM)
+4. Sosyal hikayeler, ses-kelime oyunu, rapor grafikleri
+5. Ebeveynin kendi fotoğraflarıyla konuşma kartı ve program adımı eklemesi

@@ -2,14 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:otizm_destek/backend/models/activity_type.dart';
+import 'package:otizm_destek/backend/models/models.dart';
 import 'package:otizm_destek/backend/state/data_providers.dart';
 
 import 'package:otizm_destek/frontend/routes.dart';
 import 'package:otizm_destek/frontend/screens/child/widgets/child_widgets.dart';
+import 'package:otizm_destek/frontend/theme/app_colors.dart';
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
+import 'package:otizm_destek/frontend/widgets/widgets.dart';
 
-/// Çocuğun ana ekranı: ebeveynin açtığı etkinlikler büyük kartlar halinde.
+/// Çocuğun ana ekranı.
+///
+/// Üstte Bulut "Bugün nasıl hissediyorsun?" diye sorar (modunu seç);
+/// seçilen duygu doğrudan Bulut ile sohbeti o duyguya göre başlatır.
+/// Altında ebeveynin açtığı bölümler her zaman aynı sırada durur.
 class ChildHomeScreen extends ConsumerWidget {
   const ChildHomeScreen({super.key});
 
@@ -19,10 +25,8 @@ class ChildHomeScreen extends ConsumerWidget {
     final stars = child == null
         ? 0
         : ref.watch(childStatusProvider(child.id)).value?.stars ?? 0;
-
-    // Sıra her zaman aynı kalsın diye enum sırası kullanılır.
-    final activities = [
-      for (final a in ActivityType.values)
+    final tiles = [
+      for (final a in ActivityType.homeTiles)
         if (child?.settings.enabledActivities.contains(a) ?? true) a,
     ].take(ChildUi.maxHomeCards).toList();
 
@@ -31,55 +35,241 @@ class ChildHomeScreen extends ConsumerWidget {
       canPop: false,
       child: Scaffold(
         body: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    Text(
-                      child?.avatar ?? '🙂',
-                      style: const TextStyle(fontSize: 44),
+          bottom: false,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.md,
+              AppSpacing.lg,
+              ChildUi.dockClearance,
+            ),
+            children: [
+              Row(
+                children: [
+                  AvatarBadge(
+                    child?.avatar ?? '🙂',
+                    size: 56,
+                    color: AppColors.peach,
+                  ),
+                  const SizedBox(width: AppSpacing.sm + 4),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Merhaba',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.childTextSoft,
+                          ),
+                        ),
+                        Text(
+                          child?.name ?? '',
+                          style: Theme.of(context).textTheme.headlineMedium,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        'Merhaba ${child?.name ?? ''}',
-                        style: Theme.of(context).textTheme.headlineMedium,
+                  ),
+                  const ParentSwitchButton(),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              _StarRow(stars: stars),
+              const SizedBox(height: AppSpacing.lg),
+              const _MoodCard(),
+              const SizedBox(height: AppSpacing.lg),
+              GridView.count(
+                crossAxisCount: 2,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                mainAxisSpacing: AppSpacing.md,
+                crossAxisSpacing: AppSpacing.md,
+                childAspectRatio: 0.95,
+                children: [for (final a in tiles) _HomeTile(activity: a)],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _StarRow extends StatelessWidget {
+  const _StarRow({required this.stars});
+
+  final int stars;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.xs + 2,
+        ),
+        decoration: BoxDecoration(
+          color: AppColors.butter,
+          borderRadius: BorderRadius.circular(100),
+        ),
+        child: Text(
+          '⭐ $stars yıldızın var',
+          style: const TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.w700,
+            color: AppColors.childText,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "Modunu seç": Bulut sorar, çocuk bir yüze dokunur.
+class _MoodCard extends StatelessWidget {
+  const _MoodCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md + 4),
+      decoration: BoxDecoration(
+        color: AppColors.childSurface,
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              const BulutCharacter(size: 84),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
+                  'Bugün nasıl hissediyorsun?',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          GridView.count(
+            crossAxisCount: 3,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: AppSpacing.sm,
+            crossAxisSpacing: AppSpacing.sm,
+            childAspectRatio: 1.05,
+            children: [
+              for (final mood in Emotion.values)
+                Semantics(
+                  button: true,
+                  label: mood.label,
+                  child: Material(
+                    color: AppColors.childBackground,
+                    borderRadius: BorderRadius.circular(AppRadius.lg),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(AppRadius.lg),
+                      onTap: () => context.go(Routes.companion(mood: mood)),
+                      // Büyük yazı ayarında da taşmasın: içerik orantılı küçülür.
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            ExcludeSemantics(
+                              child: Text(
+                                mood.emoji,
+                                style: const TextStyle(fontSize: 40),
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.xs),
+                            Text(
+                              mood.label,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.childText,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                    Text(
-                      '⭐ $stars',
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                    const SizedBox(width: 8),
-                    const HoldToExitButton(),
-                  ],
-                ),
-                const SizedBox(height: 24),
-                Expanded(
-                  child: GridView.count(
-                    crossAxisCount: 2,
-                    mainAxisSpacing: 16,
-                    crossAxisSpacing: 16,
-                    // Sağ alttaki sakinleşme butonu son kartın üstüne binmesin.
-                    padding: const EdgeInsets.only(
-                      bottom: ChildUi.calmButtonClearance,
-                    ),
-                    children: [
-                      for (final activity in activities)
-                        BigCardButton(
-                          emoji: activity.emoji,
-                          label: activity.label,
-                          color: activity.color,
-                          onTap: () =>
-                              context.go(Routes.childActivity(activity)),
-                        ),
-                    ],
                   ),
                 ),
-              ],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HomeTile extends StatelessWidget {
+  const _HomeTile({required this.activity});
+
+  final ActivityType activity;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: activity.label,
+      child: Material(
+        color: activity.color,
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppRadius.xl),
+          onTap: () => context.go(Routes.childActivity(activity)),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 84,
+                    height: 84,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.75),
+                      shape: BoxShape.circle,
+                    ),
+                    child: ExcludeSemantics(
+                      child: activity == ActivityType.companion
+                          ? const BulutCharacter(size: 66)
+                          : Text(
+                              activity.emoji,
+                              style: const TextStyle(fontSize: 46),
+                            ),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.sm + 4),
+                  Text(
+                    activity.label,
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.childText,
+                    ),
+                  ),
+                  Text(
+                    activity.hint,
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      color: AppColors.childTextSoft,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

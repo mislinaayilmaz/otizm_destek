@@ -33,8 +33,8 @@ class VisualScheduleScreen extends ConsumerWidget {
           .speak('Aferin! ${item.title} bitti.');
     }
 
-    return ChildPage(
-      activity: ActivityType.schedule,
+    return ChildPage.activity(
+      ActivityType.schedule,
       body: AsyncValueView(
         value: schedule,
         data: (items) {
@@ -61,7 +61,7 @@ class VisualScheduleScreen extends ConsumerWidget {
                   ChildButton(
                     label: 'Bitti',
                     icon: Icons.check_rounded,
-                    color: AppColors.success,
+                    color: AppColors.childSuccess,
                     onPressed: () => complete(now),
                   ),
                   if (next != null) ...[
@@ -71,7 +71,7 @@ class VisualScheduleScreen extends ConsumerWidget {
                   const Spacer(),
                 ],
                 _DayStrip(items: items),
-                const SizedBox(height: ChildUi.calmButtonClearance),
+                const SizedBox(height: ChildUi.dockClearance),
               ],
             ),
           );
@@ -97,7 +97,7 @@ class _StepCard extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(large ? AppSpacing.lg : AppSpacing.md),
       decoration: BoxDecoration(
-        color: large ? AppColors.calmBlue : AppColors.childSurface,
+        color: large ? AppColors.sky : AppColors.childSurface,
         borderRadius: BorderRadius.circular(AppRadius.lg),
       ),
       child: Row(

@@ -6,15 +6,17 @@ import 'package:go_router/go_router.dart';
 
 import 'package:otizm_destek/backend/local/local_storage.dart';
 import 'package:otizm_destek/backend/logic/screen_time_policy.dart';
-import 'package:otizm_destek/backend/models/activity_type.dart';
+import 'package:otizm_destek/backend/models/models.dart';
 import 'package:otizm_destek/backend/repositories/repository_providers.dart';
 import 'package:otizm_destek/backend/services/location_service.dart';
 import 'package:otizm_destek/backend/state/data_providers.dart';
 import 'package:otizm_destek/backend/state/pairing_controller.dart';
 
 import 'package:otizm_destek/frontend/routes.dart';
+import 'package:otizm_destek/frontend/screens/child/widgets/child_widgets.dart';
 import 'package:otizm_destek/frontend/theme/app_colors.dart';
 import 'package:otizm_destek/frontend/theme/app_theme.dart';
+import 'package:otizm_destek/frontend/theme/ui_constants.dart';
 
 import 'break_screen.dart';
 
@@ -22,16 +24,13 @@ import 'break_screen.dart';
 /// - Çocuk temasını uygulamak
 /// - Kullanım süresini saymak ve kısıtlamaları uygulamak
 /// - Konumu düzenli aralıklarla ebeveyne göndermek
-/// - Her ekranda aynı yerde "sakinleşme" butonu göstermek
+/// - Her ekranın altında aynı yerde Sakinleş / Yardım çubuğunu göstermek
+/// - Ebeveynden telsiz mesajı gelince sakin bir şerit göstermek
 class ChildShell extends ConsumerStatefulWidget {
-  const ChildShell({
-    super.key,
-    required this.child,
-    this.showCalmButton = true,
-  });
+  const ChildShell({super.key, required this.location, required this.child});
 
+  final String location;
   final Widget child;
-  final bool showCalmButton;
 
   @override
   ConsumerState<ChildShell> createState() => _ChildShellState();
@@ -86,7 +85,6 @@ class _ChildShellState extends ConsumerState<ChildShell> {
   Widget build(BuildContext context) {
     final settings = ref.watch(currentChildProvider).value?.settings;
     final now = DateTime.now();
-
     final status = settings == null
         ? ScreenTimeStatus.allowed
         : ScreenTimePolicy.evaluate(
@@ -95,51 +93,89 @@ class _ChildShellState extends ConsumerState<ChildShell> {
             usedMinutesToday: ref.read(localStorageProvider).usedMinutesOn(now),
           );
 
-    final animationsOff = settings?.animationsEnabled == false;
+    final location = widget.location;
+    final onHelp = location == Routes.childHelp;
+    final onCalm = location == Routes.childActivity(ActivityType.calm);
+    final onWalkie = location == Routes.childActivity(ActivityType.walkie);
+
+    // Yardım her zaman ulaşılabilir: mola ekranında bile.
+    final Widget content = status == ScreenTimeStatus.allowed || onHelp
+        ? widget.child
+        : BreakScreen(status: status);
 
     return Theme(
       data: AppTheme.child(),
       child: MediaQuery(
         // Ebeveyn animasyonları kapattıysa tüm geçişler durağanlaşır.
-        data: MediaQuery.of(context).copyWith(disableAnimations: animationsOff),
-        child: status == ScreenTimeStatus.allowed
-            ? Stack(
-                fit: StackFit.expand,
-                children: [
-                  widget.child,
-                  if (widget.showCalmButton) const _CalmButton(),
-                ],
-              )
-            : BreakScreen(status: status),
+        data: MediaQuery.of(context)
+            .copyWith(disableAnimations: settings?.animationsEnabled == false),
+        child: Material(
+          color: AppColors.childBackground,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              content,
+              if (!onWalkie && !onHelp) const _IncomingMessageBanner(),
+              if (!onHelp)
+                Align(
+                  alignment: Alignment.bottomCenter,
+                  child: ChildDock(showCalm: !onCalm),
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }
 }
 
-/// Zor anlarda tek dokunuşla sakinleşme köşesine götürür.
-class _CalmButton extends StatelessWidget {
-  const _CalmButton();
+/// Ebeveynden dinlenmemiş telsiz mesajı varsa üstte görünen şerit.
+class _IncomingMessageBanner extends ConsumerWidget {
+  const _IncomingMessageBanner();
 
   @override
-  Widget build(BuildContext context) {
-    return Positioned(
-      right: 20,
-      bottom: 20,
+  Widget build(BuildContext context, WidgetRef ref) {
+    final childId = ref.watch(pairedChildIdProvider);
+    if (childId == null) return const SizedBox.shrink();
+    final messages =
+        ref.watch(voiceMessagesProvider(childId)).value ?? const [];
+    final unheard = messages.where(
+      (m) => m.from == MessageSender.parent && !m.heard,
+    );
+    if (unheard.isEmpty) return const SizedBox.shrink();
+
+    return Align(
+      alignment: Alignment.topCenter,
       child: SafeArea(
-        child: Semantics(
-          button: true,
-          label: 'Sakinleşme köşesi',
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
           child: Material(
-            color: AppColors.calmTeal,
-            shape: const CircleBorder(),
+            color: AppColors.rose,
+            borderRadius: BorderRadius.circular(AppRadius.lg),
             elevation: 2,
             child: InkWell(
-              customBorder: const CircleBorder(),
-              onTap: () => context.go(Routes.childActivity(ActivityType.calm)),
-              child: const SizedBox.square(
-                dimension: 72,
-                child: Center(
-                  child: Text('🫧', style: TextStyle(fontSize: 36)),
+              borderRadius: BorderRadius.circular(AppRadius.lg),
+              onTap: () =>
+                  context.go(Routes.childActivity(ActivityType.walkie)),
+              child: const Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: AppSpacing.lg,
+                  vertical: AppSpacing.md,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text('📻', style: TextStyle(fontSize: 28)),
+                    SizedBox(width: AppSpacing.sm + 4),
+                    Text(
+                      'Ailenden mesaj var · Dinle',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.childText,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),

@@ -1,61 +1,124 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:otizm_destek/backend/models/emergency_alert.dart';
+import 'package:otizm_destek/backend/repositories/repository_providers.dart';
 
-import 'package:otizm_destek/backend/local/local_storage.dart';
-
-import 'package:otizm_destek/frontend/app.dart';
-
-Future<void> pumpApp(WidgetTester tester, Map<String, Object> prefs) async {
-  SharedPreferences.setMockInitialValues(prefs);
-  final storage = LocalStorage(await SharedPreferences.getInstance());
-  await tester.pumpWidget(
-    ProviderScope(
-      overrides: [localStorageProvider.overrideWithValue(storage)],
-      child: const OtizmDestekApp(),
-    ),
-  );
-  await tester.pumpAndSettle();
-}
+import 'test_app.dart';
 
 void main() {
   testWidgets('ilk açılışta mod seçimi gösterilir', (tester) async {
-    await pumpApp(tester, {});
+    await pumpApp(tester);
     expect(find.text('Bu cihazı kim kullanacak?'), findsOneWidget);
   });
 
-  testWidgets('ebeveyn demo hesabıyla giriş yapıp çocuğunu görür', (
-    tester,
-  ) async {
-    await pumpApp(tester, {});
+  group('ebeveyn girişi', () {
+    testWidgets('şifreden sonra Face ID ile ebeveyn alanı açılır', (
+      tester,
+    ) async {
+      final (_, device) = await pumpApp(tester);
+      await signInAsDemoParent(tester);
 
-    await tester.tap(find.text('Ebeveyn telefonu'));
-    await tester.pumpAndSettle();
-    expect(find.text('Ebeveyn Girişi'), findsOneWidget);
-
-    await tester.enterText(find.byType(TextField).at(0), 'demo@otizm.app');
-    await tester.enterText(find.byType(TextField).at(1), '123456');
-    await tester.tap(find.text('Giriş yap'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Çocuklarım'), findsOneWidget);
-    expect(find.text('Deniz, 6 yaş'), findsOneWidget);
-  });
-
-  testWidgets('eşleşmiş çocuk cihazı doğrudan çocuk modunda açılır', (
-    tester,
-  ) async {
-    await pumpApp(tester, {
-      'device_mode': 'child',
-      'paired_child_id': 'child_demo',
+      // Hem şifre hem Face ID: kilit ekranı Face ID'yi kendiliğinden ister.
+      expect(device.biometric.attempts, 1);
+      expect(find.textContaining('Deniz'), findsWidgets);
+      expect(find.text('Çocuk moduna geç'), findsOneWidget);
     });
 
-    expect(find.text('Cihazı Eşleştir'), findsNothing);
-    // Demo profilde kullanım saatleri 07–21; testin saatine göre ya ana ekran
-    // ya da mola ekranı açılır. İkisi de çocuk kabuğunun içindedir.
-    final onHome = find.text('Merhaba Deniz').evaluate().isNotEmpty;
-    final onBreak = find.text('Mola zamanı').evaluate().isNotEmpty;
-    expect(onHome || onBreak, isTrue);
+    testWidgets('Face ID yoksa PIN ile açılır', (tester) async {
+      final device = TestDevice()..biometric.available = false;
+      await pumpApp(tester, device: device);
+      await signInAsDemoParent(tester);
+
+      expect(find.text('Ebeveyn alanı'), findsOneWidget);
+      for (final digit in ['1', '2', '3', '4']) {
+        await tester.tap(find.text(digit));
+        await tester.pump();
+      }
+      await tester.pumpAndSettle();
+      expect(find.text('Çocuk moduna geç'), findsOneWidget);
+    });
+
+    testWidgets('Face ID başarısızsa ebeveyn alanı açılmaz', (tester) async {
+      final device = TestDevice()..biometric.succeeds = false;
+      await pumpApp(tester, device: device);
+      await signInAsDemoParent(tester);
+
+      expect(find.text('Ebeveyn alanı'), findsOneWidget);
+      expect(find.text('Çocuk moduna geç'), findsNothing);
+    });
   });
+
+  testWidgets('aynı telefonda ebeveyn → çocuk → (Face ID) → ebeveyn', (
+    tester,
+  ) async {
+    final (_, device) = await pumpApp(tester);
+    await signInAsDemoParent(tester);
+
+    await tester.tap(find.text('Çocuk moduna geç'));
+    await tester.pumpAndSettle();
+    expect(find.text('Bugün nasıl hissediyorsun?'), findsOneWidget);
+    expect(find.text('Bugün nasıl hissediyorsun?'), findsOneWidget);
+
+    await tester.tap(find.text('Ebeveyn'));
+    await tester.pumpAndSettle();
+    expect(device.biometric.attempts, 2);
+    expect(find.text('Çocuk moduna geç'), findsOneWidget);
+  });
+
+  testWidgets('çocuk ebeveyn moduna Face ID olmadan geçemez', (tester) async {
+    final device = TestDevice()..biometric.succeeds = false;
+    await pumpApp(
+      tester,
+      device: device,
+      prefs: {'device_mode': 'child', 'paired_child_id': 'child_demo'},
+    );
+
+    await tester.tap(find.text('Ebeveyn'));
+    await tester.pumpAndSettle();
+    // Face ID olmayınca PIN sorulur; yanlış PIN ile çocuk modunda kalınır.
+    expect(find.text('Ebeveyn PIN\'i'), findsOneWidget);
+    for (final digit in ['9', '9', '9', '9']) {
+      await tester.tap(find.text(digit));
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+    expect(find.text('PIN yanlış, tekrar deneyin.'), findsOneWidget);
+    await tester.tap(find.text('Vazgeç'));
+    await tester.pumpAndSettle();
+    expect(find.text('Bugün nasıl hissediyorsun?'), findsOneWidget);
+  });
+
+  testWidgets(
+    'Yardım düğmesi ebeveyne çağrı gönderir, ebeveyn "geliyorum" der',
+    (tester) async {
+      final (container, device) = await pumpApp(
+        tester,
+        prefs: {'device_mode': 'child', 'paired_child_id': 'child_demo'},
+      );
+
+      await tester.tap(find.text('Yardım'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ailene haber verdim.'), findsOneWidget);
+
+      // Test ortamında akış beklemek yerine demo veritabanına doğrudan bakılır.
+      final alert = container
+          .read(mockDatabaseProvider)
+          .alerts['child_demo']!
+          .single;
+      expect(alert.status, AlertStatus.active);
+      expect(alert.hasLocation, isTrue);
+
+      // Ebeveyn telefonundan "Gördüm, geliyorum".
+      container
+          .read(communicationRepositoryProvider)
+          .updateAlertStatus('child_demo', alert.id, AlertStatus.acknowledged);
+      await tester.pumpAndSettle();
+      expect(find.text('Ailen geliyor! 💛'), findsOneWidget);
+      expect(
+        device.speech.spoken,
+        hasLength(2),
+        reason: 'her durum bir kez söylenir',
+      );
+      expect(device.speech.spoken.last, contains('Ailen geliyor'));
+    },
+  );
 }

@@ -3,7 +3,9 @@
 export 'activity_scope.dart';
 export 'activity_style.dart';
 export 'big_card_button.dart';
+export 'bulut_character.dart';
 export 'child_button.dart';
+export 'child_dock.dart';
 export 'child_message.dart';
 export 'child_page.dart';
-export 'hold_to_exit_button.dart';
+export 'parent_switch_button.dart';

@@ -17,6 +17,9 @@ flutter run --dart-define=BACKEND=firebase    # gerçek Firebase projesiyle (oti
 flutter test
 ```
 
+> **Hedef platform:** şimdilik yalnızca **iOS**; geliştirme ve kontroller iPhone simülatöründe yapılır.
+> `android/` ve `web/` klasörleri ileride gerekirse diye duruyor ama bakımı yapılmıyor.
+
 VS Code'da aynı iki seçenek **Çalıştır ve Hata Ayıkla** menüsünde hazır:
 "Otizm Destek (Firebase)" ve "Otizm Destek (Demo verisi)".
 

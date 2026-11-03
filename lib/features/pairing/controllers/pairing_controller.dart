@@ -10,9 +10,7 @@ class PairingController extends Notifier<String?> {
 
   /// Kod doğruysa cihazı o çocuğa bağlar ve `true` döner.
   Future<bool> pair(String code) async {
-    final childId = await ref
-        .read(childRepositoryProvider)
-        .findChildByPairingCode(code);
+    final childId = await ref.read(childRepositoryProvider).pairDevice(code);
     if (childId == null) return false;
     await ref.read(localStorageProvider).setPairedChildId(childId);
     state = childId;

@@ -16,8 +16,14 @@ flutter run
 flutter test
 ```
 
-Şimdilik veriler bellekte tutulur (Firebase henüz bağlı değil). Uygulama her açılışta
-aynı demo verisiyle başlar:
+Uygulama iki veri katmanıyla çalışabilir ([app_config.dart](lib/app/app_config.dart)):
+
+| Komut | Veri katmanı |
+| --- | --- |
+| `flutter run` | **Mock**: bellek içi demo verisi, kurulum gerekmez |
+| `flutter run --dart-define=BACKEND=firebase` | **Firebase**: Authentication + Cloud Firestore |
+
+Mock modda uygulama her açılışta aynı demo verisiyle başlar:
 
 | | |
 | --- | --- |
@@ -26,6 +32,41 @@ aynı demo verisiyle başlar:
 | Ebeveyn PIN'i (çocuk modundan çıkış) | `1234` |
 
 Çocuk modundan çıkmak için sağ üstteki kilide **3 saniye basılı tutun**, ardından PIN'i girin.
+
+## Firebase kurulumu
+
+1. [Firebase konsolunda](https://console.firebase.google.com) bir proje oluştur.
+2. **Authentication → Sign-in method** altında **E-posta/Şifre** ve **Anonim** girişi aç
+   (çocuk cihazları anonim oturumla bağlanır).
+3. **Firestore Database** oluştur (bölge: `europe-west1` veya `eur3`).
+4. Proje klasöründe:
+
+   ```bash
+   firebase login
+   flutterfire configure --project=<proje-id> --platforms=android,ios
+   firebase deploy --only firestore:rules,firestore:indexes --project <proje-id>
+   ```
+
+   `flutterfire configure`, yer tutucu [firebase_options.dart](lib/firebase_options.dart)
+   dosyasının üzerine gerçek ayarları yazar.
+
+### Firestore yapısı ve güvenlik
+
+```
+parents/{uid}
+pairingCodes/{code}          { childId, parentId }
+children/{childId}           profil + ayarlar
+  devices/{deviceUid}        eşleşmiş çocuk cihazları
+  live/status                anlık durum (etkinlik, konum, yıldız)
+  schedule/{itemId}          görsel program adımları
+  sessions/{id}              etkinlik oturumları
+  emotions/{id}              duygu günlüğü
+```
+
+[firestore.rules](firestore.rules) bir çocuğun verisini yalnızca `parentIds` listesindeki
+ebeveynlere ve o çocuğa eşleşmiş cihazlara açar. Çocuk cihazı eşleştirme kodunu girdiğinde
+anonim oturum açar ve `devices/{uid}` belgesine kendini kaydeder; kural bu kaydı yalnızca
+kod doğruysa kabul eder. Çocuk cihazı programda sadece "tamamlandı" alanını değiştirebilir.
 
 ## Mimari
 
@@ -41,14 +82,13 @@ Saf iş kuralları (features/*/logic)     ← arayüzden bağımsız, test edile
       │
 Repository arayüzleri (data/repositories) ← "ne yapılabilir" sözleşmesi
       │
-Uygulamalar: data/mock  (şimdi)         ← bellek içi sahte veritabanı
-             data/firebase (sonra)      ← Firestore, Auth, Storage, FCM
+Uygulamalar: data/mock                  ← bellek içi demo veritabanı
+             data/firebase              ← Firebase Auth + Cloud Firestore
 ```
 
-**Neden böyle?** Ekranlar hiçbir zaman doğrudan Firebase'e dokunmaz. Firebase'e geçerken
-yalnızca `data/firebase/` altında yeni repository sınıfları yazılır ve
-[repository_providers.dart](lib/data/repositories/repository_providers.dart) dosyasında
-`Mock...` yerine `Firestore...` verilir; ekranların hiçbiri değişmez.
+**Neden böyle?** Ekranlar hiçbir zaman doğrudan Firebase'e dokunmaz. Hangi uygulamanın
+kullanılacağına yalnızca [repository_providers.dart](lib/data/repositories/repository_providers.dart)
+karar verir; bu sayede testler ve demo Firebase olmadan çalışır.
 
 ### Yönlendirme ve modlar
 
@@ -90,6 +130,7 @@ lib/
 │   ├── models/                    ParentUser, ChildProfile, ChildSettings, ...
 │   ├── repositories/              Soyut sözleşmeler + sağlayıcılar
 │   ├── mock/                      Bellek içi uygulamalar ve demo verisi
+│   ├── firebase/                  Firebase Auth + Firestore uygulamaları
 │   ├── local/                     Cihaza özel ayarlar (mod, eşleşme, PIN)
 │   └── data_providers.dart        Canlı veri akışları (çocuk, durum, program...)
 ├── features/                      Her özellik kendi klasöründe
@@ -135,7 +176,7 @@ lib/
 
 `TODO(...)` yorumları kodda ilgili yerleri işaretler (`TODO(firebase)`, `TODO(konum)`, `TODO(ses)`...).
 
-1. Firebase: `flutterfire configure`, `data/firebase/` repository'leri, Firestore güvenlik kuralları
+1. Firebase projesini bağla (yukarıdaki adımlar) ve iki cihazla uçtan uca dene
 2. Gerçek konum (`geolocator`) ve harita (`google_maps_flutter`), güvenli bölgeler
 3. Sesli okuma (`flutter_tts`, tr-TR)
 4. Bildirimler (FCM): güvenli bölge, sakinleşme köşesi, SOS

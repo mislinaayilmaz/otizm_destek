@@ -52,7 +52,7 @@ class MockChildRepository implements ChildRepository {
   }
 
   @override
-  Future<String?> findChildByPairingCode(String code) async {
+  Future<String?> pairDevice(String code) async {
     for (final child in _db.children.values) {
       if (child.pairingCode == code.trim()) return child.id;
     }

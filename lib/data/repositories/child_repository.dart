@@ -16,8 +16,10 @@ abstract class ChildRepository {
 
   Future<void> updateSettings(String childId, ChildSettings settings);
 
-  /// Eşleştirme koduna ait çocuğun kimliği; kod yanlışsa `null`.
-  Future<String?> findChildByPairingCode(String code);
+  /// Bu cihazı eşleştirme koduna ait çocuğa bağlar.
+  ///
+  /// Başarılıysa çocuğun kimliğini, kod yanlışsa `null` döner.
+  Future<String?> pairDevice(String code);
 
   // --- Anlık durum (çocuk cihazı yazar, ebeveyn okur) ---
 

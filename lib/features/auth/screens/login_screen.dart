@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/app_config.dart';
 import '../../../app/routes.dart';
 import '../../../data/mock/mock_database.dart';
 import '../../../data/models/device_mode.dart';
@@ -88,10 +89,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             child: const Text('Hesabınız yok mu? Kayıt olun'),
           ),
           const SizedBox(height: 24),
-          const Text(
-            'Demo hesabı: ${MockDatabase.demoEmail} / ${MockDatabase.demoPassword}',
-            textAlign: TextAlign.center,
-          ),
+          if (!AppConfig.usesFirebase)
+            const Text(
+              'Demo hesabı: ${MockDatabase.demoEmail} / ${MockDatabase.demoPassword}',
+              textAlign: TextAlign.center,
+            ),
           TextButton(
             onPressed: () =>
                 ref.read(deviceModeProvider.notifier).select(DeviceMode.unset),

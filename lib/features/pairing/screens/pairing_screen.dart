@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/app_config.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/errors/app_exception.dart';
 import '../../../data/mock/mock_database.dart';
 import '../../../data/models/device_mode.dart';
 import '../../mode_select/controllers/device_mode_controller.dart';
@@ -33,12 +35,22 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
       _loading = true;
       _error = null;
     });
-    final ok = await ref.read(pairedChildIdProvider.notifier).pair(_code.text);
+    String? error;
+    try {
+      final ok = await ref
+          .read(pairedChildIdProvider.notifier)
+          .pair(_code.text);
+      if (!ok) {
+        error = 'Kod bulunamadı. Ebeveyn uygulamasındaki kodu kontrol edin.';
+      }
+    } on AppException catch (e) {
+      error = e.message;
+    }
     // Başarılıysa router çocuk ana ekranına geçer.
-    if (mounted && !ok) {
+    if (mounted && error != null) {
       setState(() {
         _loading = false;
-        _error = 'Kod bulunamadı. Ebeveyn uygulamasındaki kodu kontrol edin.';
+        _error = error;
       });
     }
   }
@@ -76,11 +88,13 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
             onPressed: _loading ? null : _submit,
             child: const Text('Eşleştir'),
           ),
-          const SizedBox(height: 24),
-          const Text(
-            'Demo kodu: ${MockDatabase.demoPairingCode}',
-            textAlign: TextAlign.center,
-          ),
+          if (!AppConfig.usesFirebase) ...[
+            const SizedBox(height: 24),
+            const Text(
+              'Demo kodu: ${MockDatabase.demoPairingCode}',
+              textAlign: TextAlign.center,
+            ),
+          ],
         ],
       ),
     );

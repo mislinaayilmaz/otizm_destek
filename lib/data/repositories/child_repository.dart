@@ -1,0 +1,35 @@
+import '../models/models.dart';
+
+/// Çocuk profilleri, ayarları ve anlık durumları.
+abstract class ChildRepository {
+  Stream<List<ChildProfile>> watchChildren(String parentId);
+
+  Stream<ChildProfile?> watchChild(String childId);
+
+  Future<ChildProfile> addChild({
+    required String parentId,
+    required String name,
+    required int age,
+    required String avatar,
+    List<String> interests,
+  });
+
+  Future<void> updateSettings(String childId, ChildSettings settings);
+
+  /// Eşleştirme koduna ait çocuğun kimliği; kod yanlışsa `null`.
+  Future<String?> findChildByPairingCode(String code);
+
+  // --- Anlık durum (çocuk cihazı yazar, ebeveyn okur) ---
+
+  Stream<ChildStatus> watchStatus(String childId);
+
+  Future<void> setCurrentActivity(String childId, ActivityType? activity);
+
+  Future<void> updateLocation(
+    String childId,
+    double latitude,
+    double longitude,
+  );
+
+  Future<void> addStars(String childId, int count);
+}

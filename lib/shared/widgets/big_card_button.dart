@@ -1,0 +1,69 @@
+import 'package:flutter/material.dart';
+
+import '../../app/theme/app_colors.dart';
+import '../../core/constants/app_constants.dart';
+
+/// Çocuk ekranlarında kullanılan büyük, resimli kart.
+///
+/// Büyük dokunma alanı, yumuşak renk ve tek bir net etiket taşır.
+class BigCardButton extends StatelessWidget {
+  const BigCardButton({
+    super.key,
+    required this.emoji,
+    required this.label,
+    required this.onTap,
+    this.color = AppColors.calmBlue,
+    this.emojiSize = 56,
+  });
+
+  final String emoji;
+  final String label;
+  final VoidCallback? onTap;
+  final Color color;
+  final double emojiSize;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: label,
+      child: Material(
+        color: color.withValues(alpha: onTap == null ? 0.35 : 1),
+        borderRadius: BorderRadius.circular(28),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(28),
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minWidth: AppConstants.childMinTouchSize,
+              minHeight: AppConstants.childMinTouchSize,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  ExcludeSemantics(
+                    child: Text(emoji, style: TextStyle(fontSize: emojiSize)),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.childText,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

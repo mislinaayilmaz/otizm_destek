@@ -1,0 +1,79 @@
+import 'activity_type.dart';
+
+/// Çocuk cihazının ebeveyne gönderdiği anlık durum.
+class ChildStatus {
+  const ChildStatus({
+    required this.childId,
+    this.currentActivity,
+    this.lastSeenAt,
+    this.latitude,
+    this.longitude,
+    this.locationUpdatedAt,
+    this.stars = 0,
+  });
+
+  final String childId;
+
+  /// Çocuğun şu an açık olan etkinliği; `null` ise ana ekranda veya uygulama kapalı.
+  final ActivityType? currentActivity;
+
+  /// Çocuk cihazından gelen son sinyal.
+  final DateTime? lastSeenAt;
+
+  final double? latitude;
+  final double? longitude;
+  final DateTime? locationUpdatedAt;
+
+  /// Ödül sisteminde biriken yıldızlar.
+  final int stars;
+
+  bool get hasLocation => latitude != null && longitude != null;
+
+  ChildStatus copyWith({
+    ActivityType? currentActivity,
+    bool clearActivity = false,
+    DateTime? lastSeenAt,
+    double? latitude,
+    double? longitude,
+    DateTime? locationUpdatedAt,
+    int? stars,
+  }) {
+    return ChildStatus(
+      childId: childId,
+      currentActivity: clearActivity
+          ? null
+          : currentActivity ?? this.currentActivity,
+      lastSeenAt: lastSeenAt ?? this.lastSeenAt,
+      latitude: latitude ?? this.latitude,
+      longitude: longitude ?? this.longitude,
+      locationUpdatedAt: locationUpdatedAt ?? this.locationUpdatedAt,
+      stars: stars ?? this.stars,
+    );
+  }
+
+  Map<String, dynamic> toMap() => {
+    'currentActivity': currentActivity?.name,
+    'lastSeenAt': lastSeenAt?.millisecondsSinceEpoch,
+    'latitude': latitude,
+    'longitude': longitude,
+    'locationUpdatedAt': locationUpdatedAt?.millisecondsSinceEpoch,
+    'stars': stars,
+  };
+
+  factory ChildStatus.fromMap(String childId, Map<String, dynamic> map) {
+    DateTime? date(String key) {
+      final value = map[key] as int?;
+      return value == null ? null : DateTime.fromMillisecondsSinceEpoch(value);
+    }
+
+    return ChildStatus(
+      childId: childId,
+      currentActivity: ActivityType.tryParse(map['currentActivity'] as String?),
+      lastSeenAt: date('lastSeenAt'),
+      latitude: (map['latitude'] as num?)?.toDouble(),
+      longitude: (map['longitude'] as num?)?.toDouble(),
+      locationUpdatedAt: date('locationUpdatedAt'),
+      stars: map['stars'] as int? ?? 0,
+    );
+  }
+}

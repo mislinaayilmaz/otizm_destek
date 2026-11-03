@@ -29,9 +29,9 @@ class BigCardButton extends StatelessWidget {
       label: label,
       child: Material(
         color: color.withValues(alpha: onTap == null ? 0.35 : 1),
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         child: InkWell(
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
           onTap: onTap,
           child: ConstrainedBox(
             constraints: const BoxConstraints(
@@ -39,25 +39,37 @@ class BigCardButton extends StatelessWidget {
               minHeight: ChildUi.minTouchSize,
             ),
             child: Padding(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(AppSpacing.sm + AppSpacing.xs),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  ExcludeSemantics(
-                    child: Text(emoji, style: TextStyle(fontSize: emojiSize)),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    label,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.childText,
+                  // Kart küçük ekranlarda daralınca resim de orantılı küçülür;
+                  // etiket her zaman okunur boyutta kalır.
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: ExcludeSemantics(
+                        child: Text(
+                          emoji,
+                          style: TextStyle(fontSize: emojiSize),
+                        ),
+                      ),
                     ),
                   ),
+                  if (label.isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
+                      label,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.childText,
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),

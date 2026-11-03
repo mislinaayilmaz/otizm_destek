@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "851330135650",
+    "project_id": "otizm-destek",
+    "storage_bucket": "otizm-destek.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:851330135650:android:cbecd6fa59ad803dcd433b",
+        "android_client_info": {
+          "package_name": "com.ornek.otizm_destek"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDEB35QilcMg7iwe4ZKdeiZ81XvzZ7aodk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

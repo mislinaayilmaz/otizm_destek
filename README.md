@@ -13,8 +13,14 @@ Tek uygulama iki modda çalışır:
 ```bash
 flutter pub get
 flutter run                                   # demo verisiyle (kurulum gerekmez)
-flutter run --dart-define=BACKEND=firebase    # Firebase ile (aşağıdaki kurulumdan sonra)
+flutter run --dart-define=BACKEND=firebase    # gerçek Firebase projesiyle (otizm-destek)
 flutter test
+```
+
+VS Code'da aynı iki seçenek **Çalıştır ve Hata Ayıkla** menüsünde hazır:
+"Otizm Destek (Firebase)" ve "Otizm Destek (Demo verisi)".
+
+```
 ```
 
 Demo modunda uygulama her açılışta aynı örnek veriyle başlar:
@@ -162,7 +168,24 @@ Sayılar ekranlara tek tek yazılmaz; [ui_constants.dart](lib/frontend/theme/ui_
 3. [router.dart](lib/frontend/router.dart) içindeki `_activityScreen` eşlemesine ekle.
 4. [activity_style.dart](lib/frontend/screens/child/widgets/activity_style.dart)'ta rengini ver.
 
-## Firebase kurulumu
+## Firebase
+
+Proje kurulu ve bağlı:
+
+| | |
+| --- | --- |
+| Proje | `otizm-destek` ([konsol](https://console.firebase.google.com/project/otizm-destek/overview)), ücretsiz Spark planı |
+| Giriş yöntemleri | E-posta/Şifre (ebeveyn), Anonim (çocuk cihazı) |
+| Firestore | `eur3` (Avrupa) |
+| Uygulamalar | Android `com.ornek.otizm_destek`, iOS `com.ornek.otizmDestek` |
+
+Güvenlik kuralları değişince yeniden yüklemek için:
+
+```bash
+firebase deploy --only firestore --project otizm-destek
+```
+
+### Sıfırdan kurulum (başka bir Firebase projesi için)
 
 1. [Firebase konsolunda](https://console.firebase.google.com) bir proje oluştur.
 2. **Authentication → Sign-in method** altında **E-posta/Şifre** ve **Anonim** girişi aç
@@ -199,7 +222,7 @@ yalnızca kod doğruysa kabul eder. Çocuk cihazı programda sadece "tamamlandı
 
 `TODO(...)` yorumları kodda ilgili yerleri işaretler (`TODO(konum)`, `TODO(ses)`, `TODO(bildirim)`...).
 
-1. Firebase projesini bağla ve iki cihazla uçtan uca dene
+1. İki gerçek cihazla uçtan uca dene (Firebase bağlı, güvenlik kuralları test edildi)
 2. Gerçek konum (`geolocator`) ve harita (`google_maps_flutter`), güvenli bölgeler
 3. Sesli okuma (`flutter_tts`, tr-TR)
 4. Bildirimler (FCM): güvenli bölge, sakinleşme köşesi, SOS

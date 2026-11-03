@@ -1,0 +1,19 @@
+{
+  // VS Code'da sol menüdeki "Çalıştır ve Hata Ayıkla" (▷) bölümünden seçilir.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Otizm Destek (Firebase)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "args": ["--dart-define=BACKEND=firebase"]
+    },
+    {
+      "name": "Otizm Destek (Demo verisi)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart"
+    }
+  ]
+}

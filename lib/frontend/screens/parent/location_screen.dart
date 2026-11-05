@@ -10,6 +10,7 @@ import 'package:otizm_destek/frontend/utils/time_format.dart';
 import 'package:otizm_destek/frontend/widgets/widgets.dart';
 
 import 'widgets/child_status_line.dart';
+import 'widgets/parent_tab_header.dart';
 import 'widgets/emergency.dart';
 
 /// Seçili çocuğun son bildirdiği konum.
@@ -27,7 +28,7 @@ class LocationScreen extends ConsumerWidget {
       child: ListView(
         padding: AppSpacing.page,
         children: [
-          Text('Konum', style: text.displaySmall),
+          const ParentTabHeader('Konum'),
           const SizedBox(height: AppSpacing.lg),
           if (child == null)
             const EmptyState(emoji: '📍', message: 'Önce bir çocuk ekleyin.')

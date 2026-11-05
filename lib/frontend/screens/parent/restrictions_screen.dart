@@ -106,7 +106,7 @@ class _RestrictionsScreenState extends ConsumerState<RestrictionsScreen> {
                 ),
                 const Divider(height: AppSpacing.xl),
                 const SectionHeader('Açık etkinlikler'),
-                for (final activity in ActivityType.values)
+                for (final activity in ActivityType.homeTiles)
                   CheckboxListTile(
                     secondary: Text(
                       activity.emoji,

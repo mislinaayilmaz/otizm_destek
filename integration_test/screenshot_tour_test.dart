@@ -130,14 +130,13 @@ void main() {
     await shot(tester, '25_cocuk_telsiz');
     await childBack(tester);
 
-    await tapText(tester, 'Sakinleş', ms: 2500);
-    await shot(tester, '26_sakinles');
     await tapText(tester, 'Yardım', ms: 1500);
-    await shot(tester, '27_yardim');
+    await shot(tester, '26_yardim');
+    // Sakinleşme ekranına yardım ekranındaki öneriden gidilir.
+    await tapText(tester, 'Birlikte nefes alalım', ms: 2500);
+    await shot(tester, '27_sakinles');
 
     // --- Ebeveyne geri dön: Face ID ile, açık yardım çağrısı ekrana düşer ---
-    // (Çağrıyı iptal etmeden ana ekrana: sakinleşme üzerinden geri.)
-    await tapText(tester, 'Birlikte nefes alalım');
     await childBack(tester);
     device.biometric.available = true;
     // Ana ekran önceki adımlardan aşağı kaydırılmış kalır; "Ebeveyn" en üstte.

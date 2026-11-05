@@ -13,6 +13,8 @@ import 'package:otizm_destek/frontend/theme/app_colors.dart';
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
 import 'package:otizm_destek/frontend/widgets/widgets.dart';
 
+import 'widgets/parent_tab_header.dart';
+
 class ParentSettingsScreen extends ConsumerStatefulWidget {
   const ParentSettingsScreen({super.key});
 
@@ -58,7 +60,7 @@ class _ParentSettingsScreenState extends ConsumerState<ParentSettingsScreen> {
       child: ListView(
         padding: AppSpacing.page,
         children: [
-          Text('Ayarlar', style: text.displaySmall),
+          const ParentTabHeader('Ayarlar'),
           const SizedBox(height: AppSpacing.lg),
           AppCard(
             child: Row(
@@ -125,9 +127,21 @@ class _ParentSettingsScreenState extends ConsumerState<ParentSettingsScreen> {
                 title: const Text('Cihaz türünü değiştir'),
                 subtitle: const Text('Bu telefonu çocuğun kendi cihazı yap'),
                 trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () => ref
-                    .read(deviceModeProvider.notifier)
-                    .select(DeviceMode.unset),
+                onTap: () async {
+                  final ok = await showConfirmDialog(
+                    context,
+                    title: 'Cihaz türünü değiştirmek istiyor musunuz?',
+                    message:
+                        'Ebeveyn alanından çıkılacak ve "Bu cihazı kim '
+                        'kullanacak?" ekranı açılacak.',
+                    confirmLabel: 'Değiştir',
+                  );
+                  if (ok) {
+                    await ref
+                        .read(deviceModeProvider.notifier)
+                        .select(DeviceMode.unset);
+                  }
+                },
               ),
             ],
           ),
@@ -143,9 +157,19 @@ class _ParentSettingsScreenState extends ConsumerState<ParentSettingsScreen> {
           const SizedBox(height: AppSpacing.lg),
           OutlinedButton.icon(
             style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger),
-            onPressed: () {
+            onPressed: () async {
+              final ok = await showConfirmDialog(
+                context,
+                title: 'Çıkış yapmak istediğinize emin misiniz?',
+                message:
+                    'Tekrar girmek için e-posta ve şifreniz, ardından Face ID '
+                    'gerekecek.',
+                confirmLabel: 'Çıkış yap',
+                destructive: true,
+              );
+              if (!ok) return;
               ref.read(parentUnlockedProvider.notifier).lock();
-              ref.read(authControllerProvider.notifier).signOut();
+              await ref.read(authControllerProvider.notifier).signOut();
             },
             icon: const Icon(Icons.logout_rounded),
             label: const Text('Çıkış yap'),

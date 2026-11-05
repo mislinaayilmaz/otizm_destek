@@ -95,7 +95,6 @@ class _ChildShellState extends ConsumerState<ChildShell> {
 
     final location = widget.location;
     final onHelp = location == Routes.childHelp;
-    final onCalm = location == Routes.childActivity(ActivityType.calm);
     final onWalkie = location == Routes.childActivity(ActivityType.walkie);
 
     // Yardım her zaman ulaşılabilir: mola ekranında bile.
@@ -117,10 +116,7 @@ class _ChildShellState extends ConsumerState<ChildShell> {
               content,
               if (!onWalkie && !onHelp) const _IncomingMessageBanner(),
               if (!onHelp)
-                Align(
-                  alignment: Alignment.bottomCenter,
-                  child: ChildDock(showCalm: !onCalm),
-                ),
+                Align(alignment: Alignment.bottomCenter, child: ChildDock()),
             ],
           ),
         ),

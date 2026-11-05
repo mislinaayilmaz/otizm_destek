@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:otizm_destek/backend/config/app_config.dart';
-import 'package:otizm_destek/backend/mock/mock_database.dart';
 import 'package:otizm_destek/backend/models/device_mode.dart';
 import 'package:otizm_destek/backend/state/auth_controller.dart';
 import 'package:otizm_destek/backend/state/device_mode_controller.dart';
@@ -58,7 +56,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         child: ListView(
           padding: AppSpacing.page,
           children: [
-            const SizedBox(height: AppSpacing.lg),
+            // Geri: "Bu cihazı kim kullanacak?" ekranına döner.
+            Align(
+              alignment: Alignment.centerLeft,
+              child: IconButton(
+                tooltip: 'Geri',
+                onPressed: () => ref
+                    .read(deviceModeProvider.notifier)
+                    .select(DeviceMode.unset),
+                icon: const Icon(Icons.arrow_back_ios_new_rounded),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
             // ListView çocuklarını tam genişliğe yayar; ikon kutusu kare kalsın.
             Align(
               alignment: Alignment.centerLeft,
@@ -115,35 +124,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             TextButton(
               onPressed: () => context.go(Routes.register),
               child: const Text('Hesabınız yok mu? Kayıt olun'),
-            ),
-            if (!AppConfig.usesFirebase) ...[
-              const SizedBox(height: AppSpacing.lg),
-              AppCard(
-                color: AppColors.surfaceMuted,
-                borderColor: AppColors.surfaceMuted,
-                padding: const EdgeInsets.all(AppSpacing.md),
-                child: const Row(
-                  children: [
-                    Icon(
-                      Icons.info_outline_rounded,
-                      color: AppColors.textSecondary,
-                    ),
-                    SizedBox(width: AppSpacing.sm + 4),
-                    Expanded(
-                      child: Text(
-                        'Demo hesabı: ${MockDatabase.demoEmail} / ${MockDatabase.demoPassword}',
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-            const SizedBox(height: AppSpacing.md),
-            TextButton(
-              onPressed: () => ref
-                  .read(deviceModeProvider.notifier)
-                  .select(DeviceMode.unset),
-              child: const Text('Cihaz türünü değiştir'),
             ),
           ],
         ),

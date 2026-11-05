@@ -108,6 +108,16 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
           padding: AppSpacing.page,
           child: Column(
             children: [
+              // Geri: ana ekrana döner; çağrı güvenlik için açık kalır
+              // (iptal yalnızca "Yanlışlıkla bastım" ile).
+              Align(
+                alignment: Alignment.centerLeft,
+                child: ChildRoundButton(
+                  icon: Icons.arrow_back_rounded,
+                  label: 'Geri',
+                  onTap: () => context.go(Routes.childHome),
+                ),
+              ),
               const Spacer(),
               BulutCharacter(
                 size: 200,

@@ -1,19 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:otizm_destek/backend/models/activity_type.dart';
-
 import 'package:otizm_destek/frontend/routes.dart';
 import 'package:otizm_destek/frontend/theme/app_colors.dart';
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
 
-/// Her çocuk ekranının altında aynı yerde duran iki büyük düğme:
-/// Sakinleş (zor anlar için) ve Yardım (ebeveyne acil haber).
+/// Her çocuk ekranının altında aynı yerde duran Yardım düğmesi
+/// (ebeveyne acil haber).
 class ChildDock extends StatelessWidget {
-  const ChildDock({super.key, this.showCalm = true});
-
-  /// Sakinleşme ekranındayken kendi düğmesi gizlenir.
-  final bool showCalm;
+  const ChildDock({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -42,18 +37,6 @@ class ChildDock extends StatelessWidget {
           ),
           child: Row(
             children: [
-              if (showCalm) ...[
-                Expanded(
-                  child: _DockButton(
-                    emoji: ActivityType.calm.emoji,
-                    label: 'Sakinleş',
-                    color: AppColors.aqua,
-                    onTap: () =>
-                        context.go(Routes.childActivity(ActivityType.calm)),
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.sm + 2),
-              ],
               Expanded(
                 child: _DockButton(
                   emoji: '🆘',

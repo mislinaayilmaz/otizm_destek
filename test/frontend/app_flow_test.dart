@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:otizm_destek/backend/models/emergency_alert.dart';
 import 'package:otizm_destek/backend/repositories/repository_providers.dart';
@@ -121,4 +122,60 @@ void main() {
       expect(device.speech.spoken.last, contains('Ailen geliyor'));
     },
   );
+
+  testWidgets('giriş ekranında geri tuşu mod seçimine döner, şifre ipucu yok', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('Ebeveyn telefonu'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('123456'), findsNothing);
+    await tester.tap(find.byTooltip('Geri'));
+    await tester.pumpAndSettle();
+    expect(find.text('Bu cihazı kim kullanacak?'), findsOneWidget);
+  });
+
+  testWidgets('çıkış yapmadan önce onay sorulur', (tester) async {
+    await pumpApp(tester);
+    await signInAsDemoParent(tester);
+    await tester.tap(find.text('Ayarlar'));
+    await tester.pumpAndSettle();
+
+    final logout = find.text('Çıkış yap');
+    await tester.scrollUntilVisible(
+      logout,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(logout);
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Çıkış yapmak istediğinize emin misiniz?'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Vazgeç'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Ebeveyn girişi'),
+      findsNothing,
+      reason: 'vazgeçince çıkılmaz',
+    );
+
+    await tester.tap(logout);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Çıkış yap'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ebeveyn girişi'), findsOneWidget);
+  });
+
+  testWidgets('çocuk ekranında yalnızca Yardım düğmesi var', (tester) async {
+    await pumpApp(
+      tester,
+      prefs: {'device_mode': 'child', 'paired_child_id': 'child_demo'},
+    );
+    expect(find.text('Yardım'), findsOneWidget);
+    expect(find.text('Sakinleş'), findsNothing);
+  });
 }

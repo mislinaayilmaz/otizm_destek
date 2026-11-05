@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:otizm_destek/backend/local/local_storage.dart';
 import 'package:otizm_destek/backend/models/device_mode.dart';
@@ -9,6 +10,7 @@ import 'package:otizm_destek/backend/state/data_providers.dart';
 import 'package:otizm_destek/backend/state/device_mode_controller.dart';
 import 'package:otizm_destek/backend/state/parent_lock_controller.dart';
 
+import 'package:otizm_destek/frontend/routes.dart';
 import 'package:otizm_destek/frontend/theme/app_colors.dart';
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
 import 'package:otizm_destek/frontend/widgets/widgets.dart';
@@ -63,6 +65,7 @@ class _ParentSettingsScreenState extends ConsumerState<ParentSettingsScreen> {
           const ParentTabHeader('Ayarlar'),
           const SizedBox(height: AppSpacing.lg),
           AppCard(
+            onTap: () => context.push(Routes.parentProfile),
             child: Row(
               children: [
                 CircleAvatar(
@@ -83,7 +86,22 @@ class _ParentSettingsScreenState extends ConsumerState<ParentSettingsScreen> {
                     ],
                   ),
                 ),
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  color: AppColors.textSecondary,
+                ),
               ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          AppCard(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+            child: ListTile(
+              leading: const Icon(Icons.manage_accounts_outlined),
+              title: const Text('Bilgilerimi güncelle'),
+              subtitle: const Text('Ad, e-posta, telefon ve şifre'),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => context.push(Routes.parentProfile),
             ),
           ),
           const SectionHeader('Güvenlik'),

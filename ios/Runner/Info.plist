@@ -72,5 +72,17 @@
 	<string>Telsiz mesajları ve Bulut ile sesli sohbet için mikrofon kullanılır.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Çocuğunuzun Bulut'a söylediklerini anlamak için konuşma tanıma kullanılır. Konuşmalar kaydedilmez.</string>
+	<!-- Firebase Phone Auth: APNs yoksa (simülatör) reCAPTCHA doğrulamasından dönüş adresi. -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>app-1-851330135650-ios-897f3b632ba43569cd433b</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>

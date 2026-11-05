@@ -10,4 +10,5 @@ export 'emergency_alert.dart';
 export 'emotion.dart';
 export 'parent_user.dart';
 export 'schedule_item.dart';
+export 'verification.dart';
 export 'voice_message.dart';

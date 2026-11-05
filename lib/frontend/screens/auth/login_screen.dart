@@ -103,15 +103,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               ),
             ),
             const SizedBox(height: AppSpacing.md),
-            TextField(
-              controller: _password,
-              obscureText: true,
-              autofillHints: const [AutofillHints.password],
-              decoration: const InputDecoration(
-                labelText: 'Şifre',
-                prefixIcon: Icon(Icons.lock_outline_rounded),
+            PasswordField(controller: _password, onSubmitted: (_) => _submit()),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed: () => context.push(Routes.forgotPassword),
+                child: const Text('Şifremi unuttum'),
               ),
-              onSubmitted: (_) => _submit(),
             ),
             ErrorText(_error),
             const SizedBox(height: AppSpacing.lg),

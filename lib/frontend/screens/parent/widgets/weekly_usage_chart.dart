@@ -45,7 +45,7 @@ class _WeeklyUsageChartState extends State<WeeklyUsageChart> {
         ),
         const SizedBox(height: AppSpacing.md),
         SizedBox(
-          height: _plotHeight + 24,
+          height: _plotHeight + 28,
           child: Stack(
             children: [
               // Tavan çizgisi ve değeri (silik).
@@ -105,22 +105,29 @@ class _WeeklyUsageChartState extends State<WeeklyUsageChart> {
         behavior: HitTestBehavior.opaque,
         onTap: () => setState(() => _selected = index),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              width: _barWidth,
-              height: height,
-              decoration: BoxDecoration(
-                color: isSelected
-                    ? AppColors.primary
-                    : AppColors.primary.withValues(alpha: 0.35),
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(4),
+            // Çubuk alanı sabit: taban her zaman taban çizgisinin üstünde,
+            // gün yazısı da kalan yerde (yazı büyüse bile taşmaz).
+            SizedBox(
+              height: _plotHeight,
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  width: _barWidth,
+                  height: height,
+                  decoration: BoxDecoration(
+                    color: isSelected
+                        ? AppColors.primary
+                        : AppColors.primary.withValues(alpha: 0.35),
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(4),
+                    ),
+                  ),
                 ),
               ),
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.xs),
             Text(
               _weekdays[day.day.weekday - 1],
               style: TextStyle(

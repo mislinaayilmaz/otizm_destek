@@ -10,6 +10,7 @@ import 'package:otizm_destek/backend/state/pairing_controller.dart';
 import 'package:otizm_destek/backend/state/parent_lock_controller.dart';
 
 import 'package:otizm_destek/frontend/routes.dart';
+import 'package:otizm_destek/frontend/screens/auth/forgot_password_screen.dart';
 import 'package:otizm_destek/frontend/screens/auth/login_screen.dart';
 import 'package:otizm_destek/frontend/screens/auth/register_screen.dart';
 import 'package:otizm_destek/frontend/screens/child/activities/calm_corner_screen.dart';
@@ -32,6 +33,7 @@ import 'package:otizm_destek/frontend/screens/parent/parent_lock_screen.dart';
 import 'package:otizm_destek/frontend/screens/parent/parent_settings_screen.dart';
 import 'package:otizm_destek/frontend/screens/parent/parent_shell.dart';
 import 'package:otizm_destek/frontend/screens/parent/parent_walkie_screen.dart';
+import 'package:otizm_destek/frontend/screens/parent/profile_screen.dart';
 import 'package:otizm_destek/frontend/screens/parent/reports_screen.dart';
 import 'package:otizm_destek/frontend/screens/parent/restrictions_screen.dart';
 import 'package:otizm_destek/frontend/screens/parent/schedule_editor_screen.dart';
@@ -65,6 +67,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.login, builder: (_, _) => const LoginScreen()),
       GoRoute(path: Routes.register, builder: (_, _) => const RegisterScreen()),
       GoRoute(
+        path: Routes.forgotPassword,
+        builder: (_, _) => const ForgotPasswordScreen(),
+      ),
+      GoRoute(
         path: Routes.parentLock,
         builder: (_, _) => const ParentLockScreen(),
       ),
@@ -81,6 +87,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       // Sekmelerin üstüne tam ekran açılanlar.
       GoRoute(path: Routes.addChild, builder: (_, _) => const AddChildScreen()),
+      GoRoute(
+        path: Routes.parentProfile,
+        builder: (_, _) => const ProfileScreen(),
+      ),
       GoRoute(
         path: '/parent/child/:childId/restrictions',
         builder: (_, state) => RestrictionsScreen(childId: _childId(state)),
@@ -190,7 +200,9 @@ String? _redirect({
 
     case DeviceMode.parent:
       final onAuthPage =
-          location == Routes.login || location == Routes.register;
+          location == Routes.login ||
+          location == Routes.register ||
+          location == Routes.forgotPassword;
       if (!isSignedIn) return onAuthPage ? null : Routes.login;
       // Şifreyle giriş yapılmış olsa da ebeveyn alanı Face ID/PIN ile açılır.
       if (!isUnlocked) {

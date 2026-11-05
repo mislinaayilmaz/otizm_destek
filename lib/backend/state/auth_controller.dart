@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:otizm_destek/backend/models/parent_user.dart';
+import 'package:otizm_destek/backend/repositories/auth_repository.dart';
 import 'package:otizm_destek/backend/repositories/repository_providers.dart';
 import 'package:otizm_destek/backend/utils/app_exception.dart';
 
@@ -31,6 +32,11 @@ class AuthController extends Notifier<ParentUser?> {
       });
 
   Future<void> signOut() => ref.read(authRepositoryProvider).signOut();
+
+  /// Profil, telefon ve şifre işlemleri için: başarılıysa `null`, değilse
+  /// kullanıcıya gösterilecek hata mesajı.
+  Future<String?> attempt(Future<void> Function(AuthRepository repo) action) =>
+      _run(() => action(ref.read(authRepositoryProvider)));
 
   Future<String?> _run(Future<void> Function() action) async {
     try {

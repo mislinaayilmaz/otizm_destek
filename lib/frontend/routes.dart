@@ -10,6 +10,7 @@ abstract final class Routes {
   // --- Ebeveyn ---
   static const login = '/login';
   static const register = '/register';
+  static const forgotPassword = '/forgot-password';
 
   /// Face ID / PIN ile ebeveyn alanının kilidi.
   static const parentLock = '/parent-lock';
@@ -19,6 +20,7 @@ abstract final class Routes {
   static const parentLocation = '/parent/location';
   static const parentWalkie = '/parent/walkie';
   static const parentSettings = '/parent/settings';
+  static const parentProfile = '/parent/profile';
 
   // Sekmelerin üstüne açılan sayfalar.
   static const addChild = '/parent/add-child';

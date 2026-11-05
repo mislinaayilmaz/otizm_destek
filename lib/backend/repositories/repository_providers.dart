@@ -15,6 +15,7 @@ import 'package:otizm_destek/backend/mock/mock_child_repository.dart';
 import 'package:otizm_destek/backend/mock/mock_communication_repository.dart';
 import 'package:otizm_destek/backend/mock/mock_database.dart';
 import 'package:otizm_destek/backend/mock/mock_schedule_repository.dart';
+import 'package:otizm_destek/backend/services/notification_service.dart';
 
 import 'activity_repository.dart';
 import 'auth_repository.dart';
@@ -35,7 +36,20 @@ final firestoreRefsProvider = Provider<FirestoreRefs>(
 
 final authRepositoryProvider = Provider<AuthRepository>(
   (ref) => switch (AppConfig.backend) {
-    Backend.mock => MockAuthRepository(ref.watch(mockDatabaseProvider)),
+    Backend.mock => MockAuthRepository(
+      ref.watch(mockDatabaseProvider),
+      // Demo: kod, telefona SMS / e-posta gelmiş gibi bildirimle görünür.
+      onCodeSent: (destination, code) => ref
+          .read(alertNotifierProvider)
+          .notify(
+            id: code.hashCode,
+            title: destination.contains('@')
+                ? '📧 Yeni e-posta'
+                : '💬 Yeni SMS',
+            body:
+                'Otizm Destek doğrulama kodunuz: $code. Bu kodu kimseyle paylaşmayın.',
+          ),
+    ),
     Backend.firebase => FirebaseAuthRepository(
       FirebaseAuth.instance,
       ref.watch(firestoreRefsProvider),

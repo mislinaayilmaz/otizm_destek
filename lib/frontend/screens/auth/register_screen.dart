@@ -72,13 +72,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             decoration: const InputDecoration(labelText: 'E-posta'),
           ),
           const SizedBox(height: 16),
-          TextField(
+          PasswordField(
             controller: _password,
-            obscureText: true,
-            decoration: const InputDecoration(
-              labelText: 'Şifre',
-              helperText: 'En az 6 karakter',
-            ),
+            newPassword: true,
+            helper: 'En az 8 karakter; en az bir harf ve bir rakam',
           ),
           const SizedBox(height: 8),
           // KVKK: çocuk verisi işlendiği için açık rıza zorunlu.

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:otizm_destek/backend/logic/verification_code.dart';
 import 'package:otizm_destek/backend/models/models.dart';
 
 /// Bellek içi sahte veritabanı.
@@ -24,6 +25,12 @@ class MockDatabase {
   final Map<String, List<EmotionEntry>> emotions = {};
   final Map<String, List<VoiceMessage>> voiceMessages = {};
   final Map<String, List<EmergencyAlert>> alerts = {};
+
+  /// Şifre sıfırlama / telefon doğrulama kodları.
+  final verificationCodes = VerificationCodeIssuer();
+
+  /// "Gönderilmiş" kodlar (demo: SMS / e-posta kutusu yerine).
+  final List<({String destination, String code})> sentCodes = [];
 
   final _changes = StreamController<void>.broadcast();
 

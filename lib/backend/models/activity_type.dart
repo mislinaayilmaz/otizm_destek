@@ -28,10 +28,18 @@ enum ActivityType {
     walkie,
   ];
 
+  /// Kayıtlı bir adı çözer. İlk sürümün adları yeni karşılıklarına çevrilir;
+  /// tanınmayan ad `null` döner (kayıt atlanır, ekran çökmez).
   static ActivityType? tryParse(String? name) {
     for (final type in values) {
       if (type.name == name) return type;
     }
-    return null;
+    return _legacyNames[name];
   }
+
+  /// İlk sürümde (v1) "Eşleştirme" ve "Duygular" ayrı bölümlerdi.
+  static const _legacyNames = {'matching': games, 'emotions': companion};
+
+  /// v1'de olmayan bölümler; eski ayarlarda hiç yer almadıkları için açık sayılır.
+  static const addedInV2 = {companion, games, videos, walkie};
 }

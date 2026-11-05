@@ -57,20 +57,29 @@ class ChildSettings {
     'allowedFromHour': allowedFromHour,
     'allowedToHour': allowedToHour,
     'enabledActivities': [for (final a in enabledActivities) a.name],
+    'activitiesVersion': _activitiesVersion,
     'difficulty': difficulty,
     'soundEnabled': soundEnabled,
     'animationsEnabled': animationsEnabled,
   };
 
+  /// Bölüm listesinin biçim sürümü; v2'de Konuşalım, Oyunlar, Videolar ve Telsiz geldi.
+  static const _activitiesVersion = 2;
+
   factory ChildSettings.fromMap(Map<String, dynamic> map) {
+    final stored = map['enabledActivities'] as List?;
+    final enabled = stored == null
+        ? {...ActivityType.values}
+        : {for (final name in stored) ?ActivityType.tryParse(name as String)};
+    // İlk sürümde kaydedilmiş ayarlar yeni bölümleri bilmiyordu: onları açık say.
+    if (stored != null && map['activitiesVersion'] == null) {
+      enabled.addAll(ActivityType.addedInV2);
+    }
     return ChildSettings(
       dailyLimitMinutes: map['dailyLimitMinutes'] as int?,
       allowedFromHour: map['allowedFromHour'] as int? ?? 7,
       allowedToHour: map['allowedToHour'] as int? ?? 21,
-      enabledActivities: {
-        for (final name in (map['enabledActivities'] as List? ?? const []))
-          ?ActivityType.tryParse(name as String),
-      },
+      enabledActivities: enabled,
       difficulty: map['difficulty'] as int? ?? 1,
       soundEnabled: map['soundEnabled'] as bool? ?? true,
       animationsEnabled: map['animationsEnabled'] as bool? ?? true,

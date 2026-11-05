@@ -35,11 +35,16 @@ class EmotionEntry {
     'at': at.millisecondsSinceEpoch,
   };
 
-  factory EmotionEntry.fromMap(String id, Map<String, dynamic> map) {
+  /// Okunamayan kayıt için `null` (tanınmayan duygu, eksik alan).
+  static EmotionEntry? tryFromMap(String id, Map<String, dynamic> map) {
+    final emotion = Emotion.values.asNameMap()[map['emotion']];
+    if (emotion == null || map['at'] is! int || map['childId'] is! String) {
+      return null;
+    }
     return EmotionEntry(
       id: id,
       childId: map['childId'] as String,
-      emotion: Emotion.values.byName(map['emotion'] as String),
+      emotion: emotion,
       at: DateTime.fromMillisecondsSinceEpoch(map['at'] as int),
     );
   }

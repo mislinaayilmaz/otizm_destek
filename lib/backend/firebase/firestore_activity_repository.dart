@@ -25,7 +25,7 @@ class FirestoreActivityRepository implements ActivityRepository {
       .map(
         (snapshot) => [
           for (final doc in snapshot.docs)
-            ActivitySession.fromMap(doc.id, doc.data()),
+            ?ActivitySession.tryFromMap(doc.id, doc.data()),
         ],
       );
 
@@ -42,7 +42,7 @@ class FirestoreActivityRepository implements ActivityRepository {
       .map(
         (snapshot) => [
           for (final doc in snapshot.docs)
-            EmotionEntry.fromMap(doc.id, doc.data()),
+            ?EmotionEntry.tryFromMap(doc.id, doc.data()),
         ],
       );
 }

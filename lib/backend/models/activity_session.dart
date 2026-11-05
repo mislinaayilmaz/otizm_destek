@@ -33,11 +33,20 @@ class ActivitySession {
     'wrong': wrong,
   };
 
-  factory ActivitySession.fromMap(String id, Map<String, dynamic> map) {
+  /// Okunamayan (tanınmayan etkinlik, eksik alan) kayıt için `null`:
+  /// tek bir bozuk kayıt raporların tamamını kilitlemesin.
+  static ActivitySession? tryFromMap(String id, Map<String, dynamic> map) {
+    final activity = ActivityType.tryParse(map['activity'] as String?);
+    if (activity == null ||
+        map['startedAt'] is! int ||
+        map['endedAt'] is! int ||
+        map['childId'] is! String) {
+      return null;
+    }
     return ActivitySession(
       id: id,
       childId: map['childId'] as String,
-      activity: ActivityType.tryParse(map['activity'] as String)!,
+      activity: activity,
       startedAt: DateTime.fromMillisecondsSinceEpoch(map['startedAt'] as int),
       endedAt: DateTime.fromMillisecondsSinceEpoch(map['endedAt'] as int),
       correct: map['correct'] as int? ?? 0,

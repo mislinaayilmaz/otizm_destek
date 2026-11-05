@@ -22,8 +22,24 @@ class ActivityTotals {
 }
 
 /// Ebeveyn raporu: son [days] gündeki oturum ve duygu kayıtlarının özeti.
+/// Bir günün toplam kullanımı (grafik için).
+class DailyUsage {
+  const DailyUsage(this.day, this.time);
+
+  /// Günün başlangıcı (yerel saat, 00:00).
+  final DateTime day;
+  final Duration time;
+}
+
+/// Ebeveyn raporu: bugün dahil son [days] takvim gününün özeti.
 class ReportSummary {
-  ReportSummary._(this.totalTime, this.byActivity, this.emotionCounts);
+  ReportSummary._({
+    required this.totalTime,
+    required this.byActivity,
+    required this.emotionCounts,
+    required this.daily,
+    required this.recentEmotions,
+  });
 
   factory ReportSummary.fromRecords({
     required List<ActivitySession> sessions,
@@ -31,10 +47,12 @@ class ReportSummary {
     required DateTime now,
     int days = 7,
   }) {
-    final since = now.subtract(Duration(days: days));
-    final recent = sessions.where((s) => s.startedAt.isAfter(since));
+    final today = DateTime(now.year, now.month, now.day);
+    final since = DateTime(today.year, today.month, today.day - (days - 1));
+    final recent = sessions.where((s) => !s.startedAt.isBefore(since));
 
     final byActivity = <ActivityType, ActivityTotals>{};
+    final perDay = List.filled(days, Duration.zero);
     var totalTime = Duration.zero;
     for (final s in recent) {
       final prev = byActivity[s.activity];
@@ -45,20 +63,66 @@ class ReportSummary {
         wrong: (prev?.wrong ?? 0) + s.wrong,
       );
       totalTime += s.duration;
+      final started = s.startedAt;
+      final dayIndex = DateTime(
+        started.year,
+        started.month,
+        started.day,
+      ).difference(since).inDays;
+      if (dayIndex >= 0 && dayIndex < days) perDay[dayIndex] += s.duration;
     }
 
+    final weekEmotions = [
+      for (final e in emotions)
+        if (!e.at.isBefore(since)) e,
+    ]..sort((a, b) => b.at.compareTo(a.at));
     final emotionCounts = <Emotion, int>{};
-    for (final e in emotions.where((e) => e.at.isAfter(since))) {
+    for (final e in weekEmotions) {
       emotionCounts[e.emotion] = (emotionCounts[e.emotion] ?? 0) + 1;
     }
 
-    return ReportSummary._(totalTime, byActivity, emotionCounts);
+    return ReportSummary._(
+      totalTime: totalTime,
+      // En çok vakit geçirilen bölüm üstte.
+      byActivity: Map.fromEntries(
+        byActivity.entries.toList()
+          ..sort((a, b) => b.value.time.compareTo(a.value.time)),
+      ),
+      emotionCounts: emotionCounts,
+      daily: [
+        for (var i = 0; i < days; i++)
+          DailyUsage(
+            DateTime(since.year, since.month, since.day + i),
+            perDay[i],
+          ),
+      ],
+      recentEmotions: weekEmotions,
+    );
   }
 
   final Duration totalTime;
   final Map<ActivityType, ActivityTotals> byActivity;
   final Map<Emotion, int> emotionCounts;
 
+  /// Eskiden yeniye, her gün için bir değer (kullanım olmayan günler 0).
+  final List<DailyUsage> daily;
+
+  /// Dönemdeki duygu kayıtları, en yenisi başta.
+  final List<EmotionEntry> recentEmotions;
+
   int get totalSessions =>
       byActivity.values.fold(0, (sum, totals) => sum + totals.sessions);
+
+  /// Tüm oyunlardaki doğru cevap oranı; oyun oynanmadıysa `null`.
+  double? get successRate {
+    var correct = 0, wrong = 0;
+    for (final t in byActivity.values) {
+      correct += t.correct;
+      wrong += t.wrong;
+    }
+    return correct + wrong == 0 ? null : correct / (correct + wrong);
+  }
+
+  /// Ortalama günlük kullanım (dönemdeki tüm günler üzerinden).
+  Duration get dailyAverage => totalTime ~/ daily.length;
 }

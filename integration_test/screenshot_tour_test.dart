@@ -84,6 +84,14 @@ void main() {
     await settle(tester);
     await tester.pageBack();
     await settle(tester);
+    await tester.scrollUntilVisible(
+      find.text('Çıkış yap'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tapText(tester, 'Çıkış yap');
+    await shot(tester, '08c_cikis_onayi');
+    await tapText(tester, 'Vazgeç');
     await tapText(tester, 'Ana Sayfa');
     await tester.drag(find.byType(Scrollable).first, const Offset(0, -600));
     await settle(tester);

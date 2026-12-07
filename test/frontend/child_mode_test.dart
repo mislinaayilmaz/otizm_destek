@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:otizm_destek/backend/models/models.dart';
 import 'package:otizm_destek/backend/repositories/repository_providers.dart';
 
 import 'test_app.dart';
@@ -66,22 +67,52 @@ void main() {
     expect(find.text('Dişlerimizi Fırçalayalım'), findsOneWidget);
   });
 
-  testWidgets('telsiz: basılı tutup bırakınca mesaj gönderilir', (
-    tester,
-  ) async {
-    final (container, _) = await pumpApp(tester, prefs: childDevice);
-    await openSection(tester, 'Telsiz');
+  testWidgets(
+    'telsiz: aile kanaldayken basılı tutunca konuşur, bırakınca susar',
+    (tester) async {
+      final (container, _) = await pumpApp(tester, prefs: childDevice);
+      final parent = container
+          .read(walkieServiceProvider)
+          .open('child_demo', WalkieRole.parent);
+      await parent.join();
+      await tester.pumpAndSettle();
+      expect(find.text('Ailen telsizde · Konuşmak için dokun'), findsOneWidget);
 
-    final gesture = await tester.startGesture(
-      tester.getCenter(find.text('Basılı tut ve konuş')) - const Offset(0, 80),
-    );
-    await tester.pump(const Duration(milliseconds: 300));
-    await gesture.up();
-    await tester.pumpAndSettle();
+      await openSection(tester, 'Telsiz');
+      expect(find.text('Ailen burada!'), findsOneWidget);
+      expect(
+        find.text('Ailen telsizde · Konuşmak için dokun'),
+        findsNothing,
+        reason: 'telsiz ekranında şerit gösterilmez',
+      );
 
-    final messages = container
-        .read(mockDatabaseProvider)
-        .voiceMessages['child_demo']!;
-    expect(messages.single.from.name, 'child');
-  });
+      final button =
+          tester.getCenter(find.text('Basılı tut ve konuş')) -
+          const Offset(0, 100);
+      final gesture = await tester.startGesture(button);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(parent.state.peerTalking, isTrue);
+      expect(find.text('Ailen seni duyuyor'), findsOneWidget);
+      await gesture.up();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(parent.state.peerTalking, isFalse);
+
+      // Çok kısa dokunuşta mikrofon açık kalmaz.
+      await tester.tapAt(button);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(parent.state.peerTalking, isFalse);
+
+      // Ailesi konuşurken çocuk araya giremez.
+      await parent.startTalking();
+      await tester.pump();
+      expect(find.text('Ailen konuşuyor'), findsOneWidget);
+      final interrupt = await tester.startGesture(button);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(parent.state.peerTalking, isFalse);
+      await interrupt.up();
+      await parent.leave();
+      await tester.pumpAndSettle();
+      expect(find.text('Ailen birazdan gelir'), findsOneWidget);
+    },
+  );
 }

@@ -280,7 +280,7 @@ class _QuickActions extends StatelessWidget {
       QuickActionTile(
         icon: Icons.mic_rounded,
         title: 'Telsiz',
-        subtitle: 'Sesli mesaj gönder',
+        subtitle: 'Canlı konuş',
         tint: const Color(0xFFD9488F),
         onTap: () => context.go(Routes.parentWalkie),
       ),

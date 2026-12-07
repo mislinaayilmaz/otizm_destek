@@ -178,4 +178,19 @@ void main() {
     expect(find.text('Yardım'), findsOneWidget);
     expect(find.text('Sakinleş'), findsNothing);
   });
+
+  testWidgets('ebeveyn telsizi: geri tuşu var, çocuk yokken bekler', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await signInAsDemoParent(tester);
+    await tester.tap(find.text('Telsiz').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Deniz henüz telsizde değil'), findsOneWidget);
+    expect(find.text('Bekleniyor'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Ana sayfa'));
+    await tester.pumpAndSettle();
+    expect(find.text('Çocuk moduna geç'), findsOneWidget);
+  });
 }

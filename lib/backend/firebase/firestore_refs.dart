@@ -17,6 +17,8 @@ typedef JsonDoc = DocumentReference<Map<String, dynamic>>;
 ///   emotions/{entryId}                EmotionEntry
 ///   walkie/{messageId}                VoiceMessage (telsiz, ses belgede)
 ///   alerts/{alertId}                  EmergencyAlert (acil yardım)
+///   walkieLive/channel                canlı telsizin bağlantı kurulumu
+///     parentCandidates/, childCandidates/
 /// ```
 class FirestoreRefs {
   const FirestoreRefs(this._db);
@@ -40,4 +42,6 @@ class FirestoreRefs {
       child(childId).collection('emotions');
   JsonCollection walkie(String childId) => child(childId).collection('walkie');
   JsonCollection alerts(String childId) => child(childId).collection('alerts');
+  JsonDoc walkieChannel(String childId) =>
+      child(childId).collection('walkieLive').doc('channel');
 }

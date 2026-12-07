@@ -10,8 +10,8 @@ import 'package:otizm_destek/frontend/routes.dart';
 
 import 'emergency.dart';
 
-/// Ebeveyn alanı açıkken her çocuğun yardım çağrılarını ve telsiz
-/// mesajlarını dinler; yeni bir şey gelince bildirim ve ekranda uyarı gösterir.
+/// Ebeveyn alanı açıkken her çocuğun yardım çağrılarını ve telsize gelişini
+/// dinler; yeni bir şey gelince bildirim ve ekranda uyarı gösterir.
 class ParentWatchers extends ConsumerWidget {
   const ParentWatchers({super.key, required this.location});
 
@@ -49,9 +49,7 @@ class _ChildWatcher extends ConsumerStatefulWidget {
 }
 
 class _ChildWatcherState extends ConsumerState<_ChildWatcher> {
-  final _startedAt = DateTime.now();
   final _shownAlerts = <String>{};
-  final _seenMessages = <String>{};
 
   AlertNotifier get _notifier => ref.read(alertNotifierProvider);
 
@@ -73,36 +71,30 @@ class _ChildWatcherState extends ConsumerState<_ChildWatcher> {
     }
   }
 
-  void _onMessages(List<VoiceMessage> messages) {
-    for (final m in messages) {
-      // Açılıştan önceki mesajlar ve kendi mesajlarımız bildirim olmaz.
-      if (m.from != MessageSender.child ||
-          m.heard ||
-          m.createdAt.isBefore(_startedAt) ||
-          !_seenMessages.add(m.id)) {
-        continue;
-      }
-      if (widget.onWalkieTab) continue;
-      _notifier.notify(
-        id: m.id.hashCode,
-        title: '📻 ${widget.child.name}',
-        body: 'Yeni telsiz mesajı',
-      );
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('📻 ${widget.child.name} telsizden mesaj gönderdi'),
-          action: SnackBarAction(
-            label: 'Dinle',
-            onPressed: () {
-              ref
-                  .read(selectedChildIdProvider.notifier)
-                  .select(widget.child.id);
-              context.go(Routes.parentWalkie);
-            },
-          ),
+  bool _childOnWalkie = false;
+
+  void _onPresence(WalkiePresence presence) {
+    final here = presence.isHere(WalkieRole.child);
+    final arrived = here && !_childOnWalkie;
+    _childOnWalkie = here;
+    if (!arrived || widget.onWalkieTab) return;
+    _notifier.notify(
+      id: '${widget.child.id}_telsiz'.hashCode,
+      title: '📻 ${widget.child.name} telsizde',
+      body: 'Konuşmak için telsizi açın.',
+    );
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('📻 ${widget.child.name} telsizde, sizi bekliyor'),
+        action: SnackBarAction(
+          label: 'Konuş',
+          onPressed: () {
+            ref.read(selectedChildIdProvider.notifier).select(widget.child.id);
+            context.go(Routes.parentWalkie);
+          },
         ),
-      );
-    }
+      ),
+    );
   }
 
   @override
@@ -115,8 +107,8 @@ class _ChildWatcherState extends ConsumerState<_ChildWatcher> {
       fireImmediately: true,
     );
     ref.listenManual(
-      voiceMessagesProvider(widget.child.id),
-      (_, next) => next.whenData(_onMessages),
+      walkiePresenceProvider(widget.child.id),
+      (_, next) => next.whenData(_onPresence),
     );
   }
 

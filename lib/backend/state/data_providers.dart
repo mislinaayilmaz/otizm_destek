@@ -82,6 +82,10 @@ final voiceMessagesProvider = StreamProvider.family<List<VoiceMessage>, String>(
       ref.watch(communicationRepositoryProvider).watchVoiceMessages(childId),
 );
 
+final walkiePresenceProvider = StreamProvider.family<WalkiePresence, String>(
+  (ref, childId) => ref.watch(walkieServiceProvider).watchPresence(childId),
+);
+
 final openAlertsProvider = StreamProvider.family<List<EmergencyAlert>, String>(
   (ref, childId) =>
       ref.watch(communicationRepositoryProvider).watchOpenAlerts(childId),

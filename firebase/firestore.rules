@@ -102,6 +102,15 @@ service cloud.firestore {
         allow delete: if isParentOf(childId);
       }
 
+      // Canlı telsiz: yalnızca bağlantı kurulum bilgisi (ses Firestore'dan geçmez).
+      match /walkieLive/{docId} {
+        allow read, write: if canAccess(childId);
+        match /{kind}/{candidateId} {
+          allow read, write: if canAccess(childId)
+            && kind in ['parentCandidates', 'childCandidates'];
+        }
+      }
+
       // Acil yardım: çocuk oluşturur, iki taraf da yalnızca durumu değiştirebilir.
       match /alerts/{alertId} {
         allow read: if canAccess(childId);

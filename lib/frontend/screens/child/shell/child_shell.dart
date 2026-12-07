@@ -24,8 +24,8 @@ import 'break_screen.dart';
 /// - Çocuk temasını uygulamak
 /// - Kullanım süresini saymak ve kısıtlamaları uygulamak
 /// - Konumu düzenli aralıklarla ebeveyne göndermek
-/// - Her ekranın altında aynı yerde Sakinleş / Yardım çubuğunu göstermek
-/// - Ebeveynden telsiz mesajı gelince sakin bir şerit göstermek
+/// - Her ekranın altında aynı yerde Yardım düğmesini göstermek
+/// - Ebeveyn telsizdeyse "Ailen telsizde" şeridini göstermek
 class ChildShell extends ConsumerStatefulWidget {
   const ChildShell({super.key, required this.location, required this.child});
 
@@ -114,7 +114,7 @@ class _ChildShellState extends ConsumerState<ChildShell> {
             fit: StackFit.expand,
             children: [
               content,
-              if (!onWalkie && !onHelp) const _IncomingMessageBanner(),
+              if (!onWalkie && !onHelp) const _WalkieCallBanner(),
               if (!onHelp)
                 Align(alignment: Alignment.bottomCenter, child: ChildDock()),
             ],
@@ -125,20 +125,37 @@ class _ChildShellState extends ConsumerState<ChildShell> {
   }
 }
 
-/// Ebeveynden dinlenmemiş telsiz mesajı varsa üstte görünen şerit.
-class _IncomingMessageBanner extends ConsumerWidget {
-  const _IncomingMessageBanner();
+/// Ebeveyn telsiz ekranındaysa üstte görünen şerit: dokununca telsiz açılır.
+class _WalkieCallBanner extends ConsumerStatefulWidget {
+  const _WalkieCallBanner();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_WalkieCallBanner> createState() => _WalkieCallBannerState();
+}
+
+class _WalkieCallBannerState extends ConsumerState<_WalkieCallBanner> {
+  // Ebeveynin uygulaması kapanırsa "buradayım" işareti eskir; yeni veri
+  // gelmese de şerit kendiliğinden kaybolsun.
+  late final Timer _recheck = Timer.periodic(
+    const Duration(seconds: 15),
+    (_) => setState(() {}),
+  );
+
+  @override
+  void dispose() {
+    _recheck.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    _recheck;
     final childId = ref.watch(pairedChildIdProvider);
     if (childId == null) return const SizedBox.shrink();
-    final messages =
-        ref.watch(voiceMessagesProvider(childId)).value ?? const [];
-    final unheard = messages.where(
-      (m) => m.from == MessageSender.parent && !m.heard,
-    );
-    if (unheard.isEmpty) return const SizedBox.shrink();
+    final presence = ref.watch(walkiePresenceProvider(childId)).value;
+    if (presence == null || !presence.isHere(WalkieRole.parent)) {
+      return const SizedBox.shrink();
+    }
 
     return Align(
       alignment: Alignment.topCenter,
@@ -163,12 +180,14 @@ class _IncomingMessageBanner extends ConsumerWidget {
                   children: [
                     Text('📻', style: TextStyle(fontSize: 28)),
                     SizedBox(width: AppSpacing.sm + 4),
-                    Text(
-                      'Ailenden mesaj var · Dinle',
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.childText,
+                    Flexible(
+                      child: Text(
+                        'Ailen telsizde · Konuşmak için dokun',
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.childText,
+                        ),
                       ),
                     ),
                   ],

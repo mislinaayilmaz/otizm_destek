@@ -56,6 +56,21 @@ class _PushToTalkButtonState extends ConsumerState<PushToTalkButton>
     _recorder;
   }
 
+  /// Parmak hâlâ düğmede mi? Kayıt başlatma beklerken bırakılırsa
+  /// (veya izin penceresi araya girerse) kayıt açık kalmasın.
+  bool _held = false;
+
+  Future<void> _down() async {
+    _held = true;
+    await _start();
+    if (!_held) await _finish();
+  }
+
+  Future<void> _up() async {
+    _held = false;
+    await _finish();
+  }
+
   Future<void> _start() async {
     if (_state != _PttState.idle) return;
     if (!await _recorder.hasPermission()) {
@@ -64,6 +79,8 @@ class _PushToTalkButtonState extends ConsumerState<PushToTalkButton>
       );
       return;
     }
+    // İzin penceresi açıldıysa parmak çoktan kalkmıştır: yeniden bassın.
+    if (!_held) return;
     await _recorder.start();
     if (!mounted) return;
     setState(() {
@@ -124,9 +141,9 @@ class _PushToTalkButtonState extends ConsumerState<PushToTalkButton>
           button: true,
           label: widget.idleLabel,
           child: Listener(
-            onPointerDown: (_) => _start(),
-            onPointerUp: (_) => _finish(),
-            onPointerCancel: (_) => _finish(),
+            onPointerDown: (_) => _down(),
+            onPointerUp: (_) => _up(),
+            onPointerCancel: (_) => _up(),
             child: SizedBox.square(
               dimension: widget.size * 1.5,
               child: AnimatedBuilder(

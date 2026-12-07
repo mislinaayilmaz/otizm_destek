@@ -9,13 +9,16 @@ import 'package:otizm_destek/backend/firebase/firestore_child_repository.dart';
 import 'package:otizm_destek/backend/firebase/firestore_communication_repository.dart';
 import 'package:otizm_destek/backend/firebase/firestore_refs.dart';
 import 'package:otizm_destek/backend/firebase/firestore_schedule_repository.dart';
+import 'package:otizm_destek/backend/firebase/webrtc_walkie_service.dart';
 import 'package:otizm_destek/backend/mock/mock_activity_repository.dart';
 import 'package:otizm_destek/backend/mock/mock_auth_repository.dart';
 import 'package:otizm_destek/backend/mock/mock_child_repository.dart';
 import 'package:otizm_destek/backend/mock/mock_communication_repository.dart';
 import 'package:otizm_destek/backend/mock/mock_database.dart';
 import 'package:otizm_destek/backend/mock/mock_schedule_repository.dart';
+import 'package:otizm_destek/backend/mock/mock_walkie_service.dart';
 import 'package:otizm_destek/backend/services/notification_service.dart';
+import 'package:otizm_destek/backend/services/walkie_service.dart';
 
 import 'activity_repository.dart';
 import 'auth_repository.dart';
@@ -93,5 +96,12 @@ final communicationRepositoryProvider = Provider<CommunicationRepository>(
     Backend.firebase => FirestoreCommunicationRepository(
       ref.watch(firestoreRefsProvider),
     ),
+  },
+);
+
+final walkieServiceProvider = Provider<WalkieService>(
+  (ref) => switch (AppConfig.backend) {
+    Backend.mock => MockWalkieService(ref.watch(mockDatabaseProvider)),
+    Backend.firebase => WebRtcWalkieService(ref.watch(firestoreRefsProvider)),
   },
 );

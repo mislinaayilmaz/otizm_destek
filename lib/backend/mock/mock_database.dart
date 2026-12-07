@@ -25,6 +25,7 @@ class MockDatabase {
   final Map<String, List<EmotionEntry>> emotions = {};
   final Map<String, List<VoiceMessage>> voiceMessages = {};
   final Map<String, List<EmergencyAlert>> alerts = {};
+  final Map<String, WalkiePresence> walkiePresence = {};
 
   /// Şifre sıfırlama / telefon doğrulama kodları.
   final verificationCodes = VerificationCodeIssuer();

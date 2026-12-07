@@ -14,11 +14,11 @@ Tek uygulama iki modda çalışır; aynı telefonda iki mod arasında geçilebil
 | Canlı durum | Çocuk şu an hangi bölümde, en son ne zaman görüldü, yıldızları |
 | Çocuk moduna geç | Ana sayfadaki anahtar: telefon çocuk moduna geçer, ebeveyn alanı kilitlenir |
 | Acil yardım | Çocuk "Yardım"a basınca bildirim + büyük uyarı; "Gördüm, geliyorum" çocuğun ekranına yansır |
-| Telsiz | Bas-konuş sesli mesaj; çocuktan mesaj gelince bildirim |
+| Telsiz | Canlı bas-konuş (WebRTC): ebeveyn ve çocuk Telsiz ekranındayken basılı tutup konuşur; çocuk telsize gelince ebeveyne bildirim, ebeveyn telsizdeyken çocuğun ekranında "Ailen telsizde" şeridi |
 | Konum | Son konum, Apple Haritalar'da açma |
 | Kısıtlamalar, program, raporlar | Ekran süresi, kullanım saatleri, açık bölümler, zorluk; resimli günlük program; 7 günlük rapor ve duygu günlüğü |
 
-**Çocuk modu** — her ekranın altında aynı yerde **Sakinleş** ve **Yardım**
+**Çocuk modu** — her ekranın altında aynı yerde **Yardım** düğmesi
 
 | Bölüm | Açıklama |
 | --- | --- |
@@ -26,7 +26,7 @@ Tek uygulama iki modda çalışır; aynı telefonda iki mod arasında geçilebil
 | Konuşalım (Bulut) | Sesli sohbet arkadaşı: yavaş, yumuşak Türkçe ses; konuşamayan çocuklar için resimli cevaplar; birlikte nefes egzersizi |
 | Oyunlar | Aynısını Bul, Renkler, Duygular, Sayalım, Sırala, Hafıza — yanlışta ceza yok |
 | Videolar | 5 eğitici video: el yıkama, diş fırçalama, duygular, nefes, selamlaşma |
-| Günüm, Kartlar, Telsiz | Görsel program, konuşma kartları (AAC), ailesiyle bas-konuş |
+| Günüm, Kartlar, Telsiz | Görsel program, konuşma kartları (AAC), ailesiyle canlı bas-konuş |
 | Ebeveyn | Küçük düğme; Face ID (yoksa PIN) ile ebeveyn moduna döner |
 
 ## Çalıştırma
@@ -100,8 +100,8 @@ backend/
 │   ├── games/                 6 oyunun kuralları
 │   ├── screen_time_policy.dart, report_summary.dart
 ├── services/        Cihaz servisleri (arayüz + cihaz uygulaması + test sahtesi):
-│                    Face ID, sakin sesli okuma, konuşma tanıma, telsiz ses kaydı/çalma,
-│                    bildirim, konum
+│                    Face ID, sakin sesli okuma, konuşma tanıma, ses kaydı/çalma,
+│                    canlı telsiz (WebRTC), bildirim, konum
 └── utils/           Hata tipi, kimlik üretici
 ```
 
@@ -111,7 +111,7 @@ backend/
 frontend/
 ├── app.dart, router.dart, routes.dart
 ├── theme/           Renkler, ebeveyn ve çocuk temaları, ölçüler
-├── widgets/         Ortak bileşenler (widgets.dart) + telsiz bileşenleri (walkie.dart)
+├── widgets/         Ortak bileşenler (widgets.dart) + telsiz bileşenleri (live_walkie.dart, walkie.dart)
 ├── utils/           Zaman biçimlendirme
 └── screens/
     ├── welcome/     "Bu cihazı kim kullanacak?"
@@ -121,7 +121,7 @@ frontend/
     │                kısıtlamalar, program, raporlar; widgets/ (acil uyarı, dinleyiciler…)
     └── child/
         ├── child_home_screen.dart   Modunu seç + bölüm kartları
-        ├── shell/        Ortak kabuk: tema, süre, konum, Sakinleş/Yardım çubuğu, mola ekranı
+        ├── shell/        Ortak kabuk: tema, süre, konum, Yardım çubuğu, "Ailen telsizde" şeridi, mola ekranı
         ├── companion/    Bulut ile sesli sohbet
         ├── games/        Oyun listesi ve 3 oyun görünümü (seçmeli, sırala, hafıza)
         ├── videos/       Video listesi ve oynatıcı
@@ -181,7 +181,7 @@ Sayılar ekranlara tek tek yazılmaz; [ui_constants.dart](lib/frontend/theme/ui_
 **Tasarım dili.** Ebeveyn tarafı "sakin kontrol": açık gri zemin, beyaz ince kenarlı kartlar,
 tek vurgu rengi (indigo), net başlık hiyerarşisi, alt menü. Çocuk tarafı "yumuşak ve
 öngörülebilir": sıcak krem zemin, düşük doygunluklu pastel kartlar, büyük emoji, her ekranın
-altında aynı yerde Sakinleş / Yardım. Bulut, uygulamanın kodla çizilmiş sakin karakteridir.
+altında aynı yerde Yardım düğmesi. Bulut, uygulamanın kodla çizilmiş sakin karakteridir.
 
 ### Ortak bileşenler
 
@@ -195,11 +195,12 @@ altında aynı yerde Sakinleş / Yardım. Bulut, uygulamanın kodla çizilmiş s
 | `PinPad`, `showParentPinDialog` | `widgets/` | PIN girişi ve ebeveyn doğrulaması |
 | `AppCard`, `AvatarBadge`, `StatusPill` | `widgets/` | Kart yüzeyi, emoji avatar, durum etiketi |
 | `verifyParent` | `widgets/` | Önce Face ID, olmazsa PIN |
-| `PushToTalkButton`, `VoiceMessageBubble` | `widgets/walkie.dart` | Telsiz (ebeveyn ve çocuk ortak) |
+| `LiveWalkie`, `LiveTalkButton` | `widgets/live_walkie.dart` | Canlı telsiz bağlantısı ve bas-konuş düğmesi (ebeveyn ve çocuk ortak) |
+| `PushToTalkButton`, `VoiceMessageBubble` | `widgets/walkie.dart` | Sesli mesaj kaydı ve dinleme (Mesajlar bölümü için) |
 | `QuickActionTile`, `StatCard`, `ChildPresencePill` | `screens/parent/widgets/` | Hızlı işlem, rapor kartı, canlı durum |
 | `ChildPage` | `screens/child/widgets/` | Her çocuk ekranının iskeleti (geri, başlık, izleme) |
 | `BulutCharacter` | `screens/child/widgets/` | Yüz ifadeli, nefes alabilen Bulut |
-| `ChildDock` | `screens/child/widgets/` | Alttaki Sakinleş / Yardım çubuğu |
+| `ChildDock` | `screens/child/widgets/` | Alttaki Yardım çubuğu |
 | `BigCardButton`, `ChildButton`, `ChildMessage` | `screens/child/widgets/` | Büyük kart, geniş buton, durum ekranı |
 | `ParentSwitchButton` | `screens/child/widgets/` | Face ID ile ebeveyn moduna dönüş |
 
@@ -280,7 +281,10 @@ children/{childId}           profil + ayarlar
   schedule/{itemId}          görsel program adımları
   sessions/{id}              etkinlik oturumları
   emotions/{id}              duygu günlüğü
-  walkie/{id}                telsiz mesajı (ses belgenin içinde, en fazla ~400 KB)
+  walkie/{id}                sesli mesaj (ses belgenin içinde, en fazla ~400 KB)
+  walkieLive/channel         canlı telsiz: kim burada (nabız), WebRTC teklif/cevap
+    parentCandidates/{id}    ebeveynin bağlantı adayları
+    childCandidates/{id}     çocuğun bağlantı adayları
   alerts/{id}                acil yardım çağrısı (active → acknowledged / cancelled)
 ```
 
@@ -296,7 +300,7 @@ yalnızca kod doğruysa kabul eder. Çocuk cihazı programda sadece "tamamlandı
 | Uygulama kapalıyken bildirim | Yardım çağrısı ve telsiz bildirimleri ebeveyn uygulaması açıkken / arka plandayken gelir | FCM + Cloud Functions (Firebase Blaze planı) ve Apple Developer hesabı ile APNs |
 | Konum | Şimdilik örnek konum (İstanbul) gönderilir | `geolocator` ile gerçek konum ve arka plan izni |
 | Bulut'un sohbeti | Kural tabanlı; anahtar sözcüklerle anlar | İleride serbest sohbet, sunucu üzerinden (çocuk verisi gizliliği değerlendirilerek) |
-| Telsiz | Bas-konuş sesli mesaj; canlı görüşme değil | Gerekirse WebRTC ile canlı ses |
+| Canlı telsiz | Yalnızca iki taraf da Telsiz ekranındayken bağlanır (iOS ses oturumu başka bölümlerle çakışmasın diye); aynı telefon modunda kullanılamaz. Yalnızca STUN var, TURN sunucusu yok: bazı kısıtlı ağlarda (ör. kurumsal Wi-Fi) bağlantı kurulamayabilir | Kendi TURN sunucusu (ör. coturn) veya ücretli bir TURN hizmeti |
 
 ## Sonraki adımlar
 

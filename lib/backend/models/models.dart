@@ -12,3 +12,4 @@ export 'parent_user.dart';
 export 'schedule_item.dart';
 export 'verification.dart';
 export 'voice_message.dart';
+export 'walkie.dart';

@@ -8,6 +8,7 @@ export 'device_mode.dart';
 export 'educational_video.dart';
 export 'emergency_alert.dart';
 export 'emotion.dart';
+export 'location_access.dart';
 export 'parent_user.dart';
 export 'schedule_item.dart';
 export 'verification.dart';

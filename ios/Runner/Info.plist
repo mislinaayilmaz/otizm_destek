@@ -70,6 +70,11 @@
 	<string>Ebeveyn alanını yalnızca sizin açabilmeniz için Face ID kullanılır.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Çocuğunuzun yerini ebeveyn telefonunda görebilmeniz için konum kullanılır. Konum yalnızca sizinle paylaşılır.</string>
+	<key>NSLocationTemporaryUsageDescriptionDictionary</key>
+	<dict>
+		<key>CocukGuvenligi</key>
+		<string>Çocuğunuzun yerini sokak düzeyinde doğru görebilmeniz için kesin konum gerekir.</string>
+	</dict>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Telsiz mesajları ve Bulut ile sesli sohbet için mikrofon kullanılır.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>

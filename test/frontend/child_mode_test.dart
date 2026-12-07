@@ -4,7 +4,11 @@ import 'package:otizm_destek/backend/repositories/repository_providers.dart';
 
 import 'test_app.dart';
 
-const childDevice = {'device_mode': 'child', 'paired_child_id': 'child_demo'};
+const childDevice = {
+  'device_mode': 'child',
+  'paired_child_id': 'child_demo',
+  'location_setup': 'done',
+};
 
 void main() {
   testWidgets('modunu seç: "Üzgün" Bulut ile sohbeti o duyguyla başlatır', (

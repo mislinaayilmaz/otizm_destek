@@ -22,6 +22,7 @@ class ChildPage extends StatelessWidget {
     required this.body,
     this.trackAs,
     this.trailing,
+    this.showBack = true,
   });
 
   /// Bir ana bölümün sayfası: başlık ve emoji bölümden gelir, izlenir.
@@ -32,13 +33,17 @@ class ChildPage extends StatelessWidget {
     this.trailing,
   }) : title = activity.label,
        emoji = activity.emoji,
-       trackAs = activity;
+       trackAs = activity,
+       showBack = true;
 
   final String title;
   final String emoji;
   final Widget body;
   final ActivityType? trackAs;
   final Widget? trailing;
+
+  /// Kurulum gibi geri dönülecek bir yeri olmayan ekranlarda kapatılır.
+  final bool showBack;
 
   @override
   Widget build(BuildContext context) {
@@ -56,13 +61,16 @@ class ChildPage extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  ChildRoundButton(
-                    icon: Icons.arrow_back_rounded,
-                    label: 'Geri',
-                    onTap: () => context.canPop()
-                        ? context.pop()
-                        : context.go(Routes.childHome),
-                  ),
+                  if (showBack)
+                    ChildRoundButton(
+                      icon: Icons.arrow_back_rounded,
+                      label: 'Geri',
+                      onTap: () => context.canPop()
+                          ? context.pop()
+                          : context.go(Routes.childHome),
+                    )
+                  else
+                    const SizedBox(width: ChildUi.minTouchSize),
                   Expanded(
                     child: FittedBox(
                       fit: BoxFit.scaleDown,

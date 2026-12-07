@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:otizm_destek/backend/models/location_access.dart';
 import 'package:otizm_destek/backend/services/location_service.dart';
 
 import '../test/frontend/test_app.dart';
@@ -180,5 +181,20 @@ void main() {
     await tester.tap(find.text('Konum').last);
     await settle(tester, 1500);
     await shot(tester, '29_konum_cocuktan_sonra');
+  });
+
+  testWidgets('yeni eşleşen çocuk cihazı: konum kurulumu', (tester) async {
+    // İzin penceresi simülatörde testi kilitler; burada sahte servis kullanılır.
+    final device = TestDevice(
+      location: FakeLocationService(state: LocationAccess.notAsked),
+    );
+    await pumpApp(
+      tester,
+      prefs: {'device_mode': 'child', 'paired_child_id': 'child_demo'},
+      device: device,
+      phoneSize: false,
+    );
+    await settle(tester);
+    await shot(tester, '11a_konum_kurulumu');
   });
 }

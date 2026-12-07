@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:otizm_destek/backend/models/device_mode.dart';
+import 'package:otizm_destek/backend/models/location_access.dart';
+import 'package:otizm_destek/backend/services/location_service.dart';
 
 import 'device_mode_controller.dart';
 import 'pairing_controller.dart';
@@ -29,7 +31,14 @@ class ModeSwitcher {
 
   /// Ebeveyn telefonu, seçilen çocuk için çocuk moduna geçer.
   /// Ebeveyn alanı kilitlenir; geri dönmek için yeniden doğrulama gerekir.
+  ///
+  /// Konum izni hiç sorulmadıysa önce burada, ebeveyn modundayken istenir:
+  /// çocuk modunda izin penceresi açılmaz.
   Future<void> switchToChild(String childId) async {
+    final location = _ref.read(locationServiceProvider);
+    if (await location.access() == LocationAccess.notAsked) {
+      await location.requestWhenInUse();
+    }
     await _ref
         .read(pairedChildIdProvider.notifier)
         .useChildOnThisDevice(childId);

@@ -10,6 +10,7 @@ import 'package:otizm_destek/backend/models/models.dart';
 import 'package:otizm_destek/backend/repositories/repository_providers.dart';
 import 'package:otizm_destek/backend/services/location_service.dart';
 import 'package:otizm_destek/backend/state/data_providers.dart';
+import 'package:otizm_destek/backend/state/location_setup_controller.dart';
 import 'package:otizm_destek/backend/state/pairing_controller.dart';
 
 import 'package:otizm_destek/frontend/routes.dart';
@@ -75,7 +76,10 @@ class _ChildShellState extends ConsumerState<ChildShell> {
     final childId = ref.read(pairedChildIdProvider);
     if (childId == null) return;
     final children = ref.read(childRepositoryProvider);
-    final fix = await ref.read(locationServiceProvider).current();
+    final location = ref.read(locationServiceProvider);
+    // İzin durumu da yazılır: ebeveyn, konum gelmiyorsa nedenini görür.
+    await ref.read(locationStateReporterProvider).report(childId);
+    final fix = await location.current();
     if (fix == null) return;
     await children.updateLocation(
       childId,

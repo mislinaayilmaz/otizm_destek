@@ -6,6 +6,7 @@ import 'package:otizm_destek/backend/logic/games/game_kind.dart';
 import 'package:otizm_destek/backend/models/models.dart';
 import 'package:otizm_destek/backend/state/auth_controller.dart';
 import 'package:otizm_destek/backend/state/device_mode_controller.dart';
+import 'package:otizm_destek/backend/state/location_setup_controller.dart';
 import 'package:otizm_destek/backend/state/pairing_controller.dart';
 import 'package:otizm_destek/backend/state/parent_lock_controller.dart';
 
@@ -21,6 +22,7 @@ import 'package:otizm_destek/frontend/screens/child/companion/companion_screen.d
 import 'package:otizm_destek/frontend/screens/child/games/game_screen.dart';
 import 'package:otizm_destek/frontend/screens/child/games/games_hub_screen.dart';
 import 'package:otizm_destek/frontend/screens/child/help/help_screen.dart';
+import 'package:otizm_destek/frontend/screens/child/setup/location_setup_screen.dart';
 import 'package:otizm_destek/frontend/screens/child/shell/child_shell.dart';
 import 'package:otizm_destek/frontend/screens/child/videos/video_player_screen.dart';
 import 'package:otizm_destek/frontend/screens/child/videos/videos_screen.dart';
@@ -46,6 +48,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.listen(authControllerProvider, (_, _) => refresh.value++);
   ref.listen(parentUnlockedProvider, (_, _) => refresh.value++);
   ref.listen(pairedChildIdProvider, (_, _) => refresh.value++);
+  ref.listen(locationSetupNeededProvider, (_, _) => refresh.value++);
 
   final router = GoRouter(
     initialLocation: Routes.welcome,
@@ -56,6 +59,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       isSignedIn: ref.read(authControllerProvider) != null,
       isUnlocked: ref.read(parentUnlockedProvider),
       isPaired: ref.read(pairedChildIdProvider) != null,
+      needsLocationSetup: ref.read(locationSetupNeededProvider),
     ),
     routes: [
       GoRoute(
@@ -117,6 +121,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (_, _) => const ChildHomeScreen(),
             routes: [
               GoRoute(path: 'help', builder: (_, _) => const HelpScreen()),
+              GoRoute(
+                path: 'setup/location',
+                builder: (_, _) => const LocationSetupScreen(),
+              ),
               GoRoute(
                 path: ActivityType.companion.name,
                 builder: (_, state) => CompanionScreen(
@@ -193,6 +201,7 @@ String? _redirect({
   required bool isSignedIn,
   required bool isUnlocked,
   required bool isPaired,
+  required bool needsLocationSetup,
 }) {
   switch (mode) {
     case DeviceMode.unset:
@@ -215,6 +224,14 @@ String? _redirect({
 
     case DeviceMode.child:
       if (!isPaired) return location == Routes.pair ? null : Routes.pair;
+      // Konum kurulumu bitene kadar yalnızca kurulum ve Yardım açılır.
+      if (needsLocationSetup) {
+        final allowed =
+            location == Routes.childLocationSetup ||
+            location == Routes.childHelp;
+        return allowed ? null : Routes.childLocationSetup;
+      }
+      if (location == Routes.childLocationSetup) return Routes.childHome;
       return location.startsWith(Routes.childHome) ? null : Routes.childHome;
   }
 }

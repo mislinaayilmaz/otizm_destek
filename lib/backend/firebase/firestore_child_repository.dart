@@ -128,6 +128,18 @@ class FirestoreChildRepository implements ChildRepository {
   }
 
   @override
+  Future<void> reportLocationState(
+    String childId, {
+    required LocationAccess access,
+    required bool? precise,
+    required bool sharedPhone,
+  }) => _mergeStatus(childId, {
+    'locationPermission': access.name,
+    'locationPrecise': precise,
+    'sharedPhone': sharedPhone,
+  });
+
+  @override
   Future<void> addStars(String childId, int count) =>
       _mergeStatus(childId, {'stars': FieldValue.increment(count)});
 

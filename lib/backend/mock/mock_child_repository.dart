@@ -96,6 +96,21 @@ class MockChildRepository implements ChildRepository {
   }
 
   @override
+  Future<void> reportLocationState(
+    String childId, {
+    required LocationAccess access,
+    required bool? precise,
+    required bool sharedPhone,
+  }) async {
+    _db.statuses[childId] = _status(childId).withLocationState(
+      access: access,
+      precise: precise,
+      sharedPhone: sharedPhone,
+    );
+    _db.notifyChanged();
+  }
+
+  @override
   Future<void> addStars(String childId, int count) async {
     final status = _status(childId);
     _db.statuses[childId] = status.copyWith(stars: status.stars + count);

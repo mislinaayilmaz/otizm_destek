@@ -15,6 +15,8 @@ class LocalStorage {
   static const _parentPinKey = 'parent_pin';
   static const _biometricKey = 'biometric_enabled';
   static const _usagePrefix = 'usage_minutes_';
+  static const _locationSetupKey = 'location_setup';
+  static const _sharedPhoneKey = 'shared_phone';
 
   DeviceMode get deviceMode {
     final name = _prefs.getString(_deviceModeKey);
@@ -34,6 +36,20 @@ class LocalStorage {
   /// Çocuk modundan çıkış ve ayarlar için ebeveyn PIN'i.
   ///
   /// TODO(güvenlik): flutter_secure_storage'a taşınmalı.
+  /// Çocuk cihazında konum izni kurulumu tamamlandı mı? Kayıt yoksa
+  /// (yeni eşleşme veya bu özellikten önce eşleşmiş cihaz) tamamlanmamış sayılır.
+  bool get locationSetupDone => _prefs.getString(_locationSetupKey) == 'done';
+
+  Future<void> setLocationSetupDone(bool done) => done
+      ? _prefs.setString(_locationSetupKey, 'done')
+      : _prefs.remove(_locationSetupKey);
+
+  /// Çocuk modu ebeveynin telefonunda mı açık (aynı telefon)?
+  bool get sharedPhone => _prefs.getBool(_sharedPhoneKey) ?? false;
+
+  Future<void> setSharedPhone(bool shared) =>
+      _prefs.setBool(_sharedPhoneKey, shared);
+
   String get parentPin =>
       _prefs.getString(_parentPinKey) ?? AppConfig.defaultParentPin;
 

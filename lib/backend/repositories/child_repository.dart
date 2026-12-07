@@ -35,5 +35,13 @@ abstract class ChildRepository {
     double? accuracyM,
   });
 
+  /// Çocuk cihazının konum izni durumu; ebeveyn Konum sekmesinde görür.
+  Future<void> reportLocationState(
+    String childId, {
+    required LocationAccess access,
+    required bool? precise,
+    required bool sharedPhone,
+  });
+
   Future<void> addStars(String childId, int count);
 }

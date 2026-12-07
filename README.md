@@ -298,7 +298,7 @@ yalnızca kod doğruysa kabul eder. Çocuk cihazı programda sadece "tamamlandı
 | Konu | Durum | Çözüm |
 | --- | --- | --- |
 | Uygulama kapalıyken bildirim | Yardım çağrısı ve telsiz bildirimleri ebeveyn uygulaması açıkken / arka plandayken gelir | FCM + Cloud Functions (Firebase Blaze planı) ve Apple Developer hesabı ile APNs |
-| Konum | Gerçek konum (`geolocator`) yalnızca çocuk modu ekrandayken, birkaç dakikada bir gönderilir; izin kurulum ekranı, uygulama içi harita, canlı izleme, arka plan ve güvenli bölgeler henüz yok | Gerçek iPhone'da uzun süreli deneme |
+| Konum | Gerçek konum (`geolocator`) yalnızca çocuk modu ekrandayken, birkaç dakikada bir gönderilir. İzin, eşleştirmeden sonra "Konum paylaşımı" ekranında ebeveyne sorulur; ebeveyn izin durumunu Konum sekmesinde görür. Uygulama içi harita, canlı izleme, arka plan ve güvenli bölgeler henüz yok | Gerçek iPhone'da uzun süreli deneme |
 | Bulut'un sohbeti | Kural tabanlı; anahtar sözcüklerle anlar | İleride serbest sohbet, sunucu üzerinden (çocuk verisi gizliliği değerlendirilerek) |
 | Canlı telsiz | Yalnızca iki taraf da Telsiz ekranındayken bağlanır (iOS ses oturumu başka bölümlerle çakışmasın diye); aynı telefon modunda kullanılamaz. Yalnızca STUN var, TURN sunucusu yok: bazı kısıtlı ağlarda (ör. kurumsal Wi-Fi) bağlantı kurulamayabilir | Kendi TURN sunucusu (ör. coturn) veya ücretli bir TURN hizmeti |
 

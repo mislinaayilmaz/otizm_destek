@@ -36,6 +36,9 @@ abstract final class Routes {
   static const childHome = '/child';
   static const childHelp = '/child/help';
 
+  /// Ayrı çocuk cihazında eşleşmeden sonra bir kez: konum izni (ebeveyn için).
+  static const childLocationSetup = '/child/setup/location';
+
   static String childActivity(ActivityType type) => '$childHome/${type.name}';
 
   /// Bulut ile sohbet; [mood] "Modunu seç"te seçilen duygu.

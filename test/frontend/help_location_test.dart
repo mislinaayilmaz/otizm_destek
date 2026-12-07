@@ -7,7 +7,11 @@ import 'package:otizm_destek/frontend/screens/parent/widgets/emergency.dart';
 
 import 'test_app.dart';
 
-const _childPrefs = {'device_mode': 'child', 'paired_child_id': 'child_demo'};
+const _childPrefs = {
+  'device_mode': 'child',
+  'paired_child_id': 'child_demo',
+  'location_setup': 'done',
+};
 
 LocationFix _fix(double lat, double lng, {Duration ago = Duration.zero}) =>
     LocationFix(

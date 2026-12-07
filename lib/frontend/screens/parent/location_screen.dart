@@ -32,8 +32,11 @@ class LocationScreen extends ConsumerWidget {
           const SizedBox(height: AppSpacing.lg),
           if (child == null)
             const EmptyState(emoji: '📍', message: 'Önce bir çocuk ekleyin.')
-          else
+          else ...[
             _LocationCard(child: child),
+            const SectionHeader('Konum paylaşımı'),
+            _SharingCard(child: child),
+          ],
           const SectionHeader('Güvenli bölgeler'),
           AppCard(
             child: Row(
@@ -149,6 +152,128 @@ class _LocationCard extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Çocuk cihazının konum izni: konum gelmiyorsa nedeni ve ne yapılacağı.
+class _SharingCard extends ConsumerWidget {
+  const _SharingCard({required this.child});
+
+  final ChildProfile child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final text = Theme.of(context).textTheme;
+    final status = ref.watch(childStatusProvider(child.id)).value;
+    final (icon, color, soft, title, detail) = describeLocationSharing(status);
+
+    return AppCard(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(color: soft, shape: BoxShape.circle),
+            child: Icon(icon, color: color, size: 22),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: text.titleMedium),
+                if (detail != null) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(detail, style: text.bodyMedium),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Konum izninin ebeveyne nasıl anlatılacağı: simge, renkler, başlık, açıklama.
+@visibleForTesting
+(IconData, Color, Color, String, String?) describeLocationSharing(
+  ChildStatus? status,
+) {
+  const ok = (
+    Icons.check_circle_rounded,
+    AppColors.success,
+    AppColors.successSoft,
+  );
+  const warn = (Icons.info_rounded, AppColors.warning, AppColors.warningSoft);
+  const bad = (
+    Icons.location_off_rounded,
+    AppColors.danger,
+    AppColors.dangerSoft,
+  );
+
+  final access = status?.locationAccess;
+  if (status == null || access == null) {
+    return (
+      Icons.help_outline_rounded,
+      AppColors.textSecondary,
+      AppColors.background,
+      'Bilinmiyor',
+      'Çocuğun cihazında uygulama açılınca izin durumu burada görünür.',
+    );
+  }
+  if (status.sharedPhone) {
+    return (
+      Icons.phone_iphone_rounded,
+      AppColors.primary,
+      AppColors.primarySoft,
+      'Bu telefon',
+      'Çocuk modu sizin telefonunuzda açılıyor; gösterilen yer bu telefonun konumu.',
+    );
+  }
+  if (access.granted && status.locationPrecise == false) {
+    return (
+      warn.$1,
+      warn.$2,
+      warn.$3,
+      'Yaklaşık konum',
+      'Konum kilometreler düzeyinde. Çocuğun cihazında Ayarlar → Otizm Destek '
+          '→ Konum → "Kesin Konum"u açın.',
+    );
+  }
+  return switch (access) {
+    LocationAccess.always => (ok.$1, ok.$2, ok.$3, 'Her zaman · Kesin', null),
+    LocationAccess.whileInUse => (
+      ok.$1,
+      ok.$2,
+      ok.$3,
+      'Uygulama açıkken · Kesin',
+      'Çocuğun ekranı kilitliyken veya uygulama kapalıyken konum gelmez.',
+    ),
+    LocationAccess.notAsked => (
+      warn.$1,
+      warn.$2,
+      warn.$3,
+      'İzin henüz verilmedi',
+      'Çocuğun cihazında uygulamayı açın ve "Konum paylaşımı" ekranında '
+          '"İzinleri ver"e dokunun.',
+    ),
+    LocationAccess.denied => (
+      bad.$1,
+      bad.$2,
+      bad.$3,
+      'Konum izni kapalı',
+      'Çocuğun cihazında Ayarlar → Otizm Destek → Konum → '
+          '"Uygulamayı Kullanırken"i seçin.',
+    ),
+    LocationAccess.servicesOff => (
+      bad.$1,
+      bad.$2,
+      bad.$3,
+      'Konum Servisleri kapalı',
+      'Çocuğun cihazında Ayarlar → Gizlilik ve Güvenlik → Konum Servisleri\'ni açın.',
+    ),
+  };
 }
 
 /// Harita izlenimi veren sade sokak deseni.

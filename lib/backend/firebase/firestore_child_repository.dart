@@ -77,10 +77,16 @@ class FirestoreChildRepository implements ChildRepository {
       if (!codeDoc.exists) return null;
 
       final childId = codeDoc.data()!['childId'] as String;
-      await _refs.devices(childId).doc(user.uid).set({
-        'code': trimmed,
-        'pairedAt': DateTime.now().millisecondsSinceEpoch,
-      });
+      final device = _refs.devices(childId).doc(user.uid);
+      // Aynı cihaz daha önce eşleşmişse (ör. uygulama verisi silindi ama
+      // anonim oturum anahtar zincirinde kaldı) kayıt zaten vardır. Kurallar
+      // yalnızca ilk kayda izin verdiği için yeniden yazmak reddedilir.
+      if (!(await device.get()).exists) {
+        await device.set({
+          'code': trimmed,
+          'pairedAt': DateTime.now().millisecondsSinceEpoch,
+        });
+      }
       return childId;
     } on FirebaseException catch (e) {
       throw AppException('Eşleştirme yapılamadı (${e.code}).');

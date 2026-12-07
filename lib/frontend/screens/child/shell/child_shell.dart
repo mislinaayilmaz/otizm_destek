@@ -74,11 +74,10 @@ class _ChildShellState extends ConsumerState<ChildShell> {
   Future<void> _reportLocation() async {
     final childId = ref.read(pairedChildIdProvider);
     if (childId == null) return;
-    final position = await ref.read(locationServiceProvider).currentPosition();
-    if (position == null || !mounted) return;
-    await ref
-        .read(childRepositoryProvider)
-        .updateLocation(childId, position.latitude, position.longitude);
+    final children = ref.read(childRepositoryProvider);
+    final fix = await ref.read(locationServiceProvider).current();
+    if (fix == null) return;
+    await children.updateLocation(childId, fix.latitude, fix.longitude);
   }
 
   @override

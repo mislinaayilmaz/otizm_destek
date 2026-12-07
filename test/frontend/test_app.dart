@@ -6,6 +6,7 @@ import 'package:otizm_destek/backend/models/child_settings.dart';
 import 'package:otizm_destek/backend/repositories/repository_providers.dart';
 import 'package:otizm_destek/backend/services/biometric_service.dart';
 import 'package:otizm_destek/backend/services/listening_service.dart';
+import 'package:otizm_destek/backend/services/location_service.dart';
 import 'package:otizm_destek/backend/services/notification_service.dart';
 import 'package:otizm_destek/backend/services/speech_service.dart';
 import 'package:otizm_destek/backend/services/voice_audio_service.dart';
@@ -14,10 +15,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// Testlerde cihaza bağlı servislerin yerine geçen sahteler.
 class TestDevice {
+  TestDevice({LocationService? location})
+    : location = location ?? MockLocationService();
+
   final biometric = FakeBiometricAuth();
   final speech = DebugSpeechService();
   final notifier = FakeAlertNotifier();
   final player = FakeVoicePlayer();
+  final LocationService location;
 }
 
 /// Uygulamayı demo verisiyle açar. Ekran süresi kısıtı testin saatinden
@@ -40,6 +45,7 @@ Future<(ProviderContainer, TestDevice)> pumpApp(
       voiceRecorderProvider.overrideWithValue(FakeVoiceRecorder()),
       voicePlayerProvider.overrideWithValue(fakes.player),
       alertNotifierProvider.overrideWithValue(fakes.notifier),
+      locationServiceProvider.overrideWithValue(fakes.location),
     ],
   );
   addTearDown(container.dispose);

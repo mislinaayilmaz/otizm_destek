@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:otizm_destek/backend/models/models.dart';
+import 'package:otizm_destek/backend/repositories/child_repository.dart';
 import 'package:otizm_destek/backend/repositories/repository_providers.dart';
 import 'package:otizm_destek/backend/services/location_service.dart';
 import 'package:otizm_destek/backend/services/speech_service.dart';
@@ -37,20 +40,48 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
     _raise();
   }
 
+  /// Çağrıya eklenecek konum en fazla bu kadar eski olabilir.
+  static const _maxLocationAge = Duration(minutes: 10);
+
+  /// Çağrı konum ölçümünü beklemeden gider: GPS birkaç saniye sürebilir ve
+  /// ebeveynin haber alması gecikmemeli. Cihazın yakın zamanda bildiği bir
+  /// konum varsa çağrıya eklenir; taze ölçüm ardından anlık duruma yazılır ve
+  /// ebeveynin uyarısı ikisinden yeni olanı gösterir.
   Future<void> _raise() async {
     final childId = ref.read(pairedChildIdProvider);
     if (childId == null) return;
-    final position = await ref.read(locationServiceProvider).currentPosition();
+    // Ekran kapanınca `ref` kullanılamaz; arkadan çalışacak işler için önceden alınır.
+    final location = ref.read(locationServiceProvider);
+    final children = ref.read(childRepositoryProvider);
+
+    final last = await location.lastKnown().timeout(
+      const Duration(milliseconds: 500),
+      onTimeout: () => null,
+    );
+    final recent = last != null && last.isNewerThan(_maxLocationAge)
+        ? last
+        : null;
     final alert = await ref
         .read(communicationRepositoryProvider)
         .raiseAlert(
           childId,
-          latitude: position?.latitude,
-          longitude: position?.longitude,
+          latitude: recent?.latitude,
+          longitude: recent?.longitude,
         );
+    unawaited(_reportFreshLocation(location, children, childId));
     if (!mounted) return;
     setState(() => _alert = alert);
     _announce(alert.status);
+  }
+
+  static Future<void> _reportFreshLocation(
+    LocationService location,
+    ChildRepository children,
+    String childId,
+  ) async {
+    final fix = await location.current();
+    if (fix == null) return;
+    await children.updateLocation(childId, fix.latitude, fix.longitude);
   }
 
   /// Her durum değişikliğinde bir kez, yumuşak sesle söylenir.

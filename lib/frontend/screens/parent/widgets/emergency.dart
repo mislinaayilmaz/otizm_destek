@@ -23,6 +23,37 @@ Future<void> openInMaps(double latitude, double longitude, String label) =>
       mode: LaunchMode.externalApplication,
     );
 
+/// Apple Haritalar'da bulunduğunuz yerden bir konuma yol tarifi açar.
+Future<void> openDirections(double latitude, double longitude) => launchUrl(
+  Uri.https('maps.apple.com', '/', {'daddr': '$latitude,$longitude'}),
+  mode: LaunchMode.externalApplication,
+);
+
+/// Yardım çağrısında gösterilecek konum: çağrıya eklenen konum ile çocuk
+/// cihazının sonradan gönderdiği anlık konumdan daha yeni olanı.
+///
+/// Çağrı konum ölçümünü beklemeden gider; taze ölçüm birkaç saniye sonra
+/// anlık duruma yazılır.
+({double latitude, double longitude, DateTime at})? alertLocation(
+  EmergencyAlert alert,
+  ChildStatus? status,
+) {
+  final fromAlert = alert.hasLocation
+      ? (
+          latitude: alert.latitude!,
+          longitude: alert.longitude!,
+          at: alert.createdAt,
+        )
+      : null;
+  final statusAt = status?.locationUpdatedAt;
+  final fromStatus = status != null && status.hasLocation && statusAt != null
+      ? (latitude: status.latitude!, longitude: status.longitude!, at: statusAt)
+      : null;
+  if (fromAlert == null) return fromStatus;
+  if (fromStatus == null) return fromAlert;
+  return fromStatus.at.isAfter(fromAlert.at) ? fromStatus : fromAlert;
+}
+
 Future<void> acknowledgeAlert(WidgetRef ref, EmergencyAlert alert) => ref
     .read(communicationRepositoryProvider)
     .updateAlertStatus(alert.childId, alert.id, AlertStatus.acknowledged);
@@ -41,61 +72,79 @@ Future<void> showEmergencyDialog(
       final text = Theme.of(dialogContext).textTheme;
       void close() => Navigator.of(dialogContext).pop();
 
-      return AlertDialog(
-        icon: Container(
-          width: 72,
-          height: 72,
-          alignment: Alignment.center,
-          decoration: const BoxDecoration(
-            color: AppColors.dangerSoft,
-            shape: BoxShape.circle,
-          ),
-          child: const Icon(
-            Icons.sos_rounded,
-            color: AppColors.danger,
-            size: 40,
-          ),
-        ),
-        title: Text('${child.name} yardım istiyor'),
-        content: Text(
-          '${TimeFormat.hourMinute(alert.createdAt)} · '
-          '${TimeFormat.ago(alert.createdAt)}\n'
-          'Çocuğunuza gördüğünüzü bildirin; ekranında "Ailen geliyor" yazacak.',
-          textAlign: TextAlign.center,
-          style: text.bodyMedium,
-        ),
-        actionsOverflowDirection: VerticalDirection.down,
-        actions: [
-          FilledButton.icon(
-            style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
-            onPressed: () {
-              acknowledgeAlert(ref, alert);
-              close();
-            },
-            icon: const Icon(Icons.directions_run_rounded),
-            label: const Text('Gördüm, geliyorum'),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          OutlinedButton.icon(
-            onPressed: () {
-              acknowledgeAlert(ref, alert);
-              close();
-              ref.read(selectedChildIdProvider.notifier).select(child.id);
-              context.go(Routes.parentWalkie);
-            },
-            icon: const Icon(Icons.mic_none_rounded),
-            label: const Text('Telsizle konuş'),
-          ),
-          if (alert.hasLocation) ...[
-            const SizedBox(height: AppSpacing.sm),
-            OutlinedButton.icon(
-              onPressed: () =>
-                  openInMaps(alert.latitude!, alert.longitude!, child.name),
-              icon: const Icon(Icons.map_outlined),
-              label: const Text('Haritada aç'),
+      return Consumer(
+        builder: (_, ref, _) {
+          final status = ref.watch(childStatusProvider(child.id)).value;
+          final place = alertLocation(alert, status);
+          return AlertDialog(
+            icon: Container(
+              width: 72,
+              height: 72,
+              alignment: Alignment.center,
+              decoration: const BoxDecoration(
+                color: AppColors.dangerSoft,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.sos_rounded,
+                color: AppColors.danger,
+                size: 40,
+              ),
             ),
-          ],
-        ],
+            title: Text('${child.name} yardım istiyor'),
+            content: Text(
+              '${TimeFormat.hourMinute(alert.createdAt)} · '
+              '${TimeFormat.ago(alert.createdAt)}\n'
+              '${place == null ? 'Konum henüz gelmedi.' : 'Konum: ${TimeFormat.ago(place.at)}'}\n'
+              'Çocuğunuza gördüğünüzü bildirin; ekranında "Ailen geliyor" yazacak.',
+              textAlign: TextAlign.center,
+              style: text.bodyMedium,
+            ),
+            actionsOverflowDirection: VerticalDirection.down,
+            actions: [
+              FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.danger,
+                ),
+                onPressed: () {
+                  acknowledgeAlert(ref, alert);
+                  close();
+                },
+                icon: const Icon(Icons.directions_run_rounded),
+                label: const Text('Gördüm, geliyorum'),
+              ),
+              if (place != null) ...[
+                const SizedBox(height: AppSpacing.sm),
+                OutlinedButton.icon(
+                  onPressed: () =>
+                      openDirections(place.latitude, place.longitude),
+                  icon: const Icon(Icons.directions_rounded),
+                  label: const Text('Yol tarifi'),
+                ),
+              ],
+              const SizedBox(height: AppSpacing.sm),
+              OutlinedButton.icon(
+                onPressed: () {
+                  acknowledgeAlert(ref, alert);
+                  close();
+                  ref.read(selectedChildIdProvider.notifier).select(child.id);
+                  context.go(Routes.parentWalkie);
+                },
+                icon: const Icon(Icons.mic_none_rounded),
+                label: const Text('Telsizle konuş'),
+              ),
+              if (place != null) ...[
+                const SizedBox(height: AppSpacing.xs),
+                TextButton.icon(
+                  onPressed: () =>
+                      openInMaps(place.latitude, place.longitude, child.name),
+                  icon: const Icon(Icons.map_outlined),
+                  label: const Text('Haritada aç'),
+                ),
+              ],
+            ],
+          );
+        },
       );
     },
   );

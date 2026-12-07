@@ -9,6 +9,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
   firebase_core
   flutter_tts
   flutter_webrtc
+  geolocator_windows
   local_auth_windows
   record_windows
   speech_to_text_windows

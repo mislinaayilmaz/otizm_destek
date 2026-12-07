@@ -78,6 +78,7 @@ class _LocationCard extends ConsumerWidget {
       );
     }
 
+    final accuracy = status.locationAccuracyM;
     return AppCard(
       padding: EdgeInsets.zero,
       child: Column(
@@ -122,7 +123,8 @@ class _LocationCard extends ConsumerWidget {
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   'Güncellendi: ${TimeFormat.ago(status.locationUpdatedAt!)} '
-                  '(${TimeFormat.hourMinute(status.locationUpdatedAt!)})',
+                  '(${TimeFormat.hourMinute(status.locationUpdatedAt!)})'
+                  '${accuracy == null ? '' : ' · ± ${accuracy.round()} m'}',
                   style: text.bodyMedium,
                 ),
                 Text(

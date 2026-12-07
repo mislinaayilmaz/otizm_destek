@@ -15,8 +15,18 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// Testlerde cihaza bağlı servislerin yerine geçen sahteler.
 class TestDevice {
-  TestDevice({LocationService? location})
-    : location = location ?? MockLocationService();
+  TestDevice({LocationService? location}) : location = location ?? _istanbul();
+
+  /// Varsayılan: cihaz konumu biliyor ve ölçüm hemen döner.
+  static FakeLocationService _istanbul() {
+    final fix = LocationFix(
+      latitude: 41.0082,
+      longitude: 28.9784,
+      at: DateTime.now(),
+      accuracyM: 10,
+    );
+    return FakeLocationService(last: fix, fresh: fix);
+  }
 
   final biometric = FakeBiometricAuth();
   final speech = DebugSpeechService();

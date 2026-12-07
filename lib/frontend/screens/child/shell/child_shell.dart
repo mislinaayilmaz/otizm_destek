@@ -77,7 +77,12 @@ class _ChildShellState extends ConsumerState<ChildShell> {
     final children = ref.read(childRepositoryProvider);
     final fix = await ref.read(locationServiceProvider).current();
     if (fix == null) return;
-    await children.updateLocation(childId, fix.latitude, fix.longitude);
+    await children.updateLocation(
+      childId,
+      fix.latitude,
+      fix.longitude,
+      accuracyM: fix.accuracyM,
+    );
   }
 
   @override

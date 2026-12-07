@@ -114,12 +114,14 @@ class FirestoreChildRepository implements ChildRepository {
   Future<void> updateLocation(
     String childId,
     double latitude,
-    double longitude,
-  ) {
+    double longitude, {
+    double? accuracyM,
+  }) {
     final now = _now();
     return _mergeStatus(childId, {
       'latitude': latitude,
       'longitude': longitude,
+      'locationAccuracyM': accuracyM,
       'locationUpdatedAt': now,
       'lastSeenAt': now,
     });

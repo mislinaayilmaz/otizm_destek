@@ -8,6 +8,7 @@ class ChildStatus {
     this.lastSeenAt,
     this.latitude,
     this.longitude,
+    this.locationAccuracyM,
     this.locationUpdatedAt,
     this.stars = 0,
   });
@@ -22,6 +23,9 @@ class ChildStatus {
 
   final double? latitude;
   final double? longitude;
+
+  /// Konum ölçümünün kesinliği (metre); eski kayıtlarda yok.
+  final double? locationAccuracyM;
   final DateTime? locationUpdatedAt;
 
   /// Ödül sisteminde biriken yıldızlar.
@@ -35,6 +39,7 @@ class ChildStatus {
     DateTime? lastSeenAt,
     double? latitude,
     double? longitude,
+    double? locationAccuracyM,
     DateTime? locationUpdatedAt,
     int? stars,
   }) {
@@ -46,6 +51,7 @@ class ChildStatus {
       lastSeenAt: lastSeenAt ?? this.lastSeenAt,
       latitude: latitude ?? this.latitude,
       longitude: longitude ?? this.longitude,
+      locationAccuracyM: locationAccuracyM ?? this.locationAccuracyM,
       locationUpdatedAt: locationUpdatedAt ?? this.locationUpdatedAt,
       stars: stars ?? this.stars,
     );
@@ -56,6 +62,7 @@ class ChildStatus {
     'lastSeenAt': lastSeenAt?.millisecondsSinceEpoch,
     'latitude': latitude,
     'longitude': longitude,
+    'locationAccuracyM': locationAccuracyM,
     'locationUpdatedAt': locationUpdatedAt?.millisecondsSinceEpoch,
     'stars': stars,
   };
@@ -72,6 +79,7 @@ class ChildStatus {
       lastSeenAt: date('lastSeenAt'),
       latitude: (map['latitude'] as num?)?.toDouble(),
       longitude: (map['longitude'] as num?)?.toDouble(),
+      locationAccuracyM: (map['locationAccuracyM'] as num?)?.toDouble(),
       locationUpdatedAt: date('locationUpdatedAt'),
       stars: map['stars'] as int? ?? 0,
     );

@@ -81,7 +81,12 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
   ) async {
     final fix = await location.current();
     if (fix == null) return;
-    await children.updateLocation(childId, fix.latitude, fix.longitude);
+    await children.updateLocation(
+      childId,
+      fix.latitude,
+      fix.longitude,
+      accuracyM: fix.accuracyM,
+    );
   }
 
   /// Her durum değişikliğinde bir kez, yumuşak sesle söylenir.

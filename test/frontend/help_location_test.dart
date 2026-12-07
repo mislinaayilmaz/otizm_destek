@@ -168,4 +168,35 @@ void main() {
       expect(find.widgetWithText(FilledButton, 'Gördüm, geliyorum'), findsOne);
     });
   });
+
+  group('konum kesinliği', () {
+    test('eski durum belgesi kesinlik olmadan okunur, yenisi kesinlikle', () {
+      final old = ChildStatus.fromMap('c1', {
+        'latitude': 41.0,
+        'longitude': 29.0,
+      });
+      expect(old.locationAccuracyM, isNull);
+      final now = ChildStatus.fromMap('c1', {
+        'latitude': 41.0,
+        'longitude': 29.0,
+        'locationAccuracyM': 7.6,
+      });
+      expect(now.locationAccuracyM, 7.6);
+      expect(now.toMap()['locationAccuracyM'], 7.6);
+    });
+
+    testWidgets('Konum sekmesi ölçümün kesinliğini gösterir', (tester) async {
+      final (container, _) = await pumpApp(tester);
+      await signInAsDemoParent(tester);
+      await container
+          .read(childRepositoryProvider)
+          .updateLocation('child_demo', 40.99, 29.03, accuracyM: 7.6);
+
+      await tester.tap(find.text('Konum').last);
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('± 8 m'), findsOneWidget);
+      expect(find.text('40.99000, 29.03000'), findsOneWidget);
+    });
+  });
 }

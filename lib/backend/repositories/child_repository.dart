@@ -27,11 +27,13 @@ abstract class ChildRepository {
 
   Future<void> setCurrentActivity(String childId, ActivityType? activity);
 
+  /// Çocuk cihazının ölçtüğü konum; [accuracyM] ölçümün kesinliği (metre).
   Future<void> updateLocation(
     String childId,
     double latitude,
-    double longitude,
-  );
+    double longitude, {
+    double? accuracyM,
+  });
 
   Future<void> addStars(String childId, int count);
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:otizm_destek/backend/services/location_service.dart';
 
 import '../test/frontend/test_app.dart';
 
@@ -40,7 +41,9 @@ void main() {
   }
 
   testWidgets('ekran turu', (tester) async {
-    final device = TestDevice()..biometric.available = false;
+    // Konum gerçek servisten gelir: simülatöre verilen konum çocuk modunda yazılır.
+    final device = TestDevice(location: DeviceLocationService())
+      ..biometric.available = false;
     await pumpApp(tester, device: device, phoneSize: false);
 
     // --- Ebeveyn ---
@@ -168,5 +171,14 @@ void main() {
     await settle(tester);
     await tapText(tester, 'Ebeveyn', ms: 2500);
     await shot(tester, '28_ebeveyn_acil_uyari');
+
+    // Çocuk modu açıkken simülatörün konumu (gerçek konum servisi) yazıldı.
+    // Önceden: xcrun simctl privacy <KİMLİK> grant location <paket>
+    //          xcrun simctl location <KİMLİK> set 40.9900,29.0300
+    await tapText(tester, 'Gördüm, geliyorum', ms: 1500);
+    // "Konum" hem hızlı işlem kartında hem alt menüde var; alt menüdeki sekme.
+    await tester.tap(find.text('Konum').last);
+    await settle(tester, 1500);
+    await shot(tester, '29_konum_cocuktan_sonra');
   });
 }

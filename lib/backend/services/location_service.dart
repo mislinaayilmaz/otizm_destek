@@ -1,6 +1,5 @@
-import 'dart:math';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
 
 /// Bir konum ölçümü.
 class LocationFix {
@@ -37,30 +36,54 @@ abstract class LocationService {
   });
 }
 
-/// Geliştirme için sahte konum: İstanbul civarında küçük oynamalar.
+/// iPhone'un gerçek konumu (`geolocator`).
 ///
-/// TODO(konum): `geolocator` paketiyle gerçek konum + arka plan servisi.
-class MockLocationService implements LocationService {
-  final _random = Random();
-  LocationFix? _last;
-
-  LocationFix _measure() {
-    double jitter() => (_random.nextDouble() - 0.5) / 500;
-    return _last = LocationFix(
-      latitude: 41.0082 + jitter(),
-      longitude: 28.9784 + jitter(),
-      at: DateTime.now(),
-      accuracyM: 10,
-    );
+/// İzin burada istenmez: çocuk modunda izin penceresi çıkmamalı. İzin yoksa,
+/// konum servisleri kapalıysa ya da ölçüm süresi dolarsa `null` döner.
+class DeviceLocationService implements LocationService {
+  Future<bool> _allowed() async {
+    if (!await Geolocator.isLocationServiceEnabled()) return false;
+    final permission = await Geolocator.checkPermission();
+    return permission == LocationPermission.whileInUse ||
+        permission == LocationPermission.always;
   }
 
+  static LocationFix _fix(Position p) => LocationFix(
+    latitude: p.latitude,
+    longitude: p.longitude,
+    at: p.timestamp,
+    accuracyM: p.accuracy,
+  );
+
   @override
-  Future<LocationFix?> lastKnown() async => _last ?? _measure();
+  Future<LocationFix?> lastKnown() async {
+    try {
+      if (!await _allowed()) return null;
+      final position = await Geolocator.getLastKnownPosition();
+      return position == null ? null : _fix(position);
+    } on Exception {
+      return null;
+    }
+  }
 
   @override
   Future<LocationFix?> current({
     Duration timeout = const Duration(seconds: 10),
-  }) async => _measure();
+  }) async {
+    try {
+      if (!await _allowed()) return null;
+      final position = await Geolocator.getCurrentPosition(
+        locationSettings: LocationSettings(
+          accuracy: LocationAccuracy.best,
+          timeLimit: timeout,
+        ),
+      );
+      return _fix(position);
+    } on Exception {
+      // Süre doldu (TimeoutException), izin geri alındı veya servis kapandı.
+      return null;
+    }
+  }
 }
 
 /// Testlerde kullanılan, ne döneceği ve ne kadar bekleyeceği ayarlanabilen sahte.
@@ -96,6 +119,7 @@ class FakeLocationService implements LocationService {
   }
 }
 
+/// Demo modunda da gerçek konum kullanılır; testler sahteyle değiştirir.
 final locationServiceProvider = Provider<LocationService>(
-  (ref) => MockLocationService(),
+  (ref) => DeviceLocationService(),
 );

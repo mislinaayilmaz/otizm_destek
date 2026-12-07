@@ -81,12 +81,14 @@ class MockChildRepository implements ChildRepository {
   Future<void> updateLocation(
     String childId,
     double latitude,
-    double longitude,
-  ) async {
+    double longitude, {
+    double? accuracyM,
+  }) async {
     final now = DateTime.now();
     _db.statuses[childId] = _status(childId).copyWith(
       latitude: latitude,
       longitude: longitude,
+      locationAccuracyM: accuracyM,
       locationUpdatedAt: now,
       lastSeenAt: now,
     );

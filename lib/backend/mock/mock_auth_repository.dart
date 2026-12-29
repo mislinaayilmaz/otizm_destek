@@ -44,6 +44,23 @@ class MockAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<CodeChallenge> requestSignInCode(String phone) =>
+      requestPasswordReset(CodeChannel.phone, phone);
+
+  @override
+  Future<ParentUser> signInWithCode(
+    CodeChallenge challenge,
+    String code,
+  ) async {
+    final user = _accountWithPhone(_verify(challenge, code));
+    if (user == null) {
+      throw const AppException('Kod geçersiz. Yeni kod isteyin.');
+    }
+    _setUser(user);
+    return user;
+  }
+
+  @override
   Future<ParentUser> register({
     required String name,
     required String email,

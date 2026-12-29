@@ -31,15 +31,15 @@ class ModeSwitcher {
     await _ref.read(deviceModeProvider.notifier).select(DeviceMode.child);
   }
 
-  /// "Bu cihazı kim kullanacak?" ekranına döner. Telefon başka birine
-  /// verilebileceği için eski çocuk eşleşmesi silinir.
-  Future<void> chooseDeviceAgain() async {
+  /// Telefonu çocuğun kendi telefonu yapar: eski eşleşme silinir, yeni kod
+  /// istenir.
+  Future<void> makeChildPhone() async {
     await _ref.read(pairedChildIdProvider.notifier).unpair();
-    await _ref.read(deviceModeProvider.notifier).select(DeviceMode.unset);
+    await _ref.read(deviceModeProvider.notifier).select(DeviceMode.child);
   }
 
-  /// Hesaptan çıkar. Bu telefondaki çocuk eşleşmesi de silinir; yoksa
-  /// "Çocuğun cihazı" seçilince oturumsuz, Yardım'ı çalışmayan çocuk modu açılır.
+  /// Hesaptan çıkar. Bu telefondaki çocuk eşleşmesi de silinir; yoksa çocuk
+  /// moduna oturumsuz geçilebilir ve Yardım çalışmaz.
   Future<void> signOut() async {
     _ref.read(parentUnlockedProvider.notifier).lock();
     await _ref.read(authControllerProvider.notifier).signOut();

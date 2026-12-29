@@ -1,5 +1,5 @@
 /// Bu cihazın hangi modda çalıştığı.
 ///
-/// Aynı uygulama ebeveyn telefonunda [parent], çocuğun cihazında [child]
-/// modunda açılır. İlk kurulumda [unset] olur ve kullanıcıya sorulur.
-enum DeviceMode { unset, parent, child }
+/// Uygulama [parent] modunda, giriş ekranıyla açılır. Çocuğun kendi telefonu
+/// oradan [child] moduna geçer ve kodla eşleştirilir.
+enum DeviceMode { parent, child }

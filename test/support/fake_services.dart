@@ -2,6 +2,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:otizm_destek/backend/mock/mock_auth_repository.dart';
 import 'package:otizm_destek/backend/models/models.dart';
 import 'package:otizm_destek/backend/services/biometric_service.dart';
 import 'package:otizm_destek/backend/services/listening_service.dart';
@@ -217,4 +218,26 @@ class FakeVoicePlayer implements VoicePlayer {
 
   @override
   Stream<void> get onComplete => _complete.stream;
+}
+
+/// Firebase gibi: şifre, e-postadaki bağlantının açtığı sayfada değişir.
+class FakeEmailLinkAuth extends MockAuthRepository {
+  FakeEmailLinkAuth(super.db);
+
+  final asked = <String>[];
+
+  @override
+  Future<CodeChallenge> requestPasswordReset(
+    CodeChannel channel,
+    String destination,
+  ) async {
+    asked.add(destination);
+    return CodeChallenge(
+      id: destination,
+      channel: channel,
+      delivery: CodeDelivery.emailLink,
+      maskedDestination: 'd••o@otizm.app',
+      resendAvailableAt: DateTime.now().add(const Duration(minutes: 1)),
+    );
+  }
 }

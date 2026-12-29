@@ -108,8 +108,6 @@ Future<(ProviderContainer, TestDevice)> pumpApp(
 
 /// Demo ebeveyn hesabıyla giriş yapar (kilit ekranına kadar).
 Future<void> signInAsDemoParent(WidgetTester tester) async {
-  await tester.tap(find.text('Ebeveyn telefonu'));
-  await tester.pumpAndSettle();
   await tester.enterText(find.byType(TextField).at(0), 'demo@otizm.app');
   await tester.enterText(find.byType(TextField).at(1), '123456');
   await tester.tap(find.text('Giriş yap'));

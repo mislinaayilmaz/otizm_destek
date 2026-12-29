@@ -75,18 +75,20 @@ void main() {
         );
 
     // --- Ebeveyn ---
-    await shot(tester, '01_mod_secimi');
-    await tapText(tester, 'Ebeveyn telefonu');
     await shot(tester, '02_giris');
     await tapText(tester, 'Şifremi unuttum');
     await shot(tester, '02a_sifremi_unuttum');
     await tester.enterText(find.byType(TextField), 'demo@otizm.app');
     FocusManager.instance.primaryFocus?.unfocus();
-    await tapText(tester, 'Kod gönder');
+    await tapText(tester, 'Gönder');
     await shot(tester, '02b_sifre_kodu');
     await tester.tap(find.byType(BackButton));
     await settle(tester);
+    await tester.enterText(find.byType(TextField).at(0), '0555 123 45 67');
+    await settle(tester);
+    await shot(tester, '02d_telefonla_giris');
     await tester.enterText(find.byType(TextField).at(0), 'demo@otizm.app');
+    await settle(tester);
     await tester.enterText(find.byType(TextField).at(1), '123456');
     FocusManager.instance.primaryFocus?.unfocus();
     await tapText(tester, 'Giriş yap');
@@ -270,9 +272,20 @@ void main() {
       tester,
       device: device,
       phoneSize: false,
+      overrides: [
+        authRepositoryProvider.overrideWith(
+          (ref) => FakeEmailLinkAuth(ref.watch(mockDatabaseProvider)),
+        ),
+      ],
     );
     container.read(mockDatabaseProvider).autoApproveDevices = false;
-    await tapText(tester, 'Çocuğun cihazı');
+    await tapText(tester, 'Şifremi unuttum');
+    await tester.enterText(find.byType(TextField), 'demo@otizm.app');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tapText(tester, 'Gönder');
+    await shot(tester, '02c_sifre_baglantisi');
+    await tapText(tester, 'Girişe dön');
+    await tapText(tester, 'Bu telefonu çocuğum kullanacak');
     await tester.enterText(find.byType(TextField), '123456');
     await settle(tester, 300);
     FocusManager.instance.primaryFocus?.unfocus();

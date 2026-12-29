@@ -32,4 +32,114 @@ class AppStringsEn extends AppStrings {
 
   @override
   String get loadFailed => 'Could not load. Check your internet connection.';
+
+  @override
+  String get accountField => 'Email or phone';
+
+  @override
+  String get accountInvalid => 'Enter your email address or mobile number.';
+
+  @override
+  String get signIn => 'Log in';
+
+  @override
+  String get signUpPrompt => 'Don\'t have an account? Sign up';
+
+  @override
+  String get signInAgain =>
+      'For your security, please log in again. You will then set a PIN for this phone.';
+
+  @override
+  String get childWillUsePhone => 'My child will use this phone';
+
+  @override
+  String get passwordMissing => 'Enter your password.';
+
+  @override
+  String get sendCode => 'Send code';
+
+  @override
+  String get smsInsteadOfPassword =>
+      'You don\'t need a password to log in by phone; we will text you a 6-digit code.';
+
+  @override
+  String codeSentTo(String destination) {
+    return 'If it is registered, we sent a 6-digit code to $destination. The code is valid for 10 minutes.';
+  }
+
+  @override
+  String get codeMissing => 'Enter the 6-digit code we sent you.';
+
+  @override
+  String get resend => 'Send again';
+
+  @override
+  String resendIn(String time) {
+    return 'Send again ($time)';
+  }
+
+  @override
+  String get changeAccount => 'Use a different email or phone';
+
+  @override
+  String get forgotPassword => 'Forgot password';
+
+  @override
+  String get forgotPasswordIntro =>
+      'We will send a link to your email or a 6-digit code to your phone.';
+
+  @override
+  String get send => 'Send';
+
+  @override
+  String resetLinkSent(String destination) {
+    return 'If it is registered, we sent an email to $destination.';
+  }
+
+  @override
+  String get resetLinkSteps =>
+      'Tap the link in the email and type your new password on the page that opens. Then come back here and log in with it.\n\nIf you can\'t find the email, check your spam folder.';
+
+  @override
+  String get backToSignIn => 'Back to login';
+
+  @override
+  String get newPassword => 'New password';
+
+  @override
+  String get newPasswordAgain => 'New password (again)';
+
+  @override
+  String get passwordRule =>
+      'At least 8 characters, with a letter and a number';
+
+  @override
+  String get passwordsDiffer => 'The passwords do not match.';
+
+  @override
+  String get changePassword => 'Change password';
+
+  @override
+  String get passwordChanged => 'Your password was changed';
+
+  @override
+  String get passwordChangedDetail =>
+      'You can now log in with your new password.';
+
+  @override
+  String get neverShareCode =>
+      'Never share this code with anyone; we will never ask you for it.';
+
+  @override
+  String get useAnotherAccount => 'Use another account';
+
+  @override
+  String get useAnotherAccountTitle => 'Use another account?';
+
+  @override
+  String get useAnotherAccountMessage =>
+      'You will be logged out and the login screen will open.';
+
+  @override
+  String get signOut => 'Log out';
 }

@@ -21,6 +21,12 @@ abstract class AuthRepository {
 
   Future<ParentUser> signIn({required String email, required String password});
 
+  /// Doğrulanmış telefona giriş kodu gönderir. Güvenlik için numaranın kayıtlı
+  /// olup olmadığı söylenmez.
+  Future<CodeChallenge> requestSignInCode(String phone);
+
+  Future<ParentUser> signInWithCode(CodeChallenge challenge, String code);
+
   Future<ParentUser> register({
     required String name,
     required String email,
@@ -62,7 +68,8 @@ abstract class AuthRepository {
     String destination,
   );
 
-  /// Kod (veya e-postadaki bağlantı) doğruysa yeni şifre geçerli olur.
+  /// Kod doğruysa yeni şifre geçerli olur. [CodeDelivery.emailLink] için
+  /// kullanılmaz: orada şifre, bağlantının açtığı sayfada değişir.
   Future<void> resetPassword(
     CodeChallenge challenge,
     String code,

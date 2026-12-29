@@ -22,7 +22,7 @@ class LocalStorage {
 
   DeviceMode get deviceMode {
     final name = _prefs.getString(_deviceModeKey);
-    return DeviceMode.values.asNameMap()[name] ?? DeviceMode.unset;
+    return DeviceMode.values.asNameMap()[name] ?? DeviceMode.parent;
   }
 
   Future<void> setDeviceMode(DeviceMode mode) =>

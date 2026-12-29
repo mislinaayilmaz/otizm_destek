@@ -124,7 +124,7 @@ void main() {
       twoPhones(container);
       final repo = container.read(childRepositoryProvider);
       final code = await repo.createPairingCode('child_demo');
-      await tester.tap(find.text('Çocuğun cihazı'));
+      await tester.tap(find.text('Bu telefonu çocuğum kullanacak'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), code.code);
       await tester.pump();

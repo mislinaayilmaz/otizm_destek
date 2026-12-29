@@ -145,6 +145,198 @@ abstract class AppStrings {
   /// In tr, this message translates to:
   /// **'Bilgiler alınamadı. İnternet bağlantınızı kontrol edin.'**
   String get loadFailed;
+
+  /// No description provided for @accountField.
+  ///
+  /// In tr, this message translates to:
+  /// **'E-posta veya telefon'**
+  String get accountField;
+
+  /// No description provided for @accountInvalid.
+  ///
+  /// In tr, this message translates to:
+  /// **'E-posta adresinizi veya cep telefonunuzu yazın.'**
+  String get accountInvalid;
+
+  /// No description provided for @signIn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Giriş yap'**
+  String get signIn;
+
+  /// No description provided for @signUpPrompt.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesabınız yok mu? Kayıt olun'**
+  String get signUpPrompt;
+
+  /// No description provided for @signInAgain.
+  ///
+  /// In tr, this message translates to:
+  /// **'Güvenliğiniz için yeniden giriş yapın. Ardından bu telefon için bir PIN belirleyeceksiniz.'**
+  String get signInAgain;
+
+  /// No description provided for @childWillUsePhone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu telefonu çocuğum kullanacak'**
+  String get childWillUsePhone;
+
+  /// No description provided for @passwordMissing.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şifrenizi yazın.'**
+  String get passwordMissing;
+
+  /// No description provided for @sendCode.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kod gönder'**
+  String get sendCode;
+
+  /// No description provided for @smsInsteadOfPassword.
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonla girerken şifre gerekmez; numaranıza 6 haneli bir kod göndeririz.'**
+  String get smsInsteadOfPassword;
+
+  /// No description provided for @codeSentTo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıtlıysa 6 haneli bir kod gönderdik: {destination}. Kod 10 dakika geçerlidir.'**
+  String codeSentTo(String destination);
+
+  /// No description provided for @codeMissing.
+  ///
+  /// In tr, this message translates to:
+  /// **'Size gönderilen 6 haneli kodu girin.'**
+  String get codeMissing;
+
+  /// No description provided for @resend.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tekrar gönder'**
+  String get resend;
+
+  /// No description provided for @resendIn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tekrar gönder ({time})'**
+  String resendIn(String time);
+
+  /// No description provided for @changeAccount.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başka bir e-posta veya telefon yaz'**
+  String get changeAccount;
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şifremi unuttum'**
+  String get forgotPassword;
+
+  /// No description provided for @forgotPasswordIntro.
+  ///
+  /// In tr, this message translates to:
+  /// **'E-postanıza bir bağlantı ya da telefonunuza 6 haneli bir kod göndeririz.'**
+  String get forgotPasswordIntro;
+
+  /// No description provided for @send.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönder'**
+  String get send;
+
+  /// No description provided for @resetLinkSent.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıtlıysa {destination} adresine bir e-posta gönderdik.'**
+  String resetLinkSent(String destination);
+
+  /// No description provided for @resetLinkSteps.
+  ///
+  /// In tr, this message translates to:
+  /// **'E-postadaki bağlantıya dokunun, açılan sayfada yeni şifrenizi yazın. Sonra buraya dönüp yeni şifrenizle giriş yapın.\n\nE-posta gelmediyse istenmeyen (spam) klasörüne bakın.'**
+  String get resetLinkSteps;
+
+  /// No description provided for @backToSignIn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Girişe dön'**
+  String get backToSignIn;
+
+  /// No description provided for @newPassword.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni şifre'**
+  String get newPassword;
+
+  /// No description provided for @newPasswordAgain.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni şifre (tekrar)'**
+  String get newPasswordAgain;
+
+  /// No description provided for @passwordRule.
+  ///
+  /// In tr, this message translates to:
+  /// **'En az 8 karakter; en az bir harf ve bir rakam'**
+  String get passwordRule;
+
+  /// No description provided for @passwordsDiffer.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şifreler aynı değil.'**
+  String get passwordsDiffer;
+
+  /// No description provided for @changePassword.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şifreyi değiştir'**
+  String get changePassword;
+
+  /// No description provided for @passwordChanged.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şifreniz değiştirildi'**
+  String get passwordChanged;
+
+  /// No description provided for @passwordChangedDetail.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni şifrenizle giriş yapabilirsiniz.'**
+  String get passwordChangedDetail;
+
+  /// No description provided for @neverShareCode.
+  ///
+  /// In tr, this message translates to:
+  /// **'Güvenliğiniz için kodu kimseyle paylaşmayın; biz hiçbir zaman kodunuzu sormayız.'**
+  String get neverShareCode;
+
+  /// No description provided for @useAnotherAccount.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başka hesapla giriş yap'**
+  String get useAnotherAccount;
+
+  /// No description provided for @useAnotherAccountTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başka hesapla giriş yapılsın mı?'**
+  String get useAnotherAccountTitle;
+
+  /// No description provided for @useAnotherAccountMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu hesaptan çıkış yapılır ve giriş ekranı açılır.'**
+  String get useAnotherAccountMessage;
+
+  /// No description provided for @signOut.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çıkış yap'**
+  String get signOut;
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

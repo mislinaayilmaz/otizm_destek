@@ -127,7 +127,7 @@ void main() {
       final gps = FakeLocationService(state: LocationAccess.notAsked);
       await pumpApp(tester, device: TestDevice(location: gps));
 
-      await tester.tap(find.text('Çocuğun cihazı'));
+      await tester.tap(find.text('Bu telefonu çocuğum kullanacak'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), '123456');
       await tester.pump();

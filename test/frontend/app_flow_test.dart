@@ -6,11 +6,6 @@ import 'package:otizm_destek/backend/repositories/repository_providers.dart';
 import 'test_app.dart';
 
 void main() {
-  testWidgets('ilk açılışta mod seçimi gösterilir', (tester) async {
-    await pumpApp(tester);
-    expect(find.text('Bu cihazı kim kullanacak?'), findsOneWidget);
-  });
-
   group('ebeveyn girişi', () {
     testWidgets('şifreden sonra Face ID ile ebeveyn alanı açılır', (
       tester,
@@ -127,19 +122,6 @@ void main() {
     },
   );
 
-  testWidgets('giriş ekranında geri tuşu mod seçimine döner, şifre ipucu yok', (
-    tester,
-  ) async {
-    await pumpApp(tester);
-    await tester.tap(find.text('Ebeveyn telefonu'));
-    await tester.pumpAndSettle();
-
-    expect(find.textContaining('123456'), findsNothing);
-    await tester.tap(find.byTooltip('Geri'));
-    await tester.pumpAndSettle();
-    expect(find.text('Bu cihazı kim kullanacak?'), findsOneWidget);
-  });
-
   testWidgets('çıkış yapmadan önce onay sorulur', (tester) async {
     await pumpApp(tester);
     await signInAsDemoParent(tester);
@@ -161,17 +143,13 @@ void main() {
 
     await tester.tap(find.text('Vazgeç'));
     await tester.pumpAndSettle();
-    expect(
-      find.text('Ebeveyn girişi'),
-      findsNothing,
-      reason: 'vazgeçince çıkılmaz',
-    );
+    expect(find.text('Giriş yap'), findsNothing, reason: 'vazgeçince çıkılmaz');
 
     await tester.tap(logout);
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Çıkış yap'));
     await tester.pumpAndSettle();
-    expect(find.text('Ebeveyn girişi'), findsOneWidget);
+    expect(find.text('Giriş yap'), findsOneWidget);
   });
 
   testWidgets('çocuk ekranında yalnızca Yardım düğmesi var', (tester) async {

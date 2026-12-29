@@ -45,36 +45,33 @@ void main() {
     expect(container.read(localStorageProvider).sharedPhone, isFalse);
   });
 
-  testWidgets('cihaz türü değişip çocuğun cihazı seçilince yeni kod istenir', (
-    tester,
-  ) async {
+  testWidgets('çocuğun telefonu yapılınca yeni kod istenir', (tester) async {
     await pumpApp(tester, prefs: usedAsChildPhone);
     await signInAsDemoParent(tester);
     await openSettings(tester);
-    await tapInSettings(tester, 'Cihaz türünü değiştir');
+    await tapInSettings(tester, 'Bu telefonu çocuğumun telefonu yap');
     await tester.tap(find.widgetWithText(FilledButton, 'Değiştir'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Çocuğun cihazı'));
-    await tester.pumpAndSettle();
     expect(find.text('Bugün nasıl hissediyorsun?'), findsNothing);
     expect(find.textContaining('kod'), findsWidgets);
   });
 
-  testWidgets('cihaz türü değişince ebeveyn alanı yeniden kilitlenir', (
-    tester,
-  ) async {
-    final (container, device) = await pumpApp(tester);
-    await signInAsDemoParent(tester);
-    expect(device.biometric.attempts, 1);
-    await openSettings(tester);
-    await tapInSettings(tester, 'Cihaz türünü değiştir');
-    await tester.tap(find.widgetWithText(FilledButton, 'Değiştir'));
-    await tester.pumpAndSettle();
-    expect(container.read(parentUnlockedProvider), isFalse);
+  testWidgets(
+    'çocuğun telefonu yapmaktan vazgeçilince kimlik yeniden sorulur',
+    (tester) async {
+      final (container, device) = await pumpApp(tester);
+      await signInAsDemoParent(tester);
+      expect(device.biometric.attempts, 1);
+      await openSettings(tester);
+      await tapInSettings(tester, 'Bu telefonu çocuğumun telefonu yap');
+      await tester.tap(find.widgetWithText(FilledButton, 'Değiştir'));
+      await tester.pumpAndSettle();
+      expect(container.read(parentUnlockedProvider), isFalse);
 
-    await tester.tap(find.text('Ebeveyn telefonu'));
-    await tester.pumpAndSettle();
-    expect(device.biometric.attempts, 2, reason: 'kimlik yeniden sorulmalı');
-  });
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(device.biometric.attempts, 2, reason: 'kimlik yeniden sorulmalı');
+    },
+  );
 }

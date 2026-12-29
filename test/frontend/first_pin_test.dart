@@ -34,8 +34,6 @@ void main() {
         ),
       ],
     );
-    await tester.tap(find.text('Ebeveyn telefonu'));
-    await tester.pumpAndSettle();
   }
 
   Future<void> submit(WidgetTester tester, String password) async {

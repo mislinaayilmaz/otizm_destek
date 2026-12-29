@@ -56,7 +56,7 @@ Demo modunda uygulama her açılışta aynı örnek veriyle başlar:
 | --- | --- |
 | Ebeveyn girişi | `demo@otizm.app` / `123456` |
 | Çocuk cihazı eşleştirme kodu | `123456` |
-| Ebeveyn PIN'i | Hazır PIN yoktur: ilk açılışta "Hesap şifremi gir" ile siz belirlersiniz |
+| Ebeveyn PIN'i | Hazır PIN yoktur: bu telefonda ilk girişten sonra siz belirlersiniz |
 
 **Simülatörde Face ID:** Simulator menüsünden **Features → Face ID → Enrolled** seçin;
 uygulama Face ID istediğinde **Features → Face ID → Matching Face** ile onaylayın
@@ -120,7 +120,7 @@ frontend/
 ├── widgets/         İki modun ortak bileşenleri (widgets.dart hepsini dışa verir), telsiz ve sesli mesaj
 ├── utils/           Zaman biçimlendirme, haritada açma ve yol tarifi
 └── screens/
-    ├── entry/       "Bu cihazı kim kullanacak?", giriş, kayıt, şifre sıfırlama, çocuk cihazını eşleştirme
+    ├── entry/       Giriş (ilk ekran), kayıt, şifre sıfırlama, çocuk cihazını eşleştirme
     ├── parent/      Kabuk (alt menü), kilit, telsiz, raporlar, kısıtlamalar, program, çocuk ekle
     │   ├── home/         Ana sayfa
     │   ├── location/     Konum sekmesi ve paylaşım durumunun anlatımı
@@ -172,8 +172,7 @@ Eski ekranların metinleri henüz yalnızca Türkçe olduğu için dil seçimi A
 
 | Cihaz modu | Koşul | Gidilen yer |
 | --- | --- | --- |
-| Seçilmedi | — | `/welcome` |
-| Ebeveyn | Giriş yok | `/login` |
+| Ebeveyn (ilk açılış) | Giriş yok | `/login`: e-posta + şifre, telefon + SMS kodu, kayıt, şifre yenileme; çocuğun telefonu da buradan eşleştirilir |
 | Ebeveyn | Giriş var, kilitli | `/parent-lock` (Face ID / PIN) |
 | Ebeveyn | Kilit açık | `/parent`, `/parent/location`, `/parent/walkie`, `/parent/settings` |
 | Çocuk | Eşleşme yok | `/pair` |

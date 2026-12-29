@@ -112,7 +112,7 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
         title: const Text('Cihazı Eşleştir'),
         leading: BackButton(
           onPressed: () => request == null
-              ? ref.read(deviceModeProvider.notifier).select(DeviceMode.unset)
+              ? ref.read(deviceModeProvider.notifier).select(DeviceMode.parent)
               : _cancel(request),
         ),
       ),

@@ -2,22 +2,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:otizm_destek/backend/local/local_storage.dart';
-import 'package:otizm_destek/backend/models/device_mode.dart';
 import 'package:otizm_destek/backend/services/biometric_service.dart';
 import 'package:otizm_destek/backend/state/auth_controller.dart';
-import 'package:otizm_destek/backend/state/device_mode_controller.dart';
+import 'package:otizm_destek/backend/state/mode_switcher.dart';
 import 'package:otizm_destek/backend/state/parent_lock_controller.dart';
 import 'package:otizm_destek/backend/state/parent_pin.dart';
 
 import 'package:otizm_destek/frontend/theme/app_colors.dart';
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
+import 'package:otizm_destek/frontend/utils/strings.dart';
 import 'package:otizm_destek/frontend/widgets/widgets.dart';
 
 /// Ebeveyn alanının kilidi.
 ///
 /// Şifreyle giriş yapıldıktan sonra da, uygulama her açıldığında da ebeveyn
 /// alanına Face ID ile girilir. Face ID yoksa veya başarısız olursa PIN. Hesabın
-/// bu telefonda PIN'i yoksa önce o belirlenir.
+/// bu telefonda PIN'i yoksa, şifresini yeni girmiş ebeveyn onu belirler; açık
+/// kalmış bir oturumda ise yeniden giriş istenir.
 class ParentLockScreen extends ConsumerStatefulWidget {
   const ParentLockScreen({super.key});
 
@@ -26,7 +27,7 @@ class ParentLockScreen extends ConsumerStatefulWidget {
 }
 
 /// Kilit ekranında o an ne gösteriliyor?
-enum _Step { checking, biometric, pin, confirmAccount, newPin }
+enum _Step { checking, biometric, pin, newPin }
 
 class _ParentLockScreenState extends ConsumerState<ParentLockScreen> {
   _Step _step = _Step.checking;
@@ -41,12 +42,14 @@ class _ParentLockScreenState extends ConsumerState<ParentLockScreen> {
   Future<void> _start() async {
     final hasPin = await ref.read(parentPinProvider).isSet();
     if (!mounted) return;
+    final auth = ref.read(authControllerProvider.notifier);
     if (hasPin) {
       // Face ID kendiliğinden istenir; ebeveynin bir şeye dokunması gerekmez.
       await _tryBiometric();
+    } else if (auth.passwordEntered) {
+      _askNewPin();
     } else {
-      final entered = ref.read(authControllerProvider.notifier).passwordEntered;
-      setState(() => _step = entered ? _Step.newPin : _Step.confirmAccount);
+      await auth.askToSignInAgain();
     }
   }
 
@@ -76,6 +79,17 @@ class _ParentLockScreenState extends ConsumerState<ParentLockScreen> {
 
   void _askNewPin() => setState(() => _step = _Step.newPin);
 
+  Future<void> _useAnotherAccount() async {
+    final strings = context.strings;
+    final ok = await showConfirmDialog(
+      context,
+      title: strings.useAnotherAccountTitle,
+      message: strings.useAnotherAccountMessage,
+      confirmLabel: strings.signOut,
+    );
+    if (ok) await ref.read(modeSwitcherProvider).signOut();
+  }
+
   List<Widget> _content() => switch (_step) {
     _Step.checking => const [CircularProgressIndicator()],
     _Step.biometric => [
@@ -99,21 +113,6 @@ class _ParentLockScreenState extends ConsumerState<ParentLockScreen> {
           label: const Text('Face ID ile dene'),
         ),
     ],
-    _Step.confirmAccount => [
-      const Text(
-        'Bu telefonda henüz PIN\'iniz yok. Belirlemek için önce hesap '
-        'şifrenizi girin.',
-        textAlign: TextAlign.center,
-      ),
-      const SizedBox(height: AppSpacing.md),
-      PrimaryButton(
-        label: 'Hesap şifremi gir',
-        icon: Icons.password_rounded,
-        onPressed: () async {
-          if (await confirmAccount(context) && mounted) _askNewPin();
-        },
-      ),
-    ],
     _Step.newPin => [NewPinEntry(onSaved: _unlock)],
   };
 
@@ -124,57 +123,43 @@ class _ParentLockScreenState extends ConsumerState<ParentLockScreen> {
 
     return Scaffold(
       body: SafeArea(
-        child: Stack(
-          children: [
-            // Geri: "Bu cihazı kim kullanacak?" ekranına döner.
-            Align(
-              alignment: Alignment.topLeft,
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.sm),
-                child: IconButton(
-                  tooltip: 'Geri',
-                  onPressed: () => ref
-                      .read(deviceModeProvider.notifier)
-                      .select(DeviceMode.unset),
-                  icon: const Icon(Icons.arrow_back_ios_new_rounded),
+        child: Center(
+          child: SingleChildScrollView(
+            padding: AppSpacing.page,
+            child: Column(
+              children: [
+                Container(
+                  width: 88,
+                  height: 88,
+                  decoration: const BoxDecoration(
+                    color: AppColors.primarySoft,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.face_unlock_rounded,
+                    size: 44,
+                    color: AppColors.primary,
+                  ),
                 ),
-              ),
-            ),
-            Center(
-              child: SingleChildScrollView(
-                padding: AppSpacing.page,
-                child: Column(
-                  children: [
-                    Container(
-                      width: 88,
-                      height: 88,
-                      decoration: const BoxDecoration(
-                        color: AppColors.primarySoft,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.face_unlock_rounded,
-                        size: 44,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                    Text('Ebeveyn alanı', style: text.headlineSmall),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      parent == null
-                          ? 'Devam etmek için kimliğinizi doğrulayın'
-                          : '${parent.email} · Devam etmek için kimliğinizi doğrulayın',
-                      textAlign: TextAlign.center,
-                      style: text.bodyMedium,
-                    ),
-                    const SizedBox(height: AppSpacing.xl),
-                    ..._content(),
-                  ],
+                const SizedBox(height: AppSpacing.lg),
+                Text('Ebeveyn alanı', style: text.headlineSmall),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  parent == null
+                      ? 'Devam etmek için kimliğinizi doğrulayın'
+                      : '${parent.email} · Devam etmek için kimliğinizi doğrulayın',
+                  textAlign: TextAlign.center,
+                  style: text.bodyMedium,
                 ),
-              ),
+                const SizedBox(height: AppSpacing.xl),
+                ..._content(),
+                TextButton(
+                  onPressed: _useAnotherAccount,
+                  child: Text(context.strings.useAnotherAccount),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

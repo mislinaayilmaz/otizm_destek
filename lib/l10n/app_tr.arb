@@ -7,5 +7,58 @@
   "showPassword": "Şifreyi göster",
   "hidePassword": "Şifreyi gizle",
   "saveFailed": "Kaydedilemedi. İnternet bağlantınızı kontrol edin.",
-  "loadFailed": "Bilgiler alınamadı. İnternet bağlantınızı kontrol edin."
+  "loadFailed": "Bilgiler alınamadı. İnternet bağlantınızı kontrol edin.",
+  "accountField": "E-posta veya telefon",
+  "accountInvalid": "E-posta adresinizi veya cep telefonunuzu yazın.",
+  "signIn": "Giriş yap",
+  "signUpPrompt": "Hesabınız yok mu? Kayıt olun",
+  "signInAgain": "Güvenliğiniz için yeniden giriş yapın. Ardından bu telefon için bir PIN belirleyeceksiniz.",
+  "childWillUsePhone": "Bu telefonu çocuğum kullanacak",
+  "passwordMissing": "Şifrenizi yazın.",
+  "sendCode": "Kod gönder",
+  "smsInsteadOfPassword": "Telefonla girerken şifre gerekmez; numaranıza 6 haneli bir kod göndeririz.",
+  "codeSentTo": "Kayıtlıysa 6 haneli bir kod gönderdik: {destination}. Kod 10 dakika geçerlidir.",
+  "@codeSentTo": {
+    "placeholders": {
+      "destination": {
+        "type": "String"
+      }
+    }
+  },
+  "codeMissing": "Size gönderilen 6 haneli kodu girin.",
+  "resend": "Tekrar gönder",
+  "resendIn": "Tekrar gönder ({time})",
+  "@resendIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "changeAccount": "Başka bir e-posta veya telefon yaz",
+  "forgotPassword": "Şifremi unuttum",
+  "forgotPasswordIntro": "E-postanıza bir bağlantı ya da telefonunuza 6 haneli bir kod göndeririz.",
+  "send": "Gönder",
+  "resetLinkSent": "Kayıtlıysa {destination} adresine bir e-posta gönderdik.",
+  "@resetLinkSent": {
+    "placeholders": {
+      "destination": {
+        "type": "String"
+      }
+    }
+  },
+  "resetLinkSteps": "E-postadaki bağlantıya dokunun, açılan sayfada yeni şifrenizi yazın. Sonra buraya dönüp yeni şifrenizle giriş yapın.\n\nE-posta gelmediyse istenmeyen (spam) klasörüne bakın.",
+  "backToSignIn": "Girişe dön",
+  "newPassword": "Yeni şifre",
+  "newPasswordAgain": "Yeni şifre (tekrar)",
+  "passwordRule": "En az 8 karakter; en az bir harf ve bir rakam",
+  "passwordsDiffer": "Şifreler aynı değil.",
+  "changePassword": "Şifreyi değiştir",
+  "passwordChanged": "Şifreniz değiştirildi",
+  "passwordChangedDetail": "Yeni şifrenizle giriş yapabilirsiniz.",
+  "neverShareCode": "Güvenliğiniz için kodu kimseyle paylaşmayın; biz hiçbir zaman kodunuzu sormayız.",
+  "useAnotherAccount": "Başka hesapla giriş yap",
+  "useAnotherAccountTitle": "Başka hesapla giriş yapılsın mı?",
+  "useAnotherAccountMessage": "Bu hesaptan çıkış yapılır ve giriş ekranı açılır.",
+  "signOut": "Çıkış yap"
 }

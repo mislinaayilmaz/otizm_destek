@@ -1,22 +1,30 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
+import 'package:otizm_destek/backend/logic/credential_rules.dart';
+import 'package:otizm_destek/backend/logic/verification_code.dart';
 import 'package:otizm_destek/backend/models/verification.dart';
 import 'package:otizm_destek/backend/state/auth_controller.dart';
 
 import 'package:otizm_destek/frontend/theme/app_colors.dart';
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
-import 'package:otizm_destek/frontend/utils/time_format.dart';
+import 'package:otizm_destek/frontend/utils/strings.dart';
 import 'package:otizm_destek/frontend/widgets/widgets.dart';
 
-/// Şifremi unuttum: e-posta veya doğrulanmış telefon numarasına kod gönderilir;
-/// kod doğrulanınca yeni şifre belirlenir.
+/// Şifre yenilemeyi açar. Hem giriş ekranından hem de PIN'ini unutan ebeveynin
+/// doğrulama penceresinden açılabildiği için bir yönlendirme adresi yoktur.
+Future<void> openForgotPassword(BuildContext context, [String account = '']) =>
+    Navigator.of(context, rootNavigator: true).push(
+      MaterialPageRoute(builder: (_) => ForgotPasswordScreen(account: account)),
+    );
+
+/// Şifremi unuttum. E-postaya, yeni şifrenin yazılacağı sayfayı açan bir
+/// bağlantı gider; telefona gelen kodla ise şifre burada belirlenir.
 class ForgotPasswordScreen extends ConsumerStatefulWidget {
-  const ForgotPasswordScreen({super.key});
+  const ForgotPasswordScreen({super.key, this.account = ''});
+
+  /// Giriş ekranında yazılmış e-posta veya telefon.
+  final String account;
 
   @override
   ConsumerState<ForgotPasswordScreen> createState() =>
@@ -25,19 +33,15 @@ class ForgotPasswordScreen extends ConsumerStatefulWidget {
 
 class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen>
     with FormSubmit {
-  final _destination = TextEditingController();
-  final _link = TextEditingController();
+  late final _account = TextEditingController(text: widget.account);
   final _password = TextEditingController();
   final _repeat = TextEditingController();
-  CodeChannel _channel = CodeChannel.email;
   CodeChallenge? _challenge;
   String _code = '';
-  Timer? _ticker;
 
   @override
   void dispose() {
-    _ticker?.cancel();
-    for (final c in [_destination, _link, _password, _repeat]) {
+    for (final c in [_account, _password, _repeat]) {
       c.dispose();
     }
     super.dispose();
@@ -46,44 +50,28 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen>
   AuthController get _auth => ref.read(authControllerProvider.notifier);
 
   Future<void> _send() async {
+    final channel = CredentialRules.channelOf(_account.text);
+    if (channel == null) return showError(context.strings.accountInvalid);
     CodeChallenge? challenge;
     final sent = await submit(
       () => _auth.attempt((repo) async {
-        challenge = await repo.requestPasswordReset(
-          _channel,
-          _destination.text,
-        );
+        challenge = await repo.requestPasswordReset(channel, _account.text);
       }),
     );
-    if (!sent || !mounted) return;
-    setState(() => _challenge = challenge);
-    // Yeniden gönderme düğmesinin geri sayımı.
-    _ticker?.cancel();
-    _ticker = Timer.periodic(const Duration(seconds: 1), (t) {
-      if (!mounted) return t.cancel();
-      setState(() {});
-      if (!DateTime.now().isBefore(_challenge!.resendAvailableAt)) t.cancel();
-    });
+    if (sent && mounted) setState(() => _challenge = challenge);
   }
 
   Future<void> _reset() async {
-    final challenge = _challenge!;
-    final code = challenge.delivery == CodeDelivery.emailLink
-        ? _link.text
-        : _code;
-    if (code.trim().isEmpty) {
-      return showError(
-        challenge.delivery == CodeDelivery.emailLink
-            ? 'E-postadaki bağlantıyı yapıştırın.'
-            : 'Size gönderilen 6 haneli kodu girin.',
-      );
+    final strings = context.strings;
+    if (_code.length < VerificationCodePolicy.codeLength) {
+      return showError(strings.codeMissing);
     }
     if (_password.text != _repeat.text) {
-      return showError('Şifreler aynı değil.');
+      return showError(strings.passwordsDiffer);
     }
     final changed = await submit(
       () => _auth.attempt(
-        (repo) => repo.resetPassword(challenge, code, _password.text),
+        (repo) => repo.resetPassword(_challenge!, _code, _password.text),
       ),
     );
     if (!changed || !mounted) return;
@@ -96,25 +84,29 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen>
           color: AppColors.success,
           size: 48,
         ),
-        title: const Text('Şifreniz değiştirildi'),
-        content: const Text('Yeni şifrenizle giriş yapabilirsiniz.'),
+        title: Text(strings.passwordChanged),
+        content: Text(strings.passwordChangedDetail),
         actions: [
           FilledButton(
             style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Giriş yap'),
+            child: Text(strings.signIn),
           ),
         ],
       ),
     );
-    if (mounted) context.pop();
+    if (mounted) Navigator.of(context).pop();
   }
+
+  void _changeAccount() => setState(() {
+    _challenge = null;
+    _code = '';
+    error = null;
+  });
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
     final challenge = _challenge;
-
     return Scaffold(
       appBar: AppBar(),
       body: SafeArea(
@@ -126,169 +118,120 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen>
             AppSpacing.xl,
           ),
           children: [
-            Text('Şifremi unuttum', style: text.displaySmall),
-            const SizedBox(height: AppSpacing.xs),
             Text(
-              challenge == null
-                  ? 'Hesabınızı doğrulamak için bir kod göndereceğiz.'
-                  : 'Kodu girin ve yeni şifrenizi belirleyin.',
-              style: text.bodyMedium,
+              context.strings.forgotPassword,
+              style: Theme.of(context).textTheme.displaySmall,
             ),
-            const SizedBox(height: AppSpacing.lg),
-            if (challenge == null)
-              ..._requestStep()
-            else
-              ..._verifyStep(challenge),
-            ErrorText(error),
-            const SizedBox(height: AppSpacing.lg),
-            PrimaryButton(
-              label: challenge == null ? 'Kod gönder' : 'Şifreyi değiştir',
-              loading: loading,
-              onPressed: challenge == null ? _send : _reset,
-            ),
-            if (challenge != null) ...[
-              const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.sm),
+            ...switch (challenge?.delivery) {
+              null => _accountStep(),
+              CodeDelivery.emailLink => _linkStep(challenge!),
+              CodeDelivery.sixDigitCode => _codeStep(challenge!),
+            },
+            if (challenge != null)
               TextButton(
-                onPressed: () => setState(() {
-                  _challenge = null;
-                  error = null;
-                }),
-                child: const Text('Başka bir yöntem dene'),
+                onPressed: _changeAccount,
+                child: Text(context.strings.changeAccount),
               ),
-            ],
           ],
         ),
       ),
     );
   }
 
-  List<Widget> _requestStep() {
-    final email = _channel == CodeChannel.email;
+  List<Widget> _accountStep() => [
+    Text(context.strings.forgotPasswordIntro),
+    const SizedBox(height: AppSpacing.lg),
+    AccountField(controller: _account, onSubmitted: (_) => _send()),
+    ErrorText(error),
+    const SizedBox(height: AppSpacing.lg),
+    PrimaryButton(
+      label: context.strings.send,
+      loading: loading,
+      onPressed: _send,
+    ),
+  ];
+
+  List<Widget> _linkStep(CodeChallenge challenge) => [
+    _SentCard(
+      icon: Icons.mark_email_read_outlined,
+      text: context.strings.resetLinkSent(challenge.maskedDestination),
+    ),
+    const SizedBox(height: AppSpacing.lg),
+    Text(context.strings.resetLinkSteps),
+    ErrorText(error),
+    const SizedBox(height: AppSpacing.lg),
+    PrimaryButton(
+      label: context.strings.backToSignIn,
+      onPressed: () => Navigator.of(context).pop(),
+    ),
+    const SizedBox(height: AppSpacing.sm),
+    _resend(challenge),
+  ];
+
+  List<Widget> _codeStep(CodeChallenge challenge) {
+    final strings = context.strings;
     return [
-      SegmentedButton<CodeChannel>(
-        segments: const [
-          ButtonSegment(
-            value: CodeChannel.email,
-            icon: Icon(Icons.mail_outline_rounded),
-            label: Text('E-posta'),
-          ),
-          ButtonSegment(
-            value: CodeChannel.phone,
-            icon: Icon(Icons.sms_outlined),
-            label: Text('Telefon'),
-          ),
-        ],
-        selected: {_channel},
-        onSelectionChanged: (v) => setState(() {
-          _channel = v.first;
-          _destination.clear();
-          error = null;
-        }),
+      _SentCard(
+        icon: Icons.sms_outlined,
+        text: strings.codeSentTo(challenge.maskedDestination),
       ),
       const SizedBox(height: AppSpacing.lg),
-      TextField(
-        key: ValueKey(_channel),
-        controller: _destination,
-        keyboardType: email ? TextInputType.emailAddress : TextInputType.phone,
-        autofillHints: [
-          email ? AutofillHints.email : AutofillHints.telephoneNumber,
-        ],
-        decoration: InputDecoration(
-          labelText: email ? 'E-posta adresiniz' : 'Cep telefonunuz',
-          hintText: email ? 'ornek@mail.com' : '0555 123 45 67',
-          helperText: email
-              ? 'Hesabınızın e-posta adresi'
-              : 'Ayarlar → Bilgilerimi güncelle\'de doğruladığınız numara',
-          prefixIcon: Icon(
-            email ? Icons.mail_outline_rounded : Icons.phone_iphone_rounded,
-          ),
-        ),
-        onSubmitted: (_) => _send(),
-      ),
-    ];
-  }
-
-  List<Widget> _verifyStep(CodeChallenge challenge) {
-    final text = Theme.of(context).textTheme;
-    final wait = challenge.resendAvailableAt.difference(DateTime.now());
-    final canResend = wait <= Duration.zero;
-
-    return [
-      AppCard(
-        color: AppColors.primarySoft,
-        borderColor: AppColors.primarySoft,
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Row(
-          children: [
-            Icon(
-              challenge.channel == CodeChannel.email
-                  ? Icons.mark_email_read_outlined
-                  : Icons.sms_outlined,
-              color: AppColors.primary,
-            ),
-            const SizedBox(width: AppSpacing.sm + 4),
-            Expanded(
-              child: Text(
-                challenge.delivery == CodeDelivery.emailLink
-                    ? '${challenge.maskedDestination} adresine bir sıfırlama '
-                          'e-postası gönderdik. E-postadaki bağlantıya uzun basıp '
-                          'kopyalayın ve aşağıya yapıştırın.'
-                    : 'Kayıtlıysa ${challenge.maskedDestination} adresine 6 haneli '
-                          'bir kod gönderdik. Kod 10 dakika geçerlidir.',
-              ),
-            ),
-          ],
-        ),
-      ),
-      const SizedBox(height: AppSpacing.lg),
-      if (challenge.delivery == CodeDelivery.emailLink)
-        TextField(
-          controller: _link,
-          maxLines: 2,
-          decoration: InputDecoration(
-            labelText: 'E-postadaki bağlantı',
-            prefixIcon: const Icon(Icons.link_rounded),
-            suffixIcon: IconButton(
-              tooltip: 'Yapıştır',
-              icon: const Icon(Icons.content_paste_rounded),
-              onPressed: () async {
-                final data = await Clipboard.getData(Clipboard.kTextPlain);
-                if (data?.text != null) _link.text = data!.text!;
-              },
-            ),
-          ),
-        )
-      else
-        CodeInput(onChanged: (v) => _code = v),
-      Align(
-        alignment: Alignment.centerRight,
-        child: TextButton(
-          onPressed: canResend && !loading ? _send : null,
-          child: Text(
-            canResend
-                ? 'Kodu tekrar gönder'
-                : 'Tekrar gönder (${TimeFormat.clock(wait + const Duration(seconds: 1))})',
-          ),
-        ),
-      ),
+      CodeInput(onChanged: (code) => _code = code),
+      Align(alignment: Alignment.centerRight, child: _resend(challenge)),
       const SizedBox(height: AppSpacing.sm),
       PasswordField(
         controller: _password,
-        label: 'Yeni şifre',
+        label: strings.newPassword,
         newPassword: true,
-        helper: 'En az 8 karakter; en az bir harf ve bir rakam',
+        helper: strings.passwordRule,
       ),
       const SizedBox(height: AppSpacing.md),
       PasswordField(
         controller: _repeat,
-        label: 'Yeni şifre (tekrar)',
+        label: strings.newPasswordAgain,
         newPassword: true,
       ),
-      const SizedBox(height: AppSpacing.xs),
+      const SizedBox(height: AppSpacing.sm),
       Text(
-        'Güvenliğiniz için kodu kimseyle paylaşmayın; biz hiçbir zaman kodunuzu sormayız.',
-        style: text.bodySmall?.copyWith(color: AppColors.textSecondary),
+        strings.neverShareCode,
+        style: Theme.of(context).textTheme.bodyMedium,
       ),
+      ErrorText(error),
+      const SizedBox(height: AppSpacing.lg),
+      PrimaryButton(
+        label: strings.changePassword,
+        loading: loading,
+        onPressed: _reset,
+      ),
+      const SizedBox(height: AppSpacing.sm),
     ];
   }
+
+  Widget _resend(CodeChallenge challenge) => ResendButton(
+    availableAt: challenge.resendAvailableAt,
+    onPressed: loading ? null : _send,
+  );
+}
+
+/// "Kayıtlıysa … adresine gönderdik" kartı.
+class _SentCard extends StatelessWidget {
+  const _SentCard({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => AppCard(
+    color: AppColors.primarySoft,
+    borderColor: AppColors.primarySoft,
+    padding: const EdgeInsets.all(AppSpacing.md),
+    child: Row(
+      children: [
+        Icon(icon, color: AppColors.primary),
+        const SizedBox(width: AppSpacing.md),
+        Expanded(child: Text(text)),
+      ],
+    ),
+  );
 }

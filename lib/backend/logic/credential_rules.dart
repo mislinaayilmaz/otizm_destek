@@ -1,3 +1,5 @@
+import 'package:otizm_destek/backend/models/verification.dart';
+
 /// E-posta, telefon ve şifre kuralları; kayıt, profil ve şifre sıfırlama ortak kullanır.
 abstract final class CredentialRules {
   static final _email = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$');
@@ -16,6 +18,16 @@ abstract final class CredentialRules {
     }
     if (digits.length != 10 || !digits.startsWith('5')) return null;
     return '+90$digits';
+  }
+
+  /// "E-posta veya telefon" alanına yazılan hangisi? İkisi de değilse `null`.
+  static CodeChannel? channelOf(String input) {
+    if (isEmail(input)) return CodeChannel.email;
+    // Yarım yazılmış "ali5551234567" telefon sayılmasın.
+    final onlyPhoneCharacters = RegExp(r'^[0-9+() -]+$').hasMatch(input.trim());
+    return onlyPhoneCharacters && normalizeTrPhone(input) != null
+        ? CodeChannel.phone
+        : null;
   }
 
   /// "+905551234567" → "+90 555 123 45 67"

@@ -145,20 +145,21 @@ class _ParentSettingsScreenState extends ConsumerState<ParentSettingsScreen> {
                 ),
               ListTile(
                 leading: const Icon(Icons.swap_horiz_rounded),
-                title: const Text('Cihaz türünü değiştir'),
-                subtitle: const Text('Bu telefonu çocuğun kendi cihazı yap'),
+                title: const Text('Bu telefonu çocuğumun telefonu yap'),
+                subtitle: const Text('Başka bir telefondan kodla eşleştirilir'),
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: () async {
                   final ok = await showConfirmDialog(
                     context,
-                    title: 'Cihaz türünü değiştirmek istiyor musunuz?',
+                    title: 'Bu telefon çocuğunuzun telefonu olsun mu?',
                     message:
-                        'Ebeveyn alanından çıkılacak ve "Bu cihazı kim '
-                        'kullanacak?" ekranı açılacak.',
+                        'Ebeveyn alanından çıkılacak ve eşleştirme kodu '
+                        'istenecek. Kodu, ebeveyn hesabınızın açık olduğu '
+                        'başka bir telefondan alabilirsiniz.',
                     confirmLabel: 'Değiştir',
                   );
                   if (ok) {
-                    await ref.read(modeSwitcherProvider).chooseDeviceAgain();
+                    await ref.read(modeSwitcherProvider).makeChildPhone();
                   }
                 },
               ),

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:otizm_destek/backend/models/parent_user.dart';
+import 'package:otizm_destek/backend/models/verification.dart';
 import 'package:otizm_destek/backend/repositories/auth_repository.dart';
 import 'package:otizm_destek/backend/repositories/repository_providers.dart';
 import 'package:otizm_destek/backend/utils/app_exception.dart';
@@ -21,10 +22,17 @@ class AuthController extends Notifier<ParentUser?> {
   /// belirleyebilir; yalnızca açık kalmış bir oturum buna yetmez.
   bool passwordEntered = false;
 
+  /// Yeniden giriş istenen hesabın e-postası; giriş ekranında hazır yazılır.
+  String? emailToSignInAgain;
+
   /// Başarılıysa `null`, değilse kullanıcıya gösterilecek hata mesajı döner.
   Future<String?> signIn(String email, String password) => _enter(
     (repository) => repository.signIn(email: email, password: password),
   );
+
+  /// Telefona gelen kodla giriş.
+  Future<String?> signInWithCode(CodeChallenge challenge, String code) =>
+      _enter((repository) => repository.signInWithCode(challenge, code));
 
   Future<String?> register(String name, String email, String password) =>
       _enter(
@@ -42,12 +50,25 @@ class AuthController extends Notifier<ParentUser?> {
     final problem = await _run(
       () async => state = await action(ref.read(authRepositoryProvider)),
     );
-    if (problem != null) passwordEntered = false;
+    if (problem == null) {
+      emailToSignInAgain = null;
+    } else {
+      passwordEntered = false;
+    }
     return problem;
+  }
+
+  /// Oturum açık kalmış ama bu telefonda PIN belirlenmemiş: ebeveyn yeniden
+  /// giriş yapar. Şifresini unuttuysa giriş ekranından yeniler.
+  Future<void> askToSignInAgain() async {
+    final email = state?.email;
+    await signOut();
+    emailToSignInAgain = email;
   }
 
   Future<void> signOut() {
     passwordEntered = false;
+    emailToSignInAgain = null;
     return ref.read(authRepositoryProvider).signOut();
   }
 

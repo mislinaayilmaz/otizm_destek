@@ -12,7 +12,6 @@ import 'package:otizm_destek/backend/state/parent_lock_controller.dart';
 
 import 'routes.dart';
 
-import 'package:otizm_destek/frontend/screens/entry/forgot_password_screen.dart';
 import 'package:otizm_destek/frontend/screens/entry/login_screen.dart';
 import 'package:otizm_destek/frontend/screens/entry/register_screen.dart';
 import 'package:otizm_destek/frontend/screens/child/calm_corner_screen.dart';
@@ -40,7 +39,6 @@ import 'package:otizm_destek/frontend/screens/parent/settings/profile_screen.dar
 import 'package:otizm_destek/frontend/screens/parent/reports_screen.dart';
 import 'package:otizm_destek/frontend/screens/parent/restrictions_screen.dart';
 import 'package:otizm_destek/frontend/screens/parent/schedule_editor_screen.dart';
-import 'package:otizm_destek/frontend/screens/entry/mode_select_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   // Mod, oturum, kilit veya eşleşme değişince yönlendirme kuralları yeniden çalışır.
@@ -52,7 +50,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.listen(locationSetupNeededProvider, (_, _) => refresh.value++);
 
   final router = GoRouter(
-    initialLocation: Routes.welcome,
+    initialLocation: Routes.login,
     refreshListenable: refresh,
     redirect: (context, state) => _redirect(
       location: state.matchedLocation,
@@ -63,18 +61,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       needsLocationSetup: ref.read(locationSetupNeededProvider),
     ),
     routes: [
-      GoRoute(
-        path: Routes.welcome,
-        builder: (_, _) => const ModeSelectScreen(),
-      ),
-
       // --- Ebeveyn ---
       GoRoute(path: Routes.login, builder: (_, _) => const LoginScreen()),
       GoRoute(path: Routes.register, builder: (_, _) => const RegisterScreen()),
-      GoRoute(
-        path: Routes.forgotPassword,
-        builder: (_, _) => const ForgotPasswordScreen(),
-      ),
       GoRoute(
         path: Routes.parentLock,
         builder: (_, _) => const ParentLockScreen(),
@@ -207,14 +196,9 @@ String? _redirect({
   required bool needsLocationSetup,
 }) {
   switch (mode) {
-    case DeviceMode.unset:
-      return location == Routes.welcome ? null : Routes.welcome;
-
     case DeviceMode.parent:
       final onAuthPage =
-          location == Routes.login ||
-          location == Routes.register ||
-          location == Routes.forgotPassword;
+          location == Routes.login || location == Routes.register;
       if (!isSignedIn) return onAuthPage ? null : Routes.login;
       // Şifreyle giriş yapılmış olsa da ebeveyn alanı Face ID/PIN ile açılır.
       if (!isUnlocked) {

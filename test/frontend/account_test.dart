@@ -25,13 +25,11 @@ void main() {
     tester,
   ) async {
     final (container, device) = await pumpApp(tester);
-    await tester.tap(find.text('Ebeveyn telefonu'));
-    await tester.pumpAndSettle();
     await tester.tap(find.text('Şifremi unuttum'));
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField), 'demo@otizm.app');
-    await tester.tap(find.text('Kod gönder'));
+    await tester.tap(find.text('Gönder'));
     await tester.pumpAndSettle();
     expect(
       find.textContaining('d••o@otizm.app'),
@@ -69,12 +67,10 @@ void main() {
 
   testWidgets('yanlış kod kabul edilmez', (tester) async {
     final (container, _) = await pumpApp(tester);
-    await tester.tap(find.text('Ebeveyn telefonu'));
-    await tester.pumpAndSettle();
     await tester.tap(find.text('Şifremi unuttum'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'demo@otizm.app');
-    await tester.tap(find.text('Kod gönder'));
+    await tester.tap(find.text('Gönder'));
     await tester.pumpAndSettle();
 
     final wrong = lastCode(container) == '000000' ? '111111' : '000000';
@@ -132,14 +128,10 @@ void main() {
       phone: '+905551234567',
     );
 
-    await tester.tap(find.text('Ebeveyn telefonu'));
-    await tester.pumpAndSettle();
     await tester.tap(find.text('Şifremi unuttum'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Telefon'));
-    await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), '05551234567');
-    await tester.tap(find.text('Kod gönder'));
+    await tester.tap(find.text('Gönder'));
     await tester.pumpAndSettle();
     expect(find.textContaining('+90 5•• ••• •• 67'), findsOneWidget);
 
@@ -162,14 +154,10 @@ void main() {
     tester,
   ) async {
     final (container, _) = await pumpApp(tester);
-    await tester.tap(find.text('Ebeveyn telefonu'));
-    await tester.pumpAndSettle();
     await tester.tap(find.text('Şifremi unuttum'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Telefon'));
-    await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), '0532 000 00 00');
-    await tester.tap(find.text('Kod gönder'));
+    await tester.tap(find.text('Gönder'));
     await tester.pumpAndSettle();
 
     expect(find.textContaining('+90 5•• ••• •• 00'), findsOneWidget);

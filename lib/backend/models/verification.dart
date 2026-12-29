@@ -6,8 +6,7 @@ enum CodeDelivery {
   /// 6 haneli kod (SMS veya demo e-postası).
   sixDigitCode,
 
-  /// İçinde tek kullanımlık güvenlik kodu olan e-posta bağlantısı
-  /// (Firebase şifre sıfırlama e-postası).
+  /// Yeni şifrenin yazılacağı sayfayı açan e-posta bağlantısı (Firebase).
   emailLink,
 }
 

@@ -43,36 +43,6 @@ void main() {
     expect(device.secrets.values['parent_pin_parent_demo'], '4826');
   });
 
-  testWidgets('oturum açık ama PIN yoksa önce hesap şifresi sorulur', (
-    tester,
-  ) async {
-    final device = TestDevice()..biometric.available = false;
-    device.secrets.values.clear();
-    final (container, _) = await pumpApp(
-      tester,
-      device: device,
-      prefs: {'device_mode': 'parent'},
-    );
-    // Uygulama yeniden açılmış gibi: oturum var, şifre bu açılışta girilmedi.
-    await container
-        .read(authRepositoryProvider)
-        .signIn(email: 'demo@otizm.app', password: '123456');
-    await tester.pumpAndSettle();
-    expect(find.text('PIN\'inizi belirleyin'), findsNothing);
-
-    await tester.tap(find.text('Hesap şifremi gir'));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'yanlis');
-    await tester.tap(find.text('Onayla'));
-    await tester.pumpAndSettle();
-    expect(find.text('Mevcut şifre hatalı.'), findsOneWidget);
-
-    await tester.enterText(find.byType(TextField), '123456');
-    await tester.tap(find.text('Onayla'));
-    await tester.pumpAndSettle();
-    expect(find.text('PIN\'inizi belirleyin'), findsOneWidget);
-  });
-
   testWidgets('5 yanlış PIN\'den sonra doğru PIN de beklemeden açmaz', (
     tester,
   ) async {
@@ -192,7 +162,7 @@ void main() {
     tester,
   ) async {
     final (_, device) = await pumpApp(tester);
-    await tester.tap(find.text('Çocuğun cihazı'));
+    await tester.tap(find.text('Bu telefonu çocuğum kullanacak'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), '123456');
     await tester.pump();

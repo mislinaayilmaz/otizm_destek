@@ -15,11 +15,11 @@ import 'firestore_refs.dart';
 
 /// Ebeveyn hesapları: Firebase Authentication.
 ///
-/// - Giriş: e-posta/şifre. Çocuk cihazları anonim oturum kullanır
+/// - Giriş: e-posta/şifre ya da doğrulanmış telefona gelen SMS kodu. Çocuk cihazları anonim oturum kullanır
 ///   (bkz. FirestoreChildRepository.pairDevice); anonim kullanıcılar ebeveyn sayılmaz.
 /// - Telefon doğrulama ve telefonla şifre sıfırlama: Firebase Phone Auth (SMS kodu).
-/// - E-postayla şifre sıfırlama: Firebase'in sıfırlama e-postası; içindeki
-///   bağlantı tek kullanımlık güvenlik kodu (oobCode) taşır.
+/// - E-postayla şifre sıfırlama: Firebase'in e-postasındaki bağlantı, yeni
+///   şifrenin yazılacağı sayfayı açar.
 class FirebaseAuthRepository implements AuthRepository {
   FirebaseAuthRepository(this._auth, this._refs);
 
@@ -47,6 +47,19 @@ class FirebaseAuthRepository implements AuthRepository {
     );
     return _toParent(credential.user)!;
   });
+
+  @override
+  Future<CodeChallenge> requestSignInCode(String phone) => _guard(() async {
+    final normalized = _phone(phone);
+    await _auth.setLanguageCode('tr');
+    return _phoneChallenge(await _sendSms(_auth, normalized), normalized);
+  });
+
+  @override
+  Future<ParentUser> signInWithCode(CodeChallenge challenge, String code) =>
+      _guard(
+        () async => _toParent(await _ownerOfPhone(_auth, challenge, code))!,
+      );
 
   @override
   Future<ParentUser> register({
@@ -184,42 +197,38 @@ class FirebaseAuthRepository implements AuthRepository {
   ) => _guard(() async {
     final problem = CredentialRules.passwordProblem(newPassword);
     if (problem != null) throw AppException(problem);
-    switch (challenge.channel) {
-      case CodeChannel.email:
-        // E-postadaki bağlantının tamamı ya da yalnızca içindeki kod kabul edilir.
-        final pasted = code.trim();
-        final oobCode =
-            Uri.tryParse(pasted)?.queryParameters['oobCode'] ?? pasted;
-        await _auth.confirmPasswordReset(
-          code: oobCode,
-          newPassword: newPassword,
-        );
-      case CodeChannel.phone:
-        final auth = await _resetAuth();
-        final result = await auth.signInWithCredential(
-          PhoneAuthProvider.credential(
-            verificationId: challenge.id,
-            smsCode: code.trim(),
-          ),
-        );
-        final user = result.user;
-        // Numara bir ebeveyn hesabına bağlı değilse Firebase yeni bir telefon
-        // hesabı açar; onu hemen silip açıklama gösteriyoruz.
-        if (user == null ||
-            user.email == null ||
-            (result.additionalUserInfo?.isNewUser ?? false)) {
-          await user?.delete();
-          throw const AppException(
-            'Bu telefon numarasına bağlı bir hesap yok. Numarayı giriş yaptıktan '
-            'sonra Ayarlar → Bilgilerimi güncelle\'den ekleyebilirsiniz.',
-          );
-        }
-        await user.updatePassword(newPassword);
-        await auth.signOut();
-    }
+    final auth = await _resetAuth();
+    final user = await _ownerOfPhone(auth, challenge, code);
+    await user.updatePassword(newPassword);
+    await auth.signOut();
   });
 
   // --- Yardımcılar ---
+
+  /// Koddaki numaranın bağlı olduğu ebeveyn hesabını açar.
+  Future<User> _ownerOfPhone(
+    FirebaseAuth auth,
+    CodeChallenge challenge,
+    String code,
+  ) async {
+    final result = await auth.signInWithCredential(
+      PhoneAuthProvider.credential(
+        verificationId: challenge.id,
+        smsCode: code.trim(),
+      ),
+    );
+    final user = result.user!;
+    // Numara bir ebeveyn hesabına bağlı değilse Firebase yeni bir telefon
+    // hesabı açar; onu hemen silip açıklama gösteriyoruz.
+    if (user.email == null) {
+      await user.delete();
+      throw const AppException(
+        'Bu telefon numarasına bağlı bir hesap yok. E-postanızla giriş yapın; '
+        'numaranızı Ayarlar → Bilgilerimi güncelle\'den ekleyebilirsiniz.',
+      );
+    }
+    return user;
+  }
 
   Future<FirebaseAuth> _resetAuth() async {
     final app = Firebase.apps.any((a) => a.name == _resetAppName)
@@ -304,8 +313,10 @@ class FirebaseAuthRepository implements AuthRepository {
     }
   }
 
+  /// E-postası olmayan oturum ebeveyn hesabı değildir: çocuk telefonunun
+  /// anonim oturumu ya da hesaba bağlı olmayan bir numara.
   ParentUser? _toParent(User? user) {
-    if (user == null || user.isAnonymous) return null;
+    if (user == null || user.isAnonymous || user.email == null) return null;
     return ParentUser(
       id: user.uid,
       name: user.displayName ?? '',
@@ -333,7 +344,7 @@ class FirebaseAuthRepository implements AuthRepository {
     'credential-already-in-use' || 'account-exists-with-different-credential' =>
       'Bu numara başka bir hesaba bağlı.',
     'operation-not-allowed' =>
-      'Bu doğrulama yöntemi Firebase projesinde henüz açılmamış.',
+      'Telefonla doğrulama henüz açık değil. E-postanızı kullanın.',
     'quota-exceeded' => 'SMS sınırına ulaşıldı. Biraz sonra tekrar deneyin.',
     'network-request-failed' => 'İnternet bağlantısı yok.',
     'too-many-requests' =>

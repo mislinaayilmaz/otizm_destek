@@ -11,7 +11,7 @@ import 'test_app.dart';
 
 void main() {
   Future<void> openConfirm(WidgetTester tester) async {
-    final context = tester.element(find.text('Ebeveyn telefonu'));
+    final context = tester.element(find.byType(TextField).first);
     showConfirmDialog(
       context,
       title: 'Başlık',

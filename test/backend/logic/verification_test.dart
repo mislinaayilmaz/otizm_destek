@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:otizm_destek/backend/logic/credential_rules.dart';
+import 'package:otizm_destek/backend/models/verification.dart';
 import 'package:otizm_destek/backend/logic/verification_code.dart';
 
 void main() {
@@ -86,6 +87,21 @@ void main() {
       expect(CredentialRules.passwordProblem('abcdefgh'), isNotNull);
       expect(CredentialRules.passwordProblem('12345678'), isNotNull);
       expect(CredentialRules.passwordProblem('yeniSifre1'), isNull);
+    });
+  });
+
+  test('"E-posta veya telefon" alanına yazılan ayırt edilir', () {
+    const expected = {
+      'demo@otizm.app': CodeChannel.email,
+      ' 5551234567@otizm.app ': CodeChannel.email,
+      '0555 123 45 67': CodeChannel.phone,
+      '+90 (555) 123-45-67': CodeChannel.phone,
+      '0555 123': null,
+      'ali5551234567': null,
+      '': null,
+    };
+    expected.forEach((input, channel) {
+      expect(CredentialRules.channelOf(input), channel, reason: input);
     });
   });
 }

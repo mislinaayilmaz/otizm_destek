@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:otizm_destek/backend/state/auth_controller.dart';
 import 'package:otizm_destek/backend/state/parent_pin.dart';
 
+import 'package:otizm_destek/frontend/screens/entry/forgot_password_screen.dart';
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
+import 'package:otizm_destek/frontend/utils/strings.dart';
 
 import 'error_text.dart';
 import 'form_submit.dart';
@@ -78,6 +80,16 @@ class _AccountConfirmDialogState extends ConsumerState<_AccountConfirmDialog>
             autofillHints: const [AutofillHints.password],
             decoration: const InputDecoration(labelText: 'Hesap şifresi'),
             onSubmitted: (_) => loading ? null : _submit(),
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: () => openForgotPassword(
+                context,
+                ref.read(authControllerProvider)?.email ?? _email.text,
+              ),
+              child: Text(context.strings.forgotPassword),
+            ),
           ),
           ErrorText(error),
         ],

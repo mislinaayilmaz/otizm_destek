@@ -33,4 +33,113 @@ class AppStringsTr extends AppStrings {
   @override
   String get loadFailed =>
       'Bilgiler alınamadı. İnternet bağlantınızı kontrol edin.';
+
+  @override
+  String get accountField => 'E-posta veya telefon';
+
+  @override
+  String get accountInvalid =>
+      'E-posta adresinizi veya cep telefonunuzu yazın.';
+
+  @override
+  String get signIn => 'Giriş yap';
+
+  @override
+  String get signUpPrompt => 'Hesabınız yok mu? Kayıt olun';
+
+  @override
+  String get signInAgain =>
+      'Güvenliğiniz için yeniden giriş yapın. Ardından bu telefon için bir PIN belirleyeceksiniz.';
+
+  @override
+  String get childWillUsePhone => 'Bu telefonu çocuğum kullanacak';
+
+  @override
+  String get passwordMissing => 'Şifrenizi yazın.';
+
+  @override
+  String get sendCode => 'Kod gönder';
+
+  @override
+  String get smsInsteadOfPassword =>
+      'Telefonla girerken şifre gerekmez; numaranıza 6 haneli bir kod göndeririz.';
+
+  @override
+  String codeSentTo(String destination) {
+    return 'Kayıtlıysa 6 haneli bir kod gönderdik: $destination. Kod 10 dakika geçerlidir.';
+  }
+
+  @override
+  String get codeMissing => 'Size gönderilen 6 haneli kodu girin.';
+
+  @override
+  String get resend => 'Tekrar gönder';
+
+  @override
+  String resendIn(String time) {
+    return 'Tekrar gönder ($time)';
+  }
+
+  @override
+  String get changeAccount => 'Başka bir e-posta veya telefon yaz';
+
+  @override
+  String get forgotPassword => 'Şifremi unuttum';
+
+  @override
+  String get forgotPasswordIntro =>
+      'E-postanıza bir bağlantı ya da telefonunuza 6 haneli bir kod göndeririz.';
+
+  @override
+  String get send => 'Gönder';
+
+  @override
+  String resetLinkSent(String destination) {
+    return 'Kayıtlıysa $destination adresine bir e-posta gönderdik.';
+  }
+
+  @override
+  String get resetLinkSteps =>
+      'E-postadaki bağlantıya dokunun, açılan sayfada yeni şifrenizi yazın. Sonra buraya dönüp yeni şifrenizle giriş yapın.\n\nE-posta gelmediyse istenmeyen (spam) klasörüne bakın.';
+
+  @override
+  String get backToSignIn => 'Girişe dön';
+
+  @override
+  String get newPassword => 'Yeni şifre';
+
+  @override
+  String get newPasswordAgain => 'Yeni şifre (tekrar)';
+
+  @override
+  String get passwordRule => 'En az 8 karakter; en az bir harf ve bir rakam';
+
+  @override
+  String get passwordsDiffer => 'Şifreler aynı değil.';
+
+  @override
+  String get changePassword => 'Şifreyi değiştir';
+
+  @override
+  String get passwordChanged => 'Şifreniz değiştirildi';
+
+  @override
+  String get passwordChangedDetail => 'Yeni şifrenizle giriş yapabilirsiniz.';
+
+  @override
+  String get neverShareCode =>
+      'Güvenliğiniz için kodu kimseyle paylaşmayın; biz hiçbir zaman kodunuzu sormayız.';
+
+  @override
+  String get useAnotherAccount => 'Başka hesapla giriş yap';
+
+  @override
+  String get useAnotherAccountTitle => 'Başka hesapla giriş yapılsın mı?';
+
+  @override
+  String get useAnotherAccountMessage =>
+      'Bu hesaptan çıkış yapılır ve giriş ekranı açılır.';
+
+  @override
+  String get signOut => 'Çıkış yap';
 }

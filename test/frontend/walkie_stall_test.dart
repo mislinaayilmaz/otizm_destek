@@ -46,6 +46,7 @@ class _StuckWalkie implements WalkieService, WalkieLink {
 void main() {
   const childDevice = {
     'paired_child_id': 'child_demo',
+    'shared_phone': false,
     'location_setup': 'done',
   };
 

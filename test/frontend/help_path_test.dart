@@ -9,7 +9,11 @@ import 'package:otizm_destek/frontend/routes.dart';
 
 import 'test_app.dart';
 
-const _childPrefs = {'paired_child_id': 'child_demo', 'location_setup': 'done'};
+const _childPrefs = {
+  'paired_child_id': 'child_demo',
+  'shared_phone': false,
+  'location_setup': 'done',
+};
 
 /// Çocuğun günlük süresi dolmuş: her bölümde mola ekranı çıkar.
 Future<void> _useUpTime(ProviderContainer container) async {

@@ -31,7 +31,11 @@ void main() {
     await pumpApp(
       tester,
       choice: 'Çocuk',
-      prefs: {'paired_child_id': 'child_demo', 'location_setup': 'done'},
+      prefs: {
+        'paired_child_id': 'child_demo',
+        'shared_phone': false,
+        'location_setup': 'done',
+      },
       device: TestDevice(ears: _UnsupportedEars()),
     );
     await openSection(tester, 'Konuşalım');

@@ -10,7 +10,11 @@ import 'package:otizm_destek/backend/services/location_service.dart';
 import '../support/fake_services.dart';
 import 'test_app.dart';
 
-const _childPrefs = {'paired_child_id': 'child_demo', 'location_setup': 'done'};
+const _childPrefs = {
+  'paired_child_id': 'child_demo',
+  'shared_phone': false,
+  'location_setup': 'done',
+};
 
 /// İnternetsiz telefon: çağrı telefonda bekler, durum değişikliği yazılamaz.
 class _OfflineCalls extends MockCommunicationRepository {

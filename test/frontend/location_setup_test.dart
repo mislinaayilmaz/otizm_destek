@@ -9,7 +9,10 @@ import '../support/fake_services.dart';
 import 'test_app.dart';
 
 /// Eşleşmiş ama konum kurulumu yapılmamış çocuk cihazı.
-const _newChildDevice = {'paired_child_id': 'child_demo'};
+const _newChildDevice = {
+  'paired_child_id': 'child_demo',
+  'shared_phone': false,
+};
 
 final _setupTitle = find.textContaining('Konum paylaşımı');
 final _childHome = find.text('Bugün nasıl hissediyorsun?');

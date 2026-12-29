@@ -33,8 +33,9 @@ class LocalStorage {
       ? _prefs.setString(_locationSetupKey, 'done')
       : _prefs.remove(_locationSetupKey);
 
-  /// Çocuk modu ebeveynin telefonunda mı açık (aynı telefon)?
-  bool get sharedPhone => _prefs.getBool(_sharedPhoneKey) ?? false;
+  /// Çocuk modu ebeveynin telefonunda mı açık (aynı telefon)? Eski sürümün
+  /// kaydında yazmaz; o zaman ebeveynin telefonu sayılır ve giriş istenir.
+  bool get sharedPhone => _prefs.getBool(_sharedPhoneKey) ?? true;
 
   Future<void> setSharedPhone(bool shared) =>
       _prefs.setBool(_sharedPhoneKey, shared);

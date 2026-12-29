@@ -12,7 +12,11 @@ import 'package:video_player_platform_interface/video_player_platform_interface.
 
 import 'test_app.dart';
 
-const childDevice = {'paired_child_id': 'child_demo', 'location_setup': 'done'};
+const childDevice = {
+  'paired_child_id': 'child_demo',
+  'shared_phone': false,
+  'location_setup': 'done',
+};
 
 /// Videoyu gerçekten açmadan ses düzeyini ve oynatmayı kaydeder.
 class _FakeVideoPlatform extends VideoPlayerPlatform {

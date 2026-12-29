@@ -62,7 +62,11 @@ void main() {
       tester,
       device: device,
       choice: 'Çocuk',
-      prefs: {'paired_child_id': 'child_demo', 'location_setup': 'done'},
+      prefs: {
+        'paired_child_id': 'child_demo',
+        'shared_phone': false,
+        'location_setup': 'done',
+      },
     );
 
     await tester.tap(find.text('Ebeveyn'));
@@ -86,7 +90,11 @@ void main() {
       final (container, device) = await pumpApp(
         tester,
         choice: 'Çocuk',
-        prefs: {'paired_child_id': 'child_demo', 'location_setup': 'done'},
+        prefs: {
+          'paired_child_id': 'child_demo',
+          'shared_phone': false,
+          'location_setup': 'done',
+        },
       );
 
       await tester.tap(find.text('Yardım'));
@@ -150,7 +158,11 @@ void main() {
     await pumpApp(
       tester,
       choice: 'Çocuk',
-      prefs: {'paired_child_id': 'child_demo', 'location_setup': 'done'},
+      prefs: {
+        'paired_child_id': 'child_demo',
+        'shared_phone': false,
+        'location_setup': 'done',
+      },
     );
     expect(find.text('Yardım'), findsOneWidget);
     expect(find.text('Sakinleş'), findsNothing);

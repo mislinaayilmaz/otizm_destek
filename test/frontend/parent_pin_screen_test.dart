@@ -7,6 +7,7 @@ import 'test_app.dart';
 const sharedPhone = {'paired_child_id': 'child_demo', 'shared_phone': true};
 const childOwnPhone = {
   'paired_child_id': 'child_demo',
+  'shared_phone': false,
   'location_setup': 'done',
 };
 

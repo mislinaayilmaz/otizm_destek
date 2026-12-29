@@ -17,7 +17,7 @@ void main() {
   const childOwnPhone = {
     // Eski sürüm son modu saklıyordu; artık dikkate alınmaz.
     'device_mode': 'child',
-    'paired_child_id': 'child_demo',
+    'paired_child_id': 'child_demo', 'shared_phone': false,
     'location_setup': 'done',
   };
   const sharedPhone = {
@@ -54,6 +54,31 @@ void main() {
     await pumpApp(tester, prefs: sharedPhone, signedIn: true);
     expect(find.text(question), findsOneWidget);
     expect(find.text(childHome), findsNothing);
+  });
+
+  group('eski sürümden kalan kayıt (kimin telefonu olduğu yazmıyor)', () {
+    const oldRecord = {'paired_child_id': 'child_demo'};
+
+    testWidgets('Ebeveyn PIN penceresini değil giriş ekranını açar', (
+      tester,
+    ) async {
+      await pumpApp(tester, prefs: oldRecord, choice: 'Ebeveyn');
+      expect(find.text('Şifremi unuttum'), findsOneWidget);
+      expect(find.textContaining('Kayıt olun'), findsOneWidget);
+    });
+
+    testWidgets('ebeveyn giriş yapınca Çocuk doğrudan açılır', (tester) async {
+      final device = TestDevice();
+      device.secrets.values.remove('parent_pin_cihaz');
+      await pumpApp(
+        tester,
+        device: device,
+        prefs: oldRecord,
+        signedIn: true,
+        choice: 'Çocuk',
+      );
+      expect(find.text(childHome), findsOneWidget);
+    });
   });
 
   group('Çocuk', () {

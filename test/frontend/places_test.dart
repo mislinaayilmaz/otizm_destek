@@ -272,6 +272,18 @@ void main() {
       expect(find.text('Ev bölgesinden çıktı'), findsOneWidget);
     });
 
+    testWidgets('ekrandaki haber 10 saniye sonra kendiliğinden kapanır', (
+      tester,
+    ) async {
+      final (container, _) = await _openLocation(tester, places: [_home]);
+      await report(container, tester, [event(PlaceEventKind.left)]);
+      expect(find.text('Konuma bak'), findsOneWidget);
+
+      await tester.pump(const Duration(seconds: 11));
+      await tester.pumpAndSettle();
+      expect(find.text('Konuma bak'), findsNothing);
+    });
+
     testWidgets('ebeveynin istemediği haber gönderilmez', (tester) async {
       final (container, device) = await _openLocation(
         tester,

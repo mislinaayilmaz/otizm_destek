@@ -198,20 +198,27 @@ class _ChildWatcherState extends ConsumerState<_ChildWatcher> {
       if (ref.read(awayNewsProvider(child.id)).length <= 1) {
         ref.read(placeNewsSeenProvider(child.id).notifier).markSeen(at);
       }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          duration: const Duration(seconds: 10),
-          content: Text(title),
-          action: SnackBarAction(
-            label: context.strings.seeLocation,
-            onPressed: () {
-              ref.read(selectedChildIdProvider.notifier).select(child.id);
-              context.go(Routes.parentLocation);
-            },
-          ),
-        ),
-      );
+      _showNotice(title, context.strings.seeLocation, Routes.parentLocation);
     });
+  }
+
+  /// Ekranın altında haber ve onu açan düğme; 10 saniye sonra kapanır.
+  void _showNotice(String text, String button, String route) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        duration: const Duration(seconds: 10),
+        // Flutter düğmeli haberi yoksa kapatmaz; alttaki ekranı örter.
+        persist: false,
+        content: Text(text),
+        action: SnackBarAction(
+          label: button,
+          onPressed: () {
+            ref.read(selectedChildIdProvider.notifier).select(widget.child.id);
+            context.go(route);
+          },
+        ),
+      ),
+    );
   }
 
   bool _childOnWalkie = false;
@@ -226,17 +233,10 @@ class _ChildWatcherState extends ConsumerState<_ChildWatcher> {
       title: '📻 ${widget.child.name} telsizde',
       body: 'Konuşmak için telsizi açın.',
     );
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('📻 ${widget.child.name} telsizde, sizi bekliyor'),
-        action: SnackBarAction(
-          label: 'Konuş',
-          onPressed: () {
-            ref.read(selectedChildIdProvider.notifier).select(widget.child.id);
-            context.go(Routes.parentWalkie);
-          },
-        ),
-      ),
+    _showNotice(
+      '📻 ${widget.child.name} telsizde, sizi bekliyor',
+      'Konuş',
+      Routes.parentWalkie,
     );
   }
 

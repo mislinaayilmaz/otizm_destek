@@ -204,4 +204,22 @@ class AppStringsEn extends AppStrings {
 
   @override
   String get nothingChanged => 'Save turns on when you change something.';
+
+  @override
+  String get pickTime => 'Pick a time';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get clearTime => 'Remove time';
+
+  @override
+  String get timeOptional => 'Time (optional)';
+
+  @override
+  String get emoji => 'Emoji';
+
+  @override
+  String get emojiHint => 'Type an emoji on your keyboard or pick one below.';
 }

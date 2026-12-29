@@ -58,5 +58,11 @@
   "walkieClosed": "Off · opens only when you call or from Help",
   "savedAllOpen": "Saved. All sections are on.",
   "savedClosed": "Saved. Off: {sections}",
-  "nothingChanged": "Save turns on when you change something."
+  "nothingChanged": "Save turns on when you change something.",
+  "pickTime": "Pick a time",
+  "done": "Done",
+  "clearTime": "Remove time",
+  "timeOptional": "Time (optional)",
+  "emoji": "Emoji",
+  "emojiHint": "Type an emoji on your keyboard or pick one below."
 }

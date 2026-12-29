@@ -205,4 +205,22 @@ class AppStringsTr extends AppStrings {
 
   @override
   String get nothingChanged => 'Değişiklik yapınca Kaydet açılır.';
+
+  @override
+  String get pickTime => 'Saat seç';
+
+  @override
+  String get done => 'Tamam';
+
+  @override
+  String get clearTime => 'Saati kaldır';
+
+  @override
+  String get timeOptional => 'Saat (isteğe bağlı)';
+
+  @override
+  String get emoji => 'Emoji';
+
+  @override
+  String get emojiHint => 'Klavyenizden bir emoji yazın ya da aşağıdan seçin.';
 }

@@ -451,6 +451,42 @@ abstract class AppStrings {
   /// In tr, this message translates to:
   /// **'Değişiklik yapınca Kaydet açılır.'**
   String get nothingChanged;
+
+  /// No description provided for @pickTime.
+  ///
+  /// In tr, this message translates to:
+  /// **'Saat seç'**
+  String get pickTime;
+
+  /// No description provided for @done.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tamam'**
+  String get done;
+
+  /// No description provided for @clearTime.
+  ///
+  /// In tr, this message translates to:
+  /// **'Saati kaldır'**
+  String get clearTime;
+
+  /// No description provided for @timeOptional.
+  ///
+  /// In tr, this message translates to:
+  /// **'Saat (isteğe bağlı)'**
+  String get timeOptional;
+
+  /// No description provided for @emoji.
+  ///
+  /// In tr, this message translates to:
+  /// **'Emoji'**
+  String get emoji;
+
+  /// No description provided for @emojiHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Klavyenizden bir emoji yazın ya da aşağıdan seçin.'**
+  String get emojiHint;
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

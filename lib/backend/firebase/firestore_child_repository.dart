@@ -1,18 +1,22 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 
 import 'package:otizm_destek/backend/models/models.dart';
 import 'package:otizm_destek/backend/repositories/child_repository.dart';
 import 'package:otizm_destek/backend/utils/app_exception.dart';
 import 'package:otizm_destek/backend/utils/id_generator.dart';
+import 'package:otizm_destek/backend/utils/read_map.dart';
 
 import 'firestore_refs.dart';
 
 class FirestoreChildRepository implements ChildRepository {
-  FirestoreChildRepository(this._refs, this._auth);
+  FirestoreChildRepository(this._refs, this._currentUid);
 
   final FirestoreRefs _refs;
-  final FirebaseAuth _auth;
+
+  /// Bu telefondaki oturumun kimliği. Çocuğun telefonunda ebeveyn hesabı
+  /// yoktur; oturum yoksa anonim oturum açılır.
+  final Future<String> Function() _currentUid;
 
   @override
   Stream<List<ChildProfile>> watchChildren(String parentId) => _refs.children
@@ -21,7 +25,7 @@ class FirestoreChildRepository implements ChildRepository {
       .map(
         (snapshot) => [
           for (final doc in snapshot.docs)
-            ChildProfile.fromMap(doc.id, doc.data()),
+            ?ChildProfile.tryFromMap(doc.id, doc.data()),
         ],
       );
 
@@ -30,7 +34,8 @@ class FirestoreChildRepository implements ChildRepository {
       .child(childId)
       .snapshots()
       .map(
-        (doc) => doc.exists ? ChildProfile.fromMap(doc.id, doc.data()!) : null,
+        (doc) =>
+            doc.exists ? ChildProfile.tryFromMap(doc.id, doc.data()!) : null,
       );
 
   @override
@@ -48,15 +53,9 @@ class FirestoreChildRepository implements ChildRepository {
       name: name.trim(),
       age: age,
       avatar: avatar,
-      pairingCode: await _unusedPairingCode(),
       interests: interests,
     );
-    // Sıra önemli: kurallar kodu yalnızca çocuğun ebeveyninin yazmasına izin verir.
     await doc.set(child.toMap());
-    await _refs.pairingCodes.doc(child.pairingCode).set({
-      'childId': child.id,
-      'parentId': parentId,
-    });
     return child;
   }
 
@@ -68,34 +67,113 @@ class FirestoreChildRepository implements ChildRepository {
   Future<void> updateHelpPhone(String childId, String phone) =>
       _refs.child(childId).update({'helpPhone': phone});
 
-  /// Çocuk cihazı ebeveyn hesabıyla giriş yapmaz; anonim oturum açar ve
-  /// `children/{id}/devices/{uid}` belgesine kendini kaydeder. Güvenlik
-  /// kuralları bu belgeye bakarak cihaza yalnızca o çocuğun verisini açar.
   @override
-  Future<String?> pairDevice(String code) async {
+  Future<PairingCode> createPairingCode(String childId) async {
+    final parentId = await _currentUid();
+    // Başka bir ailenin eski kodu aynı sayıya denk gelirse kurallar yazmayı
+    // reddeder; o zaman yeni bir sayı denenir.
+    for (var attempt = 0; attempt < 5; attempt++) {
+      final code = IdGenerator.pairingCode();
+      try {
+        await _refs.pairingCodes.doc(code).set({
+          'childId': childId,
+          'parentId': parentId,
+          'createdAt': FieldValue.serverTimestamp(),
+        });
+        return PairingCode(code, DateTime.now().add(PairingCode.lifetime));
+      } on FirebaseException catch (e) {
+        if (e.code != 'permission-denied') rethrow;
+      }
+    }
+    throw const AppException('Eşleştirme kodu üretilemedi, tekrar deneyin.');
+  }
+
+  /// Telefon, `children/{id}/devices/{uid}` belgesine onaysız olarak kendini
+  /// yazar ve aynı işlemde kodu "kullanıldı" yapar. Güvenlik kuralları bu
+  /// belgeye bakar: ebeveyn onaylayana kadar telefon hiçbir veriyi göremez.
+  @override
+  Future<PairingRequest?> requestPairing(String code) async {
     final trimmed = code.trim();
     if (trimmed.isEmpty) return null;
     try {
-      final user = _auth.currentUser ?? (await _auth.signInAnonymously()).user!;
-      final codeDoc = await _refs.pairingCodes.doc(trimmed).get();
-      if (!codeDoc.exists) return null;
+      final uid = await _currentUid();
+      final codeRef = _refs.pairingCodes.doc(trimmed);
+      final codeData = (await codeRef.get()).data();
+      final childId = codeData?.read<String>('childId');
+      if (childId == null || codeData!.containsKey('usedBy')) return null;
 
-      final childId = codeDoc.data()!['childId'] as String;
-      final device = _refs.devices(childId).doc(user.uid);
-      // Aynı cihaz daha önce eşleşmişse (ör. uygulama verisi silindi ama
-      // anonim oturum anahtar zincirinde kaldı) kayıt zaten vardır. Kurallar
-      // yalnızca ilk kayda izin verdiği için yeniden yazmak reddedilir.
-      if (!(await device.get()).exists) {
-        await device.set({
+      final checkNumber = IdGenerator.checkNumber();
+      final batch = codeRef.firestore.batch()
+        ..update(codeRef, {'usedBy': uid})
+        ..set(_refs.devices(childId).doc(uid), {
           'code': trimmed,
-          'pairedAt': DateTime.now().millisecondsSinceEpoch,
+          'pairedAt': _now(),
+          'approved': false,
+          'check': checkNumber,
         });
-      }
-      return childId;
+      await batch.commit();
+      return PairingRequest(childId: childId, checkNumber: checkNumber);
     } on FirebaseException catch (e) {
-      throw AppException('Eşleştirme yapılamadı (${e.code}).');
+      // Kurallar süresi dolmuş kodu okutmaz.
+      if (e.code == 'permission-denied') return null;
+      debugPrint('Eşleştirme: $e');
+      throw const AppException(
+        'Bağlantı kurulamadı. İnterneti kontrol edip tekrar deneyin.',
+      );
     }
   }
+
+  @override
+  Stream<PairingState> watchPairing(String childId) async* {
+    final uid = await _currentUid();
+    yield* _refs
+        .devices(childId)
+        .doc(uid)
+        .snapshots(includeMetadataChanges: true)
+        // Önbellekte olmaması "kaldırıldı" demek değildir; sunucu söylemeli.
+        .where((doc) => doc.exists || !doc.metadata.isFromCache)
+        .map((doc) {
+          final data = doc.data();
+          if (data == null) return PairingState.removed;
+          return _isApproved(data)
+              ? PairingState.approved
+              : PairingState.waiting;
+        })
+        .distinct();
+  }
+
+  /// Onay adımından önce bağlanmış telefonlarda bu alan yoktur.
+  bool _isApproved(Map<String, dynamic> device) =>
+      device.read<bool>('approved') ?? true;
+
+  @override
+  Stream<List<ChildDevice>> watchDevices(String childId) => _refs
+      .devices(childId)
+      .snapshots()
+      .map(
+        (snapshot) => [
+          for (final doc in snapshot.docs)
+            ChildDevice(
+              id: doc.id,
+              approved: _isApproved(doc.data()),
+              pairedAt: doc.data().readTime('pairedAt') ?? DateTime.now(),
+              checkNumber: doc.data().read<String>('check'),
+            ),
+        ],
+      );
+
+  @override
+  Future<void> approveDevice(String childId, String deviceId) async {
+    final device = _refs.devices(childId).doc(deviceId);
+    final code = (await device.get()).data()?.read<String>('code');
+    final batch = device.firestore.batch()..update(device, {'approved': true});
+    if (code != null) batch.delete(_refs.pairingCodes.doc(code));
+    await batch.commit();
+  }
+
+  @override
+  Future<void> removeDevice(String childId, [String? deviceId]) async =>
+      _refs.devices(childId).doc(deviceId ?? await _currentUid()).delete();
 
   @override
   Stream<ChildStatus> watchStatus(String childId) => _refs
@@ -151,14 +229,4 @@ class FirestoreChildRepository implements ChildRepository {
       _refs.status(childId).set(data, SetOptions(merge: true));
 
   int _now() => DateTime.now().millisecondsSinceEpoch;
-
-  /// Başka bir çocuğa verilmemiş bir eşleştirme kodu üretir.
-  Future<String> _unusedPairingCode() async {
-    for (var attempt = 0; attempt < 5; attempt++) {
-      final code = IdGenerator.pairingCode();
-      final existing = await _refs.pairingCodes.doc(code).get();
-      if (!existing.exists) return code;
-    }
-    throw const AppException('Eşleştirme kodu üretilemedi, tekrar deneyin.');
-  }
 }

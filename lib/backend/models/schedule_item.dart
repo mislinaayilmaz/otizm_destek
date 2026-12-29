@@ -1,3 +1,5 @@
+import 'package:otizm_destek/backend/utils/read_map.dart';
+
 /// Görsel günlük programdaki bir adım (ör. "Dişlerini fırçala").
 class ScheduleItem {
   const ScheduleItem({
@@ -42,14 +44,17 @@ class ScheduleItem {
     'done': done,
   };
 
-  factory ScheduleItem.fromMap(String id, Map<String, dynamic> map) {
+  /// Adı okunamayan adım için `null`.
+  static ScheduleItem? tryFromMap(String id, Map<String, dynamic> map) {
+    final title = map.read<String>('title');
+    if (title == null) return null;
     return ScheduleItem(
       id: id,
-      title: map['title'] as String,
-      emoji: map['emoji'] as String,
-      order: map['order'] as int,
-      timeLabel: map['timeLabel'] as String?,
-      done: map['done'] as bool? ?? false,
+      title: title,
+      emoji: map.read<String>('emoji') ?? '',
+      order: map.read<int>('order') ?? 0,
+      timeLabel: map.read<String>('timeLabel'),
+      done: map.read<bool>('done') ?? false,
     );
   }
 }

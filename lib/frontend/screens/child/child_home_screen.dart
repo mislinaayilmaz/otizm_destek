@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:otizm_destek/backend/logic/screen_time_policy.dart';
 import 'package:otizm_destek/backend/models/models.dart';
 import 'package:otizm_destek/backend/state/data_providers.dart';
+import 'package:otizm_destek/backend/state/mood_log.dart';
 
 import 'package:otizm_destek/frontend/routes.dart';
 import 'package:otizm_destek/frontend/screens/child/widgets/child_widgets.dart';
@@ -130,8 +132,30 @@ class _StarRow extends StatelessWidget {
 }
 
 /// "Modunu seç": Bulut sorar, çocuk bir yüze dokunur.
-class _MoodCard extends StatelessWidget {
+class _MoodCard extends ConsumerStatefulWidget {
   const _MoodCard();
+
+  @override
+  ConsumerState<_MoodCard> createState() => _MoodCardState();
+}
+
+class _MoodCardState extends ConsumerState<_MoodCard> {
+  /// Konuşalım kapalıyken seçilen duygu.
+  Emotion? _logged;
+
+  /// Duygu Bulut'la sohbeti başlatır. Ebeveyn Konuşalım'ı kapattıysa çocuk
+  /// burada kalır; duygusu yine rapora eklenir.
+  void _choose(Emotion mood) {
+    final settings = ref.read(currentChildProvider).value?.settings;
+    if (settings == null ||
+        !ScreenTimePolicy.isClosed(ActivityType.companion, settings)) {
+      context.go(Routes.companion(mood: mood));
+      return;
+    }
+    if (_logged == mood) return;
+    ref.read(moodLogProvider).add(mood);
+    setState(() => _logged = mood);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -149,7 +173,9 @@ class _MoodCard extends StatelessWidget {
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
-                  'Bugün nasıl hissediyorsun?',
+                  _logged == null
+                      ? 'Bugün nasıl hissediyorsun?'
+                      : 'Ailen nasıl hissettiğini görebilir.',
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
               ),
@@ -160,6 +186,8 @@ class _MoodCard extends StatelessWidget {
             crossAxisCount: 3,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
+            // Varsayılan, ekranın alt payını da ekler: kartın altı boş kalır.
+            padding: EdgeInsets.zero,
             mainAxisSpacing: AppSpacing.sm,
             crossAxisSpacing: AppSpacing.sm,
             childAspectRatio: 1.05,
@@ -168,12 +196,15 @@ class _MoodCard extends StatelessWidget {
                 Semantics(
                   button: true,
                   label: mood.label,
+                  selected: _logged == mood,
                   child: Material(
-                    color: AppColors.childBackground,
+                    color: _logged == mood
+                        ? AppColors.sky
+                        : AppColors.childBackground,
                     borderRadius: BorderRadius.circular(AppRadius.lg),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(AppRadius.lg),
-                      onTap: () => context.go(Routes.companion(mood: mood)),
+                      onTap: () => _choose(mood),
                       // Büyük yazı ayarında da taşmasın: içerik orantılı küçülür.
                       child: FittedBox(
                         fit: BoxFit.scaleDown,

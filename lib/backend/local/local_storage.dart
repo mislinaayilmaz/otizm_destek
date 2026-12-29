@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:otizm_destek/backend/config/app_config.dart';
 import 'package:otizm_destek/backend/models/device_mode.dart';
 
 /// Yalnızca bu cihaza ait ayarlar (buluta gönderilmez).
@@ -17,6 +16,7 @@ class LocalStorage {
   static const _usagePrefix = 'usage_minutes_';
   static const _locationSetupKey = 'location_setup';
   static const _sharedPhoneKey = 'shared_phone';
+  static const _notificationsExplainedKey = 'notifications_explained';
 
   DeviceMode get deviceMode {
     final name = _prefs.getString(_deviceModeKey);
@@ -33,9 +33,6 @@ class LocalStorage {
       ? _prefs.remove(_pairedChildKey)
       : _prefs.setString(_pairedChildKey, childId);
 
-  /// Çocuk modundan çıkış ve ayarlar için ebeveyn PIN'i.
-  ///
-  /// TODO(güvenlik): flutter_secure_storage'a taşınmalı.
   /// Çocuk cihazında konum izni kurulumu tamamlandı mı? Kayıt yoksa
   /// (yeni eşleşme veya bu özellikten önce eşleşmiş cihaz) tamamlanmamış sayılır.
   bool get locationSetupDone => _prefs.getString(_locationSetupKey) == 'done';
@@ -50,10 +47,18 @@ class LocalStorage {
   Future<void> setSharedPhone(bool shared) =>
       _prefs.setBool(_sharedPhoneKey, shared);
 
-  String get parentPin =>
-      _prefs.getString(_parentPinKey) ?? AppConfig.defaultParentPin;
+  /// Bildirim izninin neden gerektiği ebeveyne anlatıldı mı?
+  bool get notificationsExplained =>
+      _prefs.getBool(_notificationsExplainedKey) ?? false;
 
-  Future<void> setParentPin(String pin) => _prefs.setString(_parentPinKey, pin);
+  Future<void> setNotificationsExplained() =>
+      _prefs.setBool(_notificationsExplainedKey, true);
+
+  /// Eski sürümün burada düz metin sakladığı PIN; artık `ParentPin` şifreli
+  /// bölmeye taşır ve bu kaydı siler.
+  String? get oldParentPin => _prefs.getString(_parentPinKey);
+
+  Future<void> removeOldParentPin() => _prefs.remove(_parentPinKey);
 
   /// Ebeveyn alanı Face ID ile mi açılsın? Kapalıysa yalnızca PIN sorulur.
   bool get biometricEnabled => _prefs.getBool(_biometricKey) ?? true;
@@ -61,14 +66,16 @@ class LocalStorage {
   Future<void> setBiometricEnabled(bool enabled) =>
       _prefs.setBool(_biometricKey, enabled);
 
-  /// O gün çocuk modunda geçen dakika (ekran süresi sınırı için).
-  int usedMinutesOn(DateTime day) => _prefs.getInt(_usageKey(day)) ?? 0;
+  /// O gün çocuğun sayılan ekran süresi, dakika (sınır için). Aynı telefonu
+  /// kullanan kardeşlerin süresi ayrı tutulur.
+  int usedMinutesOn(String childId, DateTime day) =>
+      _prefs.getInt(_usageKey(childId, day)) ?? 0;
 
-  Future<void> setUsedMinutesOn(DateTime day, int minutes) =>
-      _prefs.setInt(_usageKey(day), minutes);
+  Future<void> setUsedMinutesOn(String childId, DateTime day, int minutes) =>
+      _prefs.setInt(_usageKey(childId, day), minutes);
 
-  String _usageKey(DateTime day) =>
-      '$_usagePrefix${day.year}-${day.month}-${day.day}';
+  String _usageKey(String childId, DateTime day) =>
+      '$_usagePrefix${childId}_${day.year}-${day.month}-${day.day}';
 }
 
 /// `main.dart` içinde gerçek [SharedPreferences] ile override edilir.

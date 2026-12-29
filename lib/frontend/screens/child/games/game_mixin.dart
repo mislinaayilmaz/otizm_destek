@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:otizm_destek/backend/repositories/repository_providers.dart';
-import 'package:otizm_destek/backend/services/speech_service.dart';
 import 'package:otizm_destek/backend/state/data_providers.dart';
 import 'package:otizm_destek/backend/state/pairing_controller.dart';
 
@@ -13,7 +12,7 @@ mixin GameHelpers<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   int get difficulty =>
       ref.read(currentChildProvider).value?.settings.difficulty ?? 1;
 
-  void speak(String text) => ref.read(speechServiceProvider).speak(text);
+  void speak(String text) => ref.read(guideSpeechProvider).speak(text);
 
   /// Cevabı ebeveyn raporu için sayar; doğruysa bir yıldız verir.
   void record({required bool correct}) {

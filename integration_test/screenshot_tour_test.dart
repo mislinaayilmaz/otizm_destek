@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:otizm_destek/backend/local/local_storage.dart';
+import 'package:otizm_destek/backend/mock/mock_database.dart';
 import 'package:otizm_destek/backend/models/models.dart';
 import 'package:otizm_destek/backend/repositories/repository_providers.dart';
 import 'package:otizm_destek/backend/services/location_service.dart';
+import 'package:otizm_destek/frontend/router.dart';
+import 'package:otizm_destek/frontend/routes.dart';
 
 import '../test/frontend/test_app.dart';
 
@@ -37,6 +40,14 @@ void main() {
     await settle(tester, ms);
   }
 
+  Future<void> pin(WidgetTester tester, String digits) async {
+    for (final d in digits.split('')) {
+      await tester.tap(find.text(d).last);
+      await tester.pump(const Duration(milliseconds: 150));
+    }
+    await settle(tester, 600);
+  }
+
   /// Çocuk sayfalarındaki büyük yuvarlak geri düğmesi.
   Future<void> childBack(WidgetTester tester) async {
     await tester.tap(find.byIcon(Icons.arrow_back_rounded).first);
@@ -46,7 +57,8 @@ void main() {
   testWidgets('ekran turu', (tester) async {
     // Konum gerçek servisten gelir: simülatöre verilen konum çocuk modunda yazılır.
     final device = TestDevice(location: DeviceLocationService())
-      ..biometric.available = false;
+      ..biometric.available = false
+      ..notifier.allowed = false;
     final (container, _) = await pumpApp(
       tester,
       device: device,
@@ -78,15 +90,38 @@ void main() {
     FocusManager.instance.primaryFocus?.unfocus();
     await tapText(tester, 'Giriş yap');
     await shot(tester, '03_kilit_pin');
-    for (final d in ['1', '2', '3', '4']) {
-      await tester.tap(find.text(d));
-      await tester.pump(const Duration(milliseconds: 150));
-    }
+    await tapText(tester, 'PIN\'imi unuttum');
+    await tester.enterText(find.byType(TextField), '123456');
     await settle(tester);
+    await shot(tester, '03a_hesap_dogrulama');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tapText(tester, 'Onayla');
+    await pin(tester, '1234');
+    await shot(tester, '03b_yeni_pin');
+    await pin(tester, '4826');
+    await pin(tester, '4826');
+    await shot(tester, '04a_bildirim_izni');
+    await tapText(tester, 'Şimdi değil');
     await shot(tester, '04_ebeveyn_ana');
     await tester.drag(find.byType(Scrollable).first, const Offset(0, -600));
     await settle(tester);
     await shot(tester, '05_ebeveyn_ana_alt');
+
+    // Çocuğun telefonu kodu girer, ebeveyn onaylar.
+    container.read(mockDatabaseProvider).autoApproveDevices = false;
+    await tester.ensureVisible(find.text('Cihaz eşleştir'));
+    await settle(tester, 300);
+    await tapText(tester, 'Cihaz eşleştir');
+    await shot(tester, '05a_telefon_bagla');
+    final code = tester.widget<SelectableText>(find.byType(SelectableText));
+    await container.read(childRepositoryProvider).requestPairing(code.data!);
+    await settle(tester);
+    await shot(tester, '05b_telefon_onayi');
+    await tapText(tester, 'Aynı, onayla');
+    await shot(tester, '05c_telefon_baglandi');
+    await tapText(tester, 'Tamam');
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 1500));
+    await settle(tester, 600);
 
     await tapText(tester, 'Konum');
     await shot(tester, '06_konum');
@@ -192,7 +227,7 @@ void main() {
     // Süre dolunca mola ekranı; Yardım yine çağrı gönderir.
     await container
         .read(localStorageProvider)
-        .setUsedMinutesOn(DateTime.now(), 15);
+        .setUsedMinutesOn('child_demo', DateTime.now(), 15);
     await container
         .read(childRepositoryProvider)
         .updateSettings(
@@ -223,18 +258,50 @@ void main() {
     await shot(tester, '29_konum_cocuktan_sonra');
   });
 
-  testWidgets('yeni eşleşen çocuk cihazı: konum kurulumu', (tester) async {
+  testWidgets('çocuğun telefonu: eşleştirme, çıkış PIN\'i ve konum kurulumu', (
+    tester,
+  ) async {
     // İzin penceresi simülatörde testi kilitler; burada sahte servis kullanılır.
     final device = TestDevice(
       location: FakeLocationService(state: LocationAccess.notAsked),
-    );
-    await pumpApp(
+    )..secrets.values.clear();
+    final (container, _) = await pumpApp(
       tester,
-      prefs: {'device_mode': 'child', 'paired_child_id': 'child_demo'},
       device: device,
       phoneSize: false,
     );
+    container.read(mockDatabaseProvider).autoApproveDevices = false;
+    await tapText(tester, 'Çocuğun cihazı');
+    await tester.enterText(find.byType(TextField), '123456');
+    await settle(tester, 300);
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tapText(tester, 'Eşleştir');
+    await shot(tester, '11c_onay_bekleniyor');
+    await container
+        .read(childRepositoryProvider)
+        .approveDevice('child_demo', MockDatabase.thisDeviceId);
     await settle(tester);
+    await shot(tester, '11b_cikis_pini');
+    await pin(tester, '4826');
+    await pin(tester, '4826');
     await shot(tester, '11a_konum_kurulumu');
+    await tapText(tester, 'Şimdi değil');
+
+    // Ebeveynin kapattığı bölüm açıkken görünen ekran.
+    await container
+        .read(childRepositoryProvider)
+        .updateSettings(
+          'child_demo',
+          ChildSettings(
+            allowedFromHour: 0,
+            allowedToHour: 24,
+            enabledActivities: {...ActivityType.values}
+              ..remove(ActivityType.communication),
+          ),
+        );
+    await settle(tester);
+    container.read(routerProvider).go(Routes.childActivity(ActivityType.communication));
+    await settle(tester);
+    await shot(tester, '27e_kapali_bolum');
   });
 }

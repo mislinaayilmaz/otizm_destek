@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:otizm_destek/backend/models/models.dart';
 import 'package:otizm_destek/backend/repositories/repository_providers.dart';
-import 'package:otizm_destek/backend/services/speech_service.dart';
 import 'package:otizm_destek/backend/state/data_providers.dart';
 import 'package:otizm_destek/backend/state/pairing_controller.dart';
 
@@ -28,9 +27,7 @@ class VisualScheduleScreen extends ConsumerWidget {
           .read(scheduleRepositoryProvider)
           .setDone(childId, item.id, done: true);
       await ref.read(childRepositoryProvider).addStars(childId, 1);
-      await ref
-          .read(speechServiceProvider)
-          .speak('Aferin! ${item.title} bitti.');
+      await ref.read(guideSpeechProvider).speak('Aferin! ${item.title} bitti.');
     }
 
     return ChildPage.activity(

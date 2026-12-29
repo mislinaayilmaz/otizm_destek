@@ -29,7 +29,7 @@ Future<void> _useUpTime(ProviderContainer container) async {
       );
   await container
       .read(localStorageProvider)
-      .setUsedMinutesOn(DateTime.now(), 15);
+      .setUsedMinutesOn('child_demo', DateTime.now(), 15);
 }
 
 /// Adrese gider; Sakinleş gibi sürekli hareket eden ekranlarda
@@ -147,7 +147,7 @@ void main() {
           );
       await container
           .read(localStorageProvider)
-          .setUsedMinutesOn(DateTime.now(), 15);
+          .setUsedMinutesOn('child_demo', DateTime.now(), 15);
       await _goTo(tester, container, Routes.childActivity(ActivityType.games));
 
       expect(find.text('Kartlar'), findsOneWidget);

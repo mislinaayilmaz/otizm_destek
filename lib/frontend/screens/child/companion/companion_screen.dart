@@ -4,12 +4,10 @@ import 'package:go_router/go_router.dart';
 
 import 'package:otizm_destek/backend/logic/companion_brain.dart';
 import 'package:otizm_destek/backend/models/models.dart';
-import 'package:otizm_destek/backend/repositories/repository_providers.dart';
 import 'package:otizm_destek/backend/services/listening_service.dart';
 import 'package:otizm_destek/backend/services/speech_service.dart';
 import 'package:otizm_destek/backend/state/data_providers.dart';
-import 'package:otizm_destek/backend/state/pairing_controller.dart';
-import 'package:otizm_destek/backend/utils/id_generator.dart';
+import 'package:otizm_destek/backend/state/mood_log.dart';
 
 import 'package:otizm_destek/frontend/routes.dart';
 import 'package:otizm_destek/frontend/screens/child/widgets/child_widgets.dart';
@@ -49,11 +47,15 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen>
   String? _childSaid;
   bool? _canListen;
 
+  static const _readingTime = Duration(seconds: 3);
+
+  bool get _hasVoice => _speech is! SilentSpeechService;
+
   /// Ekrandan çıkılınca uzun süren işlemler (nefes egzersizi) dursun.
   bool _disposed = false;
 
   // dispose() içinde `ref` kullanılamadığı için servisler baştan alınır.
-  late final SpeechService _speech = ref.read(speechServiceProvider);
+  late final SpeechService _speech = ref.read(guideSpeechProvider);
   late final ListeningService _ears = ref.read(listeningServiceProvider);
 
   @override
@@ -74,8 +76,18 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen>
   }
 
   Future<void> _start() async {
-    final name = ref.read(currentChildProvider).value?.name ?? '';
-    _brain = CompanionBrain(childName: name);
+    final child = ref.read(currentChildProvider).value;
+    final settings = child?.settings;
+    _brain = CompanionBrain(
+      childName: child?.name ?? '',
+      closed: {
+        for (final action in CompanionAction.values)
+          if (action.section != null &&
+              settings != null &&
+              !settings.enabledActivities.contains(action.section))
+            action,
+      },
+    );
     _canListen = await _ears.initialize();
     if (_disposed) return;
     await _show(_brain!.greet(widget.mood));
@@ -86,7 +98,9 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen>
       _phase = _Phase.speaking;
       _caption = text;
     });
-    if (!MediaQuery.of(context).disableAnimations) _mouth.repeat(reverse: true);
+    // Ses kapalıyken ağız da oynamaz.
+    final moves = _hasVoice && !MediaQuery.of(context).disableAnimations;
+    if (moves) _mouth.repeat(reverse: true);
     await _speech.speak(text);
     if (_disposed) return;
     _mouth
@@ -97,28 +111,19 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen>
   Future<void> _show(CompanionReply reply) async {
     setState(() => _reply = reply);
     final mood = reply.mood;
-    if (mood != null) _logMood(mood);
+    // Yalnızca duygu ebeveyn raporuna eklenir; sohbetin kendisi kaydedilmez.
+    if (mood != null) ref.read(moodLogProvider).add(mood);
     await _say(reply.text);
     if (_disposed) return;
     setState(() => _phase = _Phase.idle);
     final now = reply.startNow;
-    if (now != null) await _perform(now);
-  }
-
-  /// Duygu ebeveyn raporuna eklenir; sohbetin kendisi kaydedilmez.
-  void _logMood(Emotion mood) {
-    final childId = ref.read(pairedChildIdProvider);
-    if (childId == null) return;
-    ref
-        .read(activityRepositoryProvider)
-        .logEmotion(
-          EmotionEntry(
-            id: IdGenerator.id('emotion'),
-            childId: childId,
-            emotion: mood,
-            at: DateTime.now(),
-          ),
-        );
+    if (now == null) return;
+    if (!_hasVoice) {
+      // Ses yokken ekran, yazı okunmadan değişmesin.
+      await Future<void>.delayed(_readingTime);
+      if (_disposed) return;
+    }
+    await _perform(now);
   }
 
   Future<void> _answer(String said) async {
@@ -151,18 +156,19 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen>
         }
       },
     );
+    // Telefonun sesi çeviremediği ilk denemede anlaşılır.
+    final canListen = await _ears.initialize();
+    if (!_disposed) setState(() => _canListen = canListen);
   }
 
   Future<void> _perform(CompanionAction action) async {
     switch (action) {
       case CompanionAction.breathe:
         await _breathe();
-      case CompanionAction.games:
-        context.go(Routes.childActivity(ActivityType.games));
-      case CompanionAction.videos:
-        context.go(Routes.childActivity(ActivityType.videos));
-      case CompanionAction.talkToParent:
-        context.go(Routes.childActivity(ActivityType.walkie));
+      case CompanionAction.games ||
+          CompanionAction.videos ||
+          CompanionAction.talkToParent:
+        context.go(Routes.childActivity(action.section!));
       case CompanionAction.askForHelp:
         context.go(Routes.childHelp);
     }
@@ -198,6 +204,8 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen>
   @override
   Widget build(BuildContext context) {
     final busy = _phase == _Phase.breathing;
+    final quickReplies =
+        _brain?.openQuickReplies ?? CompanionBrain.quickReplies;
     final face = switch (_phase) {
       _Phase.breathing => BulutFace.calm,
       _Phase.listening => BulutFace.listening,
@@ -307,11 +315,11 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen>
                 height: 92,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
-                  itemCount: CompanionBrain.quickReplies.length,
+                  itemCount: quickReplies.length,
                   separatorBuilder: (_, _) =>
                       const SizedBox(width: AppSpacing.sm),
                   itemBuilder: (_, i) {
-                    final quick = CompanionBrain.quickReplies[i];
+                    final quick = quickReplies[i];
                     return _QuickReplyCard(
                       quick: quick,
                       onTap: () => _answer(quick.text),

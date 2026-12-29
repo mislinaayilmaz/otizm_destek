@@ -19,10 +19,26 @@ abstract class ChildRepository {
   /// İnternet yokken çocuğun arayacağı numara (E.164).
   Future<void> updateHelpPhone(String childId, String phone);
 
-  /// Bu cihazı eşleştirme koduna ait çocuğa bağlar.
-  ///
-  /// Başarılıysa çocuğun kimliğini, kod yanlışsa `null` döner.
-  Future<String?> pairDevice(String code);
+  // --- Eşleştirme ---
+
+  /// Ebeveyn: çocuğun telefonuna girilecek kısa süreli, tek kullanımlık kod.
+  Future<PairingCode> createPairingCode(String childId);
+
+  /// Çocuğun telefonu: bağlanmak için ebeveynin onayını ister. Kod yanlış,
+  /// süresi dolmuş veya kullanılmışsa `null` döner.
+  Future<PairingRequest?> requestPairing(String code);
+
+  /// Çocuğun telefonu: kendi isteğinin durumu.
+  Stream<PairingState> watchPairing(String childId);
+
+  /// Ebeveyn: bağlı ve onay bekleyen telefonlar.
+  Stream<List<ChildDevice>> watchDevices(String childId);
+
+  Future<void> approveDevice(String childId, String deviceId);
+
+  /// Ebeveyn isteği reddeder veya telefonu kaldırır; çocuğun telefonu
+  /// isteğinden vazgeçer ([deviceId] verilmezse bu telefon).
+  Future<void> removeDevice(String childId, [String? deviceId]);
 
   // --- Anlık durum (çocuk cihazı yazar, ebeveyn okur) ---
 

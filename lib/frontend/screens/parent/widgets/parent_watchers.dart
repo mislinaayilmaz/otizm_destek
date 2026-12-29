@@ -8,30 +8,48 @@ import 'package:otizm_destek/backend/state/data_providers.dart';
 
 import 'package:otizm_destek/frontend/routes.dart';
 
+import 'device_approval.dart';
 import 'emergency.dart';
 
-/// Ebeveyn alanı açıkken her çocuğun yardım çağrılarını ve telsize gelişini
-/// dinler; yeni bir şey gelince bildirim ve ekranda uyarı gösterir.
-class ParentWatchers extends ConsumerWidget {
+/// Ebeveyn alanı açıkken her çocuğun yardım çağrılarını, telsize gelişini ve
+/// bağlanmak isteyen telefonları dinler; yeni bir şey gelince bildirim ve ekranda uyarı gösterir.
+class ParentWatchers extends ConsumerStatefulWidget {
   const ParentWatchers({super.key, required this.location});
 
   /// Kullanıcı zaten telsiz sekmesindeyse telsiz bildirimi gösterilmez.
   final String location;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final children = ref.watch(myChildrenProvider).value ?? const [];
-    return Stack(
-      children: [
-        for (final child in children)
-          _ChildWatcher(
-            key: ValueKey(child.id),
-            child: child,
-            onWalkieTab: location == Routes.parentWalkie,
-          ),
-      ],
+  ConsumerState<ParentWatchers> createState() => _ParentWatchersState();
+}
+
+class _ParentWatchersState extends ConsumerState<ParentWatchers> {
+  List<ChildProfile> _children = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    // `ref.watch` değil: ana ekranın üstünde başka sayfa açıkken Riverpod onu
+    // duraklatır ve o sırada eklenen çocuk hiç dinlenmezdi.
+    ref.listenManual(
+      myChildrenProvider,
+      (_, next) =>
+          next.whenData((children) => setState(() => _children = children)),
+      fireImmediately: true,
     );
   }
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    children: [
+      for (final child in _children)
+        _ChildWatcher(
+          key: ValueKey(child.id),
+          child: child,
+          onWalkieTab: widget.location == Routes.parentWalkie,
+        ),
+    ],
+  );
 }
 
 class _ChildWatcher extends ConsumerStatefulWidget {
@@ -100,6 +118,24 @@ class _ChildWatcherState extends ConsumerState<_ChildWatcher> {
     );
   }
 
+  final _shownRequests = <String>{};
+
+  void _onDevices(List<ChildDevice> devices) {
+    for (final device in devices.where((device) => !device.approved)) {
+      if (!_shownRequests.add('${device.id}/${device.checkNumber}')) continue;
+      _notifier.notify(
+        id: device.id.hashCode,
+        title: '${widget.child.name} için yeni telefon',
+        body: 'Bağlanmak istiyor. Onaylamak için uygulamayı açın.',
+      );
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          showDeviceApproval(context, child: widget.child, device: device);
+        }
+      });
+    }
+  }
+
   bool _childOnWalkie = false;
 
   void _onPresence(WalkiePresence presence) {
@@ -138,6 +174,11 @@ class _ChildWatcherState extends ConsumerState<_ChildWatcher> {
     ref.listenManual(
       walkiePresenceProvider(widget.child.id),
       (_, next) => next.whenData(_onPresence),
+    );
+    ref.listenManual(
+      childDevicesProvider(widget.child.id),
+      (_, next) => next.whenData(_onDevices),
+      fireImmediately: true,
     );
   }
 

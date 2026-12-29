@@ -16,6 +16,9 @@ class MockDatabase {
   static const demoPassword = '123456';
   static const demoPairingCode = '123456';
 
+  /// Demo tek telefonda çalışır; çocuğun telefonu da bu telefondur.
+  static const thisDeviceId = 'bu_telefon';
+
   final Map<String, ParentUser> parents = {};
   final Map<String, String> passwordsByEmail = {};
   final Map<String, ChildProfile> children = {};
@@ -26,6 +29,18 @@ class MockDatabase {
   final Map<String, List<VoiceMessage>> voiceMessages = {};
   final Map<String, List<EmergencyAlert>> alerts = {};
   final Map<String, WalkiePresence> walkiePresence = {};
+
+  /// Çocuk → bağlı telefonlar (kimlik → telefon).
+  final Map<String, Map<String, ChildDevice>> devices = {};
+
+  /// Kod → çocuk; demo kodu hep geçerlidir.
+  final Map<String, String> pairingCodes = {demoPairingCode: 'child_demo'};
+
+  /// Kaldırılmış veya reddedilmiş telefonlar (`çocuk/telefon`).
+  final Set<String> removedDevices = {};
+
+  /// Demoda onaylayacak ikinci telefon yoktur; istek kendiliğinden onaylanır.
+  bool autoApproveDevices = true;
 
   /// Şifre sıfırlama / telefon doğrulama kodları.
   final verificationCodes = VerificationCodeIssuer();
@@ -72,7 +87,6 @@ class MockDatabase {
       name: 'Deniz',
       age: 6,
       avatar: '🦊',
-      pairingCode: demoPairingCode,
       interests: ['Hayvanlar', 'Trenler'],
       settings: ChildSettings(dailyLimitMinutes: 60),
     );

@@ -65,7 +65,10 @@ final childRepositoryProvider = Provider<ChildRepository>(
     Backend.mock => MockChildRepository(ref.watch(mockDatabaseProvider)),
     Backend.firebase => FirestoreChildRepository(
       ref.watch(firestoreRefsProvider),
-      FirebaseAuth.instance,
+      () async {
+        final auth = FirebaseAuth.instance;
+        return (auth.currentUser ?? (await auth.signInAnonymously()).user!).uid;
+      },
     ),
   },
 );

@@ -54,6 +54,7 @@ class ChildWalkieScreen extends ConsumerWidget {
                     talking: 'Seni duyuyorlar',
                     joining: 'Telsiz açılıyor',
                     connecting: 'Bağlanıyor',
+                    unavailable: 'Şu an konuşulamıyor',
                     noMicrophone: 'Mikrofon kapalı. Ailenden yardım iste.',
                   ),
                 ),

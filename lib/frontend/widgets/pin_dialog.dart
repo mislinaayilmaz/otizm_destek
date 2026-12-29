@@ -1,51 +1,37 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:otizm_destek/backend/local/local_storage.dart';
+import 'package:otizm_destek/backend/state/parent_pin.dart';
 
-import 'pin_pad.dart';
+import 'account_confirm_dialog.dart';
+import 'pin_entry.dart';
 
-/// Ebeveyn PIN'ini sorar; doğruysa `true` döner.
+/// Ebeveyn PIN'ini sorar; doğruysa `true` döner. PIN hiç belirlenmemişse
+/// ebeveyn hesabı sorulur.
 ///
 /// Çocuk modundan çıkış gibi çocuğun yanlışlıkla yapmaması gereken
 /// işlemlerden önce çağrılır.
-Future<bool> showParentPinDialog(BuildContext context) async {
+Future<bool> showParentPinDialog(BuildContext context, WidgetRef ref) async {
+  final isSet = await ref.read(parentPinProvider).isSet();
+  if (!context.mounted) return false;
+  if (!isSet) return confirmAccount(context);
+
   final result = await showDialog<bool>(
     context: context,
-    builder: (_) => const _ParentPinDialog(),
-  );
-  return result ?? false;
-}
-
-class _ParentPinDialog extends ConsumerStatefulWidget {
-  const _ParentPinDialog();
-
-  @override
-  ConsumerState<_ParentPinDialog> createState() => _ParentPinDialogState();
-}
-
-class _ParentPinDialogState extends ConsumerState<_ParentPinDialog> {
-  String? _error;
-
-  void _check(String pin) {
-    if (pin == ref.read(localStorageProvider).parentPin) {
-      Navigator.of(context).pop(true);
-    } else {
-      setState(() => _error = 'PIN yanlış, tekrar deneyin.');
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
+    builder: (context) => AlertDialog(
       title: const Text('Ebeveyn PIN\'i', textAlign: TextAlign.center),
-      content: PinPad(onCompleted: _check, errorText: _error),
+      scrollable: true,
+      content: PinEntry(
+        onCorrect: () => Navigator.of(context).pop(true),
+        onForgot: () => Navigator.of(context).pop(true),
+      ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
           child: const Text('Vazgeç'),
         ),
       ],
-    );
-  }
+    ),
+  );
+  return result ?? false;
 }

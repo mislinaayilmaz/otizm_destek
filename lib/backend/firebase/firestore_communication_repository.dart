@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:otizm_destek/backend/models/emergency_alert.dart';
 import 'package:otizm_destek/backend/models/voice_message.dart';
 import 'package:otizm_destek/backend/repositories/communication_repository.dart';
+import 'package:otizm_destek/backend/utils/read_map.dart';
 
 import 'firestore_refs.dart';
 
@@ -22,7 +23,7 @@ class FirestoreCommunicationRepository implements CommunicationRepository {
       .snapshots()
       .map(
         (snapshot) => [
-          for (final doc in snapshot.docs.reversed) _voiceFrom(childId, doc),
+          for (final doc in snapshot.docs.reversed) ?_voiceFrom(childId, doc),
         ],
       );
 
@@ -110,19 +111,24 @@ class FirestoreCommunicationRepository implements CommunicationRepository {
     sent: !doc.metadata.hasPendingWrites,
   );
 
-  VoiceMessage _voiceFrom(
+  /// Okunamayan mesaj için `null`; listenin geri kalanı görünür.
+  VoiceMessage? _voiceFrom(
     String childId,
     QueryDocumentSnapshot<Map<String, dynamic>> doc,
   ) {
     final data = doc.data();
+    final from = MessageSender.values.asNameMap()[data['from']];
+    final audio = data.read<Blob>('audio');
+    final createdAt = data.readTime('createdAt');
+    if (from == null || audio == null || createdAt == null) return null;
     return VoiceMessage(
       id: doc.id,
       childId: childId,
-      from: MessageSender.values.byName(data['from'] as String),
-      audio: (data['audio'] as Blob).bytes,
-      durationMs: data['durationMs'] as int,
-      createdAt: DateTime.fromMillisecondsSinceEpoch(data['createdAt'] as int),
-      heard: data['heard'] as bool? ?? false,
+      from: from,
+      audio: audio.bytes,
+      durationMs: data.read<int>('durationMs') ?? 0,
+      createdAt: createdAt,
+      heard: data.read<bool>('heard') ?? false,
     );
   }
 }

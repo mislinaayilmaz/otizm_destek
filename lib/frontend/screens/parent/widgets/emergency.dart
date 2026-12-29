@@ -114,9 +114,7 @@ class _EmergencyDialogState extends ConsumerState<_EmergencyDialog> {
   void _close() {
     if (_closed || !mounted) return;
     _closed = true;
-    // Üstte başka bir pencere açık olabilir; yalnızca bu uyarı kapanır.
-    final route = ModalRoute.of(context);
-    if (route != null) Navigator.of(context).removeRoute(route);
+    closeDialog(context);
   }
 
   void _acknowledge() {

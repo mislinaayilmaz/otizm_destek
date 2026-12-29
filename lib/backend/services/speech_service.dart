@@ -97,6 +97,17 @@ class TtsSpeechService implements SpeechService {
   }
 }
 
+/// Ebeveyn "Sesler"i kapattığında kullanılır: yazılar ekranda kalır, ses çıkmaz.
+class SilentSpeechService implements SpeechService {
+  const SilentSpeechService();
+
+  @override
+  Future<void> speak(String text) async {}
+
+  @override
+  Future<void> stop() async {}
+}
+
 /// Testler için: yalnızca konsola yazar ve söylenenleri biriktirir.
 class DebugSpeechService implements SpeechService {
   final spoken = <String>[];
@@ -111,6 +122,8 @@ class DebugSpeechService implements SpeechService {
   Future<void> stop() async {}
 }
 
+/// Her zaman konuşan ses. Yalnızca Kartlar doğrudan kullanır: kart, çocuğun
+/// kendi sözüdür. Uygulamanın sözleri için `guideSpeechProvider` kullanın.
 final speechServiceProvider = Provider<SpeechService>(
   (ref) => TtsSpeechService(),
 );

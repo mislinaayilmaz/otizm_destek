@@ -72,6 +72,10 @@ class MockAuthRepository implements AuthRepository {
   @override
   Future<void> signOut() async => _setUser(null);
 
+  @override
+  Future<void> confirmPassword(String password) async =>
+      _checkPassword(_requireUser(), password);
+
   // --- Bilgilerimi güncelle ---
 
   @override

@@ -17,7 +17,7 @@ enum WalkieStatus {
   /// Konuşmaya hazır.
   connected,
 
-  /// Bu cihazda canlı ses yok (ör. demo modu, tek telefon).
+  /// Ses bağlantısı uzun süredir kurulamadı; arka planda deneme sürer.
   unavailable,
 }
 

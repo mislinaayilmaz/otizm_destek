@@ -1,3 +1,5 @@
+import 'package:otizm_destek/backend/utils/read_map.dart';
+
 import 'activity_type.dart';
 import 'location_access.dart';
 
@@ -106,25 +108,22 @@ class ChildStatus {
   };
 
   factory ChildStatus.fromMap(String childId, Map<String, dynamic> map) {
-    DateTime? date(String key) {
-      final value = map[key] as int?;
-      return value == null ? null : DateTime.fromMillisecondsSinceEpoch(value);
-    }
-
     return ChildStatus(
       childId: childId,
-      currentActivity: ActivityType.tryParse(map['currentActivity'] as String?),
-      lastSeenAt: date('lastSeenAt'),
-      latitude: (map['latitude'] as num?)?.toDouble(),
-      longitude: (map['longitude'] as num?)?.toDouble(),
-      locationAccuracyM: (map['locationAccuracyM'] as num?)?.toDouble(),
-      locationUpdatedAt: date('locationUpdatedAt'),
-      locationAccess: LocationAccess.tryParse(
-        map['locationPermission'] as String?,
+      currentActivity: ActivityType.tryParse(
+        map.read<String>('currentActivity'),
       ),
-      locationPrecise: map['locationPrecise'] as bool?,
-      sharedPhone: map['sharedPhone'] as bool? ?? false,
-      stars: map['stars'] as int? ?? 0,
+      lastSeenAt: map.readTime('lastSeenAt'),
+      latitude: map.readDouble('latitude'),
+      longitude: map.readDouble('longitude'),
+      locationAccuracyM: map.readDouble('locationAccuracyM'),
+      locationUpdatedAt: map.readTime('locationUpdatedAt'),
+      locationAccess: LocationAccess.tryParse(
+        map.read<String>('locationPermission'),
+      ),
+      locationPrecise: map.read<bool>('locationPrecise'),
+      sharedPhone: map.read<bool>('sharedPhone') ?? false,
+      stars: map.read<int>('stars') ?? 0,
     );
   }
 }

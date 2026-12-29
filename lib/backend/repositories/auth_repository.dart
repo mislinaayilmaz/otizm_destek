@@ -29,6 +29,9 @@ abstract class AuthRepository {
 
   Future<void> signOut();
 
+  /// Giriş yapmış ebeveynin şifresini doğrular; yanlışsa hata fırlatır.
+  Future<void> confirmPassword(String password);
+
   // --- Bilgilerimi güncelle (giriş yapmış ebeveyn) ---
 
   Future<void> updateName(String name);

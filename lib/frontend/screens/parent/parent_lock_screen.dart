@@ -7,6 +7,7 @@ import 'package:otizm_destek/backend/services/biometric_service.dart';
 import 'package:otizm_destek/backend/state/auth_controller.dart';
 import 'package:otizm_destek/backend/state/device_mode_controller.dart';
 import 'package:otizm_destek/backend/state/parent_lock_controller.dart';
+import 'package:otizm_destek/backend/state/parent_pin.dart';
 
 import 'package:otizm_destek/frontend/theme/app_colors.dart';
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
@@ -15,7 +16,8 @@ import 'package:otizm_destek/frontend/widgets/widgets.dart';
 /// Ebeveyn alanının kilidi.
 ///
 /// Şifreyle giriş yapıldıktan sonra da, uygulama her açıldığında da ebeveyn
-/// alanına Face ID ile girilir. Face ID yoksa veya başarısız olursa PIN.
+/// alanına Face ID ile girilir. Face ID yoksa veya başarısız olursa PIN. Hesabın
+/// bu telefonda PIN'i yoksa önce o belirlenir.
 class ParentLockScreen extends ConsumerStatefulWidget {
   const ParentLockScreen({super.key});
 
@@ -23,17 +25,29 @@ class ParentLockScreen extends ConsumerStatefulWidget {
   ConsumerState<ParentLockScreen> createState() => _ParentLockScreenState();
 }
 
+/// Kilit ekranında o an ne gösteriliyor?
+enum _Step { checking, biometric, pin, confirmAccount, newPin }
+
 class _ParentLockScreenState extends ConsumerState<ParentLockScreen> {
+  _Step _step = _Step.checking;
   bool _biometricAvailable = false;
-  bool _showPin = false;
-  bool _checking = true;
-  String? _pinError;
 
   @override
   void initState() {
     super.initState();
-    // Ekran açılır açılmaz Face ID istenir; ebeveynin bir şeye dokunması gerekmez.
-    WidgetsBinding.instance.addPostFrameCallback((_) => _tryBiometric());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _start());
+  }
+
+  Future<void> _start() async {
+    final hasPin = await ref.read(parentPinProvider).isSet();
+    if (!mounted) return;
+    if (hasPin) {
+      // Face ID kendiliğinden istenir; ebeveynin bir şeye dokunması gerekmez.
+      await _tryBiometric();
+    } else {
+      final entered = ref.read(authControllerProvider.notifier).passwordEntered;
+      setState(() => _step = entered ? _Step.newPin : _Step.confirmAccount);
+    }
   }
 
   Future<void> _tryBiometric() async {
@@ -43,8 +57,7 @@ class _ParentLockScreenState extends ConsumerState<ParentLockScreen> {
     if (!mounted) return;
     setState(() {
       _biometricAvailable = available;
-      _checking = false;
-      _showPin = !available;
+      _step = available ? _Step.biometric : _Step.pin;
     });
     if (!available) return;
 
@@ -53,19 +66,56 @@ class _ParentLockScreenState extends ConsumerState<ParentLockScreen> {
     );
     if (!mounted) return;
     if (ok) {
-      ref.read(parentUnlockedProvider.notifier).unlock();
+      _unlock();
     } else {
-      setState(() => _showPin = true);
+      setState(() => _step = _Step.pin);
     }
   }
 
-  void _checkPin(String pin) {
-    if (pin == ref.read(localStorageProvider).parentPin) {
-      ref.read(parentUnlockedProvider.notifier).unlock();
-    } else {
-      setState(() => _pinError = 'PIN yanlış, tekrar deneyin.');
-    }
-  }
+  void _unlock() => ref.read(parentUnlockedProvider.notifier).unlock();
+
+  void _askNewPin() => setState(() => _step = _Step.newPin);
+
+  List<Widget> _content() => switch (_step) {
+    _Step.checking => const [CircularProgressIndicator()],
+    _Step.biometric => [
+      PrimaryButton(
+        label: 'Face ID ile aç',
+        icon: Icons.face_rounded,
+        onPressed: _tryBiometric,
+      ),
+      const SizedBox(height: AppSpacing.sm),
+      TextButton(
+        onPressed: () => setState(() => _step = _Step.pin),
+        child: const Text('PIN ile gir'),
+      ),
+    ],
+    _Step.pin => [
+      PinEntry(onCorrect: _unlock, onForgot: _askNewPin),
+      if (_biometricAvailable)
+        TextButton.icon(
+          onPressed: _tryBiometric,
+          icon: const Icon(Icons.face_rounded),
+          label: const Text('Face ID ile dene'),
+        ),
+    ],
+    _Step.confirmAccount => [
+      const Text(
+        'Bu telefonda henüz PIN\'iniz yok. Belirlemek için önce hesap '
+        'şifrenizi girin.',
+        textAlign: TextAlign.center,
+      ),
+      const SizedBox(height: AppSpacing.md),
+      PrimaryButton(
+        label: 'Hesap şifremi gir',
+        icon: Icons.password_rounded,
+        onPressed: () async {
+          if (await confirmAccount(context) && mounted) _askNewPin();
+        },
+      ),
+    ],
+    _Step.newPin => [NewPinEntry(onSaved: _unlock)],
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -119,30 +169,7 @@ class _ParentLockScreenState extends ConsumerState<ParentLockScreen> {
                       style: text.bodyMedium,
                     ),
                     const SizedBox(height: AppSpacing.xl),
-                    if (_checking)
-                      const CircularProgressIndicator()
-                    else if (_showPin) ...[
-                      PinPad(onCompleted: _checkPin, errorText: _pinError),
-                      if (_biometricAvailable) ...[
-                        const SizedBox(height: AppSpacing.md),
-                        TextButton.icon(
-                          onPressed: _tryBiometric,
-                          icon: const Icon(Icons.face_rounded),
-                          label: const Text('Face ID ile dene'),
-                        ),
-                      ],
-                    ] else ...[
-                      PrimaryButton(
-                        label: 'Face ID ile aç',
-                        icon: Icons.face_rounded,
-                        onPressed: _tryBiometric,
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      TextButton(
-                        onPressed: () => setState(() => _showPin = true),
-                        child: const Text('PIN ile gir'),
-                      ),
-                    ],
+                    ..._content(),
                   ],
                 ),
               ),

@@ -35,17 +35,11 @@ class ChildDock extends StatelessWidget {
               ),
             ],
           ),
-          child: Row(
-            children: [
-              Expanded(
-                child: _DockButton(
-                  emoji: '🆘',
-                  label: 'Yardım',
-                  color: AppColors.help,
-                  onTap: () => context.go(Routes.childHelp),
-                ),
-              ),
-            ],
+          child: _DockButton(
+            emoji: '🆘',
+            label: 'Yardım',
+            color: AppColors.help,
+            onTap: () => context.go(Routes.childHelp),
           ),
         ),
       ),

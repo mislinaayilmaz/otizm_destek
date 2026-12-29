@@ -59,6 +59,9 @@ class _RestrictionsScreenState extends ConsumerState<RestrictionsScreen> {
                 const SectionHeader('Ekran süresi'),
                 SwitchListTile(
                   title: const Text('Günlük süre sınırı'),
+                  subtitle: const Text(
+                    'Oyunlar, Videolar ve Konuşalım sayılır',
+                  ),
                   value: s.dailyLimitMinutes != null,
                   onChanged: (on) => _update(
                     on
@@ -139,7 +142,10 @@ class _RestrictionsScreenState extends ConsumerState<RestrictionsScreen> {
                 const SectionHeader('Duyusal ayarlar'),
                 SwitchListTile(
                   title: const Text('Sesler'),
-                  subtitle: const Text('Geri bildirim sesleri ve sesli okuma'),
+                  subtitle: const Text(
+                    'Bulut, yönergeler ve videolar. Kapalıyken de Kartlar '
+                    'konuşur: çocuğunuzun kendi sözüdür.',
+                  ),
                   value: s.soundEnabled,
                   onChanged: (v) => _update(s.copyWith(soundEnabled: v)),
                 ),

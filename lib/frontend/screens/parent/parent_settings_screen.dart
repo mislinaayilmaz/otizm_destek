@@ -3,11 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:otizm_destek/backend/local/local_storage.dart';
-import 'package:otizm_destek/backend/models/device_mode.dart';
 import 'package:otizm_destek/backend/services/biometric_service.dart';
 import 'package:otizm_destek/backend/state/auth_controller.dart';
 import 'package:otizm_destek/backend/state/data_providers.dart';
-import 'package:otizm_destek/backend/state/device_mode_controller.dart';
 import 'package:otizm_destek/backend/state/parent_lock_controller.dart';
 
 import 'package:otizm_destek/frontend/routes.dart';
@@ -160,9 +158,7 @@ class _ParentSettingsScreenState extends ConsumerState<ParentSettingsScreen> {
                     confirmLabel: 'Değiştir',
                   );
                   if (ok) {
-                    await ref
-                        .read(deviceModeProvider.notifier)
-                        .select(DeviceMode.unset);
+                    await ref.read(modeSwitcherProvider).chooseDeviceAgain();
                   }
                 },
               ),
@@ -191,8 +187,7 @@ class _ParentSettingsScreenState extends ConsumerState<ParentSettingsScreen> {
                 destructive: true,
               );
               if (!ok) return;
-              ref.read(parentUnlockedProvider.notifier).lock();
-              await ref.read(authControllerProvider.notifier).signOut();
+              await ref.read(modeSwitcherProvider).signOut();
             },
             icon: const Icon(Icons.logout_rounded),
             label: const Text('Çıkış yap'),
@@ -225,44 +220,30 @@ class _Group extends StatelessWidget {
   }
 }
 
-class _ChangePinDialog extends ConsumerStatefulWidget {
+/// PIN değiştirme: önce şimdiki PIN, sonra iki kez yenisi.
+class _ChangePinDialog extends StatefulWidget {
   const _ChangePinDialog();
 
   @override
-  ConsumerState<_ChangePinDialog> createState() => _ChangePinDialogState();
+  State<_ChangePinDialog> createState() => _ChangePinDialogState();
 }
 
-class _ChangePinDialogState extends ConsumerState<_ChangePinDialog> {
-  String? _firstEntry;
-  String? _error;
+class _ChangePinDialogState extends State<_ChangePinDialog> {
+  bool _verified = false;
 
-  Future<void> _onPin(String pin) async {
-    if (_firstEntry == null) {
-      setState(() {
-        _firstEntry = pin;
-        _error = null;
-      });
-      return;
-    }
-    if (pin != _firstEntry) {
-      setState(() {
-        _firstEntry = null;
-        _error = 'PIN\'ler eşleşmedi, baştan girin.';
-      });
-      return;
-    }
-    await ref.read(localStorageProvider).setParentPin(pin);
-    if (mounted) Navigator.of(context).pop();
-  }
+  void _next() => setState(() => _verified = true);
 
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
       title: Text(
-        _firstEntry == null ? 'Yeni PIN' : 'Yeni PIN (tekrar)',
+        _verified ? 'Yeni PIN' : 'Şimdiki PIN\'iniz',
         textAlign: TextAlign.center,
       ),
-      content: PinPad(onCompleted: _onPin, errorText: _error),
+      scrollable: true,
+      content: _verified
+          ? NewPinEntry(onSaved: () => Navigator.of(context).pop())
+          : PinEntry(onCorrect: _next, onForgot: _next),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),

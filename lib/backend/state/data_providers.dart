@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:otizm_destek/backend/models/models.dart';
 import 'package:otizm_destek/backend/repositories/repository_providers.dart';
+import 'package:otizm_destek/backend/services/speech_service.dart';
 
 import 'auth_controller.dart';
 import 'pairing_controller.dart';
@@ -25,10 +26,27 @@ final currentChildProvider = StreamProvider<ChildProfile?>((ref) {
   return ref.watch(childRepositoryProvider).watchChild(childId);
 });
 
+/// Ebeveyn "Sesler"i açık bıraktı mı?
+final soundEnabledProvider = Provider<bool>(
+  (ref) => ref.watch(currentChildProvider).value?.settings.soundEnabled ?? true,
+);
+
+/// Bulut'un ve yönergelerin sesi; "Sesler" kapalıysa susar.
+final guideSpeechProvider = Provider<SpeechService>(
+  (ref) => ref.watch(soundEnabledProvider)
+      ? ref.watch(speechServiceProvider)
+      : const SilentSpeechService(),
+);
+
 // --- Çocuk kimliğine göre (ebeveyn ve çocuk tarafı ortak) ---
 
 final childProvider = StreamProvider.family<ChildProfile?, String>(
   (ref, childId) => ref.watch(childRepositoryProvider).watchChild(childId),
+);
+
+/// Ebeveyn: çocuğa bağlı ve onay bekleyen telefonlar.
+final childDevicesProvider = StreamProvider.family<List<ChildDevice>, String>(
+  (ref, childId) => ref.watch(childRepositoryProvider).watchDevices(childId),
 );
 
 final childStatusProvider = StreamProvider.family<ChildStatus, String>(

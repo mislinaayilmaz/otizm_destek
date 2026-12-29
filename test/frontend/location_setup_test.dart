@@ -83,6 +83,7 @@ void main() {
         device: TestDevice(location: gps),
       );
 
+      await tester.ensureVisible(find.text('Şimdi değil'));
       await tester.tap(find.text('Şimdi değil'));
       await tester.pumpAndSettle();
 
@@ -129,8 +130,12 @@ void main() {
       await tester.tap(find.text('Çocuğun cihazı'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), '123456');
+      await tester.pump();
       await tester.tap(find.text('Eşleştir'));
       await tester.pumpAndSettle();
+      // Önce çocuk modundan çıkış PIN'i belirlenir.
+      await typePin(tester, '4826');
+      await typePin(tester, '4826');
 
       expect(_setupTitle, findsOneWidget);
     });

@@ -181,8 +181,9 @@ class _ParentWalkieView extends StatelessWidget {
             'Bırakınca $name cevap verebilir.',
       ),
       WalkieStatus.unavailable => (
-        'Canlı telsiz kullanılamıyor',
-        'Bu cihazda ses bağlantısı kurulamadı.',
+        'Ses bağlantısı kurulamadı',
+        'İki telefonun da internete bağlı olduğunu kontrol edin. Telsiz '
+            'denemeyi sürdürüyor.',
       ),
     };
   }
@@ -200,7 +201,7 @@ class _ChannelPill extends StatelessWidget {
       label: switch (state.status) {
         WalkieStatus.connected => 'Bağlı',
         WalkieStatus.waitingForPeer => 'Bekleniyor',
-        WalkieStatus.unavailable => 'Kapalı',
+        WalkieStatus.unavailable => 'Bağlanamadı',
         _ => 'Bağlanıyor',
       },
       color: connected ? AppColors.success : AppColors.textSecondary,

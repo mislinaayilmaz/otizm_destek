@@ -10,14 +10,16 @@ Tek uygulama iki modda çalışır; aynı telefonda iki mod arasında geçilebil
 
 | Özellik | Açıklama |
 | --- | --- |
-| Face ID ile giriş | Şifreyle giriş + Face ID; sonraki açılışlarda yalnızca Face ID. Face ID yoksa PIN. 2 dk'dan uzun arka planda kalınca yeniden kilitlenir. |
+| Face ID ile giriş | Şifreyle giriş + Face ID; sonraki açılışlarda yalnızca Face ID. Face ID yoksa PIN. 2 dk'dan uzun arka planda kalınca veya cihaz türü değişince yeniden kilitlenir. Çıkış yapılınca telefondaki çocuk eşleşmesi silinir. |
+| Çocuğun telefonunu bağlama | "Cihaz eşleştir": 10 dakika geçerli, tek kullanımlık kod. Çocuğun telefonu kodu girince iki ekranda aynı sayı çıkar, ebeveyn onaylar; bağlı telefon buradan kaldırılabilir |
 | Canlı durum | Çocuk şu an hangi bölümde, en son ne zaman görüldü, yıldızları |
 | Çocuk moduna geç | Ana sayfadaki anahtar: telefon çocuk moduna geçer, ebeveyn alanı kilitlenir |
 | Acil yardım | Çocuk "Yardım"a basınca bildirim + büyük uyarı; "Gördüm, geliyorum" çocuğun bütün ekranlarında "Ailen geliyor" olarak görünür. Çocuk iptal ederse uyarı kapanır ve "yanlışlıkla bastı" yazar |
+| Yardım bildirimi | İlk girişte nedeni anlatılıp bildirim izni istenir; kapalıysa ana sayfada uyarı kartı durur |
 | Yardım numarası | Ana sayfadan veya Ayarlar'dan girilir; çağrı internetsizlikten gidemezse ya da 1 dakika cevapsız kalırsa çocuğun ekranında "Aileni ara" düğmesi bu numarayı arar |
-| Telsiz | Canlı bas-konuş (WebRTC): ebeveyn ve çocuk Telsiz ekranındayken basılı tutup konuşur; çocuk telsize gelince ebeveyne bildirim, ebeveyn telsizdeyken çocuğun ekranında "Ailen telsizde" şeridi |
+| Telsiz | Canlı bas-konuş (WebRTC): ebeveyn ve çocuk Telsiz ekranındayken basılı tutup konuşur; bağlantı 20 saniyede kurulamazsa ekranda yazar ve deneme sürer; çocuk telsize gelince ebeveyne bildirim, ebeveyn telsizdeyken çocuğun ekranında "Ailen telsizde" şeridi |
 | Konum | Son konum, Apple Haritalar'da açma |
-| Kısıtlamalar, program, raporlar | Ekran süresi, kullanım saatleri, açık bölümler, zorluk; resimli günlük program; 7 günlük rapor ve duygu günlüğü |
+| Kısıtlamalar, program, raporlar | Ekran süresi (yalnızca Oyunlar, Videolar ve Konuşalım sayılır; her çocuk için ayrı), kullanım saatleri, açık bölümler, zorluk, "Sesler" (Bulut, yönergeler ve videolar susar, Kartlar konuşur); resimli günlük program; 7 günlük rapor ve duygu günlüğü |
 
 **Çocuk modu** — her ekranın altında aynı yerde **Yardım** düğmesi
 
@@ -28,9 +30,10 @@ Tek uygulama iki modda çalışır; aynı telefonda iki mod arasında geçilebil
 | Oyunlar | Aynısını Bul, Renkler, Duygular, Sayalım, Sırala, Hafıza — yanlışta ceza yok |
 | Videolar | 5 eğitici video: el yıkama, diş fırçalama, duygular, nefes, selamlaşma |
 | Günüm, Kartlar, Telsiz | Görsel program, konuşma kartları (AAC), ailesiyle canlı bas-konuş |
+| Kapalı bölüm | Ebeveynin kapattığı bölümü Bulut önermez, adresle de açılmaz. Telsiz kapalıyken bile aile çağırınca ve Yardım'dan açılır |
 | Mola ekranı | Süre dolunca veya saat dışında çıkar; Günüm, Kartlar, Telsiz, Sakinleş ve Yardım burada da açıktır |
 | Yardım | Çağrı internet yokken telefonda bekler, bağlantı gelince kendiliğinden gider. 5 dakika içinde tekrar girmek ikinci alarm göndermez |
-| Ebeveyn | Küçük düğme; Face ID (yoksa PIN) ile ebeveyn moduna döner |
+| Ebeveyn | Küçük düğme; ebeveynin telefonunda Face ID, çocuğun kendi telefonunda kurulumda belirlenen çıkış PIN'i ile ebeveyn moduna döner |
 
 ## Çalıştırma
 
@@ -53,7 +56,7 @@ Demo modunda uygulama her açılışta aynı örnek veriyle başlar:
 | --- | --- |
 | Ebeveyn girişi | `demo@otizm.app` / `123456` |
 | Çocuk cihazı eşleştirme kodu | `123456` |
-| Ebeveyn PIN'i (Face ID yoksa) | `1234` |
+| Ebeveyn PIN'i | Hazır PIN yoktur: ilk açılışta "Hesap şifremi gir" ile siz belirlersiniz |
 
 **Simülatörde Face ID:** Simulator menüsünden **Features → Face ID → Enrolled** seçin;
 uygulama Face ID istediğinde **Features → Face ID → Matching Face** ile onaylayın
@@ -96,7 +99,7 @@ backend/
 ├── repositories/    Soyut sözleşmeler + hangi uygulamanın kullanılacağı
 ├── mock/            Bellek içi demo uygulaması
 ├── firebase/        Firebase Auth + Firestore uygulaması
-├── local/           Yalnızca bu cihaza ait ayarlar (mod, eşleşme, PIN, Face ID tercihi, süre)
+├── local/           Yalnızca bu cihaza ait ayarlar (mod, eşleşme, Face ID tercihi, süre)
 ├── state/           Riverpod: oturum, ebeveyn kilidi, mod geçişi, canlı veri akışları
 ├── logic/           Saf kurallar (testli):
 │   ├── companion_brain.dart   Bulut'un sohbet kuralları ve nefes egzersizi
@@ -197,7 +200,9 @@ altında aynı yerde Yardım düğmesi. Bulut, uygulamanın kodla çizilmiş sak
 | `SectionHeader` | `widgets/` | Bölüm başlığı |
 | `PinPad`, `showParentPinDialog` | `widgets/` | PIN girişi ve ebeveyn doğrulaması |
 | `AppCard`, `AvatarBadge`, `StatusPill` | `widgets/` | Kart yüzeyi, emoji avatar, durum etiketi |
-| `verifyParent` | `widgets/` | Önce Face ID, olmazsa PIN |
+| `BigCode`, `CopyButton` | `widgets/` | Başka telefona taşınacak kod ve "Kopyala" düğmesi |
+| `PinEntry`, `NewPinEntry`, `confirmAccount` | `widgets/` | PIN sorma, yeni PIN belirleme, "PIN'imi unuttum" için hesap şifresiyle onay |
+| `verifyParent` | `widgets/` | Önce Face ID (yalnızca ebeveynin kendi telefonunda), olmazsa PIN |
 | `LiveWalkie`, `LiveTalkButton` | `widgets/live_walkie.dart` | Canlı telsiz bağlantısı ve bas-konuş düğmesi (ebeveyn ve çocuk ortak) |
 | `PushToTalkButton`, `VoiceMessageBubble` | `widgets/walkie.dart` | Sesli mesaj kaydı ve dinleme (Mesajlar bölümü için) |
 | `QuickActionTile`, `StatCard`, `ChildPresencePill` | `screens/parent/widgets/` | Hızlı işlem, rapor kartı, canlı durum |
@@ -258,6 +263,13 @@ Güvenlik kuralları değişince yeniden yüklemek için:
 firebase deploy --only firestore --project otizm-destek
 ```
 
+Kurallar canlıya hemen geçer; önce sahte sunucuda deneyin (Java gerekir):
+
+```bash
+firebase emulators:exec --only firestore --project demo-kurallar \
+  "python3 firebase/test/kural_testi.py"
+```
+
 ### Sıfırdan kurulum (başka bir Firebase projesi için)
 
 1. [Firebase konsolunda](https://console.firebase.google.com) bir proje oluştur.
@@ -277,9 +289,9 @@ firebase deploy --only firestore --project otizm-destek
 
 ```
 parents/{uid}
-pairingCodes/{code}          { childId, parentId }
+pairingCodes/{code}          { childId, parentId, createdAt, usedBy }
 children/{childId}           profil + ayarlar + yardım numarası (helpPhone)
-  devices/{deviceUid}        eşleşmiş çocuk cihazları
+  devices/{deviceUid}        çocuğun telefonları { code, pairedAt, approved, check }
   live/status                anlık durum (etkinlik, konum, yıldız)
   schedule/{itemId}          görsel program adımları
   sessions/{id}              etkinlik oturumları
@@ -292,9 +304,12 @@ children/{childId}           profil + ayarlar + yardım numarası (helpPhone)
 ```
 
 [firebase/firestore.rules](firebase/firestore.rules) bir çocuğun verisini yalnızca `parentIds`
-listesindeki ebeveynlere ve o çocuğa eşleşmiş cihazlara açar. Çocuk cihazı eşleştirme kodunu
-girdiğinde anonim oturum açar ve `devices/{uid}` belgesine kendini kaydeder; kural bu kaydı
-yalnızca kod doğruysa kabul eder. Çocuk cihazı programda sadece "tamamlandı" alanını değiştirebilir.
+listesindeki ebeveynlere ve ebeveynin onayladığı çocuk telefonlarına açar. Çocuğun telefonu
+eşleştirme kodunu girdiğinde anonim oturum açar ve `devices/{uid}` belgesine onaysız bir istek
+yazar. Kural isteği yalnızca kod taze (10 dakika) ve kullanılmamışsa kabul eder; telefon, ebeveyn
+onaylayana kadar hiçbir veriyi göremez. Çocuk telefonu programda sadece "tamamlandı" alanını
+değiştirebilir, ayarları ve ebeveynin yazdıklarını değiştiremez. Yazılan her alanın adı, türü ve
+boyutu da denetlenir; okunamayan bir kayıt uygulamayı kilitlemez, atlanır.
 
 ## Bilinen sınırlar
 
@@ -303,7 +318,7 @@ yalnızca kod doğruysa kabul eder. Çocuk cihazı programda sadece "tamamlandı
 | Uygulama kapalıyken bildirim | Yardım çağrısı ve telsiz bildirimleri ebeveyn uygulaması açıkken / arka plandayken gelir | FCM + Cloud Functions (Firebase Blaze planı) ve Apple Developer hesabı ile APNs |
 | "Aileni ara" | Simülatörde arama yapılamaz: düğme numarayı ekrana yazar. Gerçek iPhone'da henüz denenmedi. Yalnızca Türkiye cep numaraları kabul edilir | Gerçek iPhone'da deneme |
 | Konum | Gerçek konum (`geolocator`) yalnızca çocuk modu ekrandayken, birkaç dakikada bir gönderilir. İzin, eşleştirmeden sonra "Konum paylaşımı" ekranında ebeveyne sorulur; ebeveyn izin durumunu Konum sekmesinde görür. Uygulama içi harita, canlı izleme, arka plan ve güvenli bölgeler henüz yok | Gerçek iPhone'da uzun süreli deneme |
-| Bulut'un sohbeti | Kural tabanlı; anahtar sözcüklerle anlar | İleride serbest sohbet, sunucu üzerinden (çocuk verisi gizliliği değerlendirilerek) |
+| Bulut'un sohbeti | Kural tabanlı; anahtar sözcüklerle anlar. Ses yalnızca telefonda yazıya çevrilir; bunu desteklemeyen telefonda mikrofon kalkar, çocuk resimlerle konuşur | İleride serbest sohbet, sunucu üzerinden (çocuk verisi gizliliği değerlendirilerek) |
 | Canlı telsiz | Yalnızca iki taraf da Telsiz ekranındayken bağlanır (iOS ses oturumu başka bölümlerle çakışmasın diye); aynı telefon modunda kullanılamaz. Yalnızca STUN var, TURN sunucusu yok: bazı kısıtlı ağlarda (ör. kurumsal Wi-Fi) bağlantı kurulamayabilir | Kendi TURN sunucusu (ör. coturn) veya ücretli bir TURN hizmeti |
 
 ## Sonraki adımlar

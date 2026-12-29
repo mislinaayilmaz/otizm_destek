@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:video_player/video_player.dart';
 
 import 'package:otizm_destek/backend/content/video_catalog.dart';
 import 'package:otizm_destek/backend/models/activity_type.dart';
+import 'package:otizm_destek/backend/state/data_providers.dart';
 
 import 'package:otizm_destek/frontend/screens/child/widgets/child_widgets.dart';
 import 'package:otizm_destek/frontend/theme/app_colors.dart';
@@ -12,16 +14,16 @@ import 'package:otizm_destek/frontend/theme/ui_constants.dart';
 ///
 /// Büyük ve az sayıda düğme; video bitince sonraki kendiliğinden başlamaz
 /// (sürpriz geçiş olmasın).
-class VideoPlayerScreen extends StatefulWidget {
+class VideoPlayerScreen extends ConsumerStatefulWidget {
   const VideoPlayerScreen({super.key, required this.videoId});
 
   final String videoId;
 
   @override
-  State<VideoPlayerScreen> createState() => _VideoPlayerScreenState();
+  ConsumerState<VideoPlayerScreen> createState() => _VideoPlayerScreenState();
 }
 
-class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
+class _VideoPlayerScreenState extends ConsumerState<VideoPlayerScreen> {
   late final _video = videoById(widget.videoId);
   VideoPlayerController? _controller;
 
@@ -30,7 +32,10 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
     super.initState();
     final video = _video;
     if (video == null) return;
+    // Ebeveyn "Sesler"i kapattıysa video sessiz oynar.
+    final volume = ref.read(soundEnabledProvider) ? 1.0 : 0.0;
     _controller = VideoPlayerController.asset(video.videoAsset)
+      ..setVolume(volume)
       ..addListener(_onTick)
       ..initialize().then((_) {
         if (mounted) setState(() {});

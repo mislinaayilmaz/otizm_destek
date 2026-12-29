@@ -6,10 +6,13 @@ import 'package:otizm_destek/backend/models/models.dart';
 import 'package:otizm_destek/backend/services/location_service.dart';
 import 'package:otizm_destek/backend/state/location_setup_controller.dart';
 import 'package:otizm_destek/backend/state/pairing_controller.dart';
+import 'package:otizm_destek/backend/state/parent_pin.dart';
 
 import 'package:otizm_destek/frontend/routes.dart';
 import 'package:otizm_destek/frontend/screens/child/widgets/child_widgets.dart';
 import 'package:otizm_destek/frontend/theme/app_colors.dart';
+import 'package:otizm_destek/frontend/theme/ui_constants.dart';
+import 'package:otizm_destek/frontend/widgets/widgets.dart';
 
 /// Ayrı çocuk cihazında eşleşmeden sonra bir kez açılan "Konum paylaşımı".
 ///
@@ -26,6 +29,7 @@ class LocationSetupScreen extends ConsumerStatefulWidget {
 
 class _LocationSetupScreenState extends ConsumerState<LocationSetupScreen>
     with WidgetsBindingObserver {
+  bool _needsPin = false;
   LocationAccess? _access;
   bool _busy = false;
 
@@ -35,7 +39,18 @@ class _LocationSetupScreenState extends ConsumerState<LocationSetupScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _check();
+    _start();
+  }
+
+  /// Çocuk modundan çıkış PIN'i yoksa önce o belirlenir.
+  Future<void> _start() async {
+    final hasPin = await ref.read(parentPinProvider).isSet();
+    if (!mounted) return;
+    if (hasPin) {
+      await _check();
+    } else {
+      setState(() => _needsPin = true);
+    }
   }
 
   @override
@@ -47,7 +62,7 @@ class _LocationSetupScreenState extends ConsumerState<LocationSetupScreen>
   /// Ebeveyn iPhone Ayarları'ndan dönünce izin yeniden okunur.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _check();
+    if (state == AppLifecycleState.resumed && !_needsPin) _check();
   }
 
   /// İzin zaten verilmiş ve konum kesinse ekran kendiliğinden kapanır.
@@ -95,6 +110,14 @@ class _LocationSetupScreenState extends ConsumerState<LocationSetupScreen>
 
   @override
   Widget build(BuildContext context) {
+    if (_needsPin) {
+      return _ExitPinStep(
+        onSaved: () {
+          setState(() => _needsPin = false);
+          _check();
+        },
+      );
+    }
     final access = _access;
     final (title, message, primaryLabel, primaryAction) = switch (access) {
       LocationAccess.denied => (
@@ -127,24 +150,62 @@ class _LocationSetupScreenState extends ConsumerState<LocationSetupScreen>
       showBack: false,
       body: access == null
           ? const SizedBox.shrink()
-          : ChildMessage(
-              emoji: '🗺️',
-              title: title,
-              message: message,
-              actions: [
-                ChildButton(
-                  label: primaryLabel,
-                  icon: Icons.location_on_rounded,
-                  color: AppColors.sky,
-                  onPressed: _busy ? null : primaryAction,
-                ),
-                ChildButton(
-                  label: 'Şimdi değil',
-                  secondary: true,
-                  onPressed: _busy ? null : _later,
-                ),
-              ],
+          : Padding(
+              // Düğmeler alttaki Yardım çubuğunun arkasında kalmasın.
+              padding: const EdgeInsets.only(bottom: ChildUi.dockClearance),
+              child: ChildMessage(
+                emoji: '🗺️',
+                title: title,
+                message: message,
+                actions: [
+                  ChildButton(
+                    label: primaryLabel,
+                    icon: Icons.location_on_rounded,
+                    color: AppColors.sky,
+                    onPressed: _busy ? null : primaryAction,
+                  ),
+                  ChildButton(
+                    label: 'Şimdi değil',
+                    secondary: true,
+                    onPressed: _busy ? null : _later,
+                  ),
+                ],
+              ),
             ),
+    );
+  }
+}
+
+/// Kurulumun ilk adımı: çocuk modundan çıkarken sorulacak PIN.
+class _ExitPinStep extends StatelessWidget {
+  const _ExitPinStep({required this.onSaved});
+
+  final VoidCallback onSaved;
+
+  @override
+  Widget build(BuildContext context) {
+    return ChildPage(
+      title: 'Ebeveyn için',
+      emoji: '🔒',
+      showBack: false,
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          0,
+          AppSpacing.lg,
+          ChildUi.dockClearance,
+        ),
+        child: Column(
+          children: [
+            const Text(
+              'Çocuk modundan çıkarken bu PIN sorulur. Çocuğunuza söylemeyin.',
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            NewPinEntry(title: 'Çıkış PIN\'i belirleyin', onSaved: onSaved),
+          ],
+        ),
+      ),
     );
   }
 }

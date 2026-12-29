@@ -1,3 +1,5 @@
+import 'package:otizm_destek/backend/utils/read_map.dart';
+
 import 'child_settings.dart';
 
 class ChildProfile {
@@ -7,7 +9,6 @@ class ChildProfile {
     required this.name,
     required this.age,
     required this.avatar,
-    required this.pairingCode,
     this.interests = const [],
     this.helpPhone,
     this.settings = const ChildSettings(),
@@ -23,9 +24,6 @@ class ChildProfile {
 
   /// Profil görseli; şimdilik emoji, ileride fotoğraf URL'si.
   final String avatar;
-
-  /// Çocuk cihazını bu profile bağlamak için kullanılan kod.
-  final String pairingCode;
 
   /// İlgi alanları (ör. trenler, hayvanlar); içerik kişiselleştirmede kullanılır.
   final List<String> interests;
@@ -50,7 +48,6 @@ class ChildProfile {
       name: name ?? this.name,
       age: age ?? this.age,
       avatar: avatar ?? this.avatar,
-      pairingCode: pairingCode,
       interests: interests ?? this.interests,
       helpPhone: helpPhone ?? this.helpPhone,
       settings: settings ?? this.settings,
@@ -62,24 +59,26 @@ class ChildProfile {
     'name': name,
     'age': age,
     'avatar': avatar,
-    'pairingCode': pairingCode,
     'interests': interests,
     'helpPhone': helpPhone,
     'settings': settings.toMap(),
   };
 
-  factory ChildProfile.fromMap(String id, Map<String, dynamic> map) {
+  /// Adı veya ebeveyni okunamayan belge için `null`.
+  static ChildProfile? tryFromMap(String id, Map<String, dynamic> map) {
+    final name = map.read<String>('name');
+    final parentIds = map.readStrings('parentIds');
+    if (name == null || parentIds.isEmpty) return null;
     return ChildProfile(
       id: id,
-      parentIds: List<String>.from(map['parentIds'] as List),
-      name: map['name'] as String,
-      age: map['age'] as int,
-      avatar: map['avatar'] as String,
-      pairingCode: map['pairingCode'] as String,
-      interests: List<String>.from(map['interests'] as List? ?? const []),
-      helpPhone: map['helpPhone'] as String?,
+      parentIds: parentIds,
+      name: name,
+      age: map.readInt('age', min: 0, max: 120) ?? 0,
+      avatar: map.read<String>('avatar') ?? '🙂',
+      interests: map.readStrings('interests'),
+      helpPhone: map.read<String>('helpPhone'),
       settings: ChildSettings.fromMap(
-        Map<String, dynamic>.from(map['settings'] as Map? ?? const {}),
+        Map<String, dynamic>.from(map.read<Map>('settings') ?? const {}),
       ),
     );
   }

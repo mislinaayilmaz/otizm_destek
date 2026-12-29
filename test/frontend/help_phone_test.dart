@@ -9,13 +9,20 @@ void main() {
   FilledButton save(WidgetTester tester) =>
       tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Kaydet'));
 
+  /// Kart, selam iki satıra sığınca (ör. "İyi akşamlar") ekranın altında kalabilir.
+  Future<void> openReminder(WidgetTester tester) async {
+    await tester.ensureVisible(find.text('Yardım numarası ekleyin'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Yardım numarası ekleyin'));
+  }
+
   testWidgets('ebeveyn ana sayfadan yardım numarasını kaydeder', (
     tester,
   ) async {
     final (container, _) = await pumpApp(tester);
     await signInAsDemoParent(tester);
 
-    await tester.tap(find.text('Yardım numarası ekleyin'));
+    await openReminder(tester);
     await tester.pumpAndSettle();
     expect(save(tester).onPressed, isNull, reason: 'boşken kaydedilemez');
 
@@ -37,7 +44,7 @@ void main() {
   testWidgets('geçersiz numara kaydedilemez', (tester) async {
     await pumpApp(tester);
     await signInAsDemoParent(tester);
-    await tester.tap(find.text('Yardım numarası ekleyin'));
+    await openReminder(tester);
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), '0212123');
     await tester.pump();
@@ -75,11 +82,13 @@ void main() {
       name: 'Deniz',
       age: 7,
       avatar: '🙂',
-      pairingCode: '123456',
       helpPhone: '+905551234567',
     );
-    expect(ChildProfile.fromMap('c', child.toMap()).helpPhone, child.helpPhone);
+    expect(
+      ChildProfile.tryFromMap('c', child.toMap())!.helpPhone,
+      child.helpPhone,
+    );
     final old = child.toMap()..remove('helpPhone');
-    expect(ChildProfile.fromMap('c', old).helpPhone, isNull);
+    expect(ChildProfile.tryFromMap('c', old)!.helpPhone, isNull);
   });
 }

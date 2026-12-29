@@ -1,3 +1,5 @@
+import 'package:otizm_destek/backend/utils/read_map.dart';
+
 enum AlertStatus {
   /// Çocuk yardım istedi, ebeveyn henüz görmedi.
   active,
@@ -56,6 +58,8 @@ class EmergencyAlert {
     'longitude': longitude,
   };
 
+  /// Yardım çağrısı hiçbir zaman atlanmaz: okunamayan durum "bekliyor",
+  /// okunamayan zaman "şimdi" sayılır.
   factory EmergencyAlert.fromMap(
     String id,
     String childId,
@@ -65,10 +69,11 @@ class EmergencyAlert {
     return EmergencyAlert(
       id: id,
       childId: childId,
-      status: AlertStatus.values.byName(map['status'] as String),
-      createdAt: DateTime.fromMillisecondsSinceEpoch(map['createdAt'] as int),
-      latitude: (map['latitude'] as num?)?.toDouble(),
-      longitude: (map['longitude'] as num?)?.toDouble(),
+      status:
+          AlertStatus.values.asNameMap()[map['status']] ?? AlertStatus.active,
+      createdAt: map.readTime('createdAt') ?? DateTime.now(),
+      latitude: map.readDouble('latitude'),
+      longitude: map.readDouble('longitude'),
       sent: sent,
     );
   }

@@ -22,7 +22,4 @@ abstract final class AppConfig {
 
   /// Ebeveyn PIN'inin hane sayısı.
   static const int pinLength = 4;
-
-  /// İlk kurulumda kullanılan ebeveyn PIN'i; ebeveyn ayarlardan değiştirir.
-  static const String defaultParentPin = '1234';
 }

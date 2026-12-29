@@ -11,6 +11,7 @@ Future<bool> showConfirmDialog(
   required String title,
   required String message,
   required String confirmLabel,
+  String cancelLabel = 'Vazgeç',
   bool destructive = false,
 }) async {
   final result = await showDialog<bool>(
@@ -21,7 +22,7 @@ Future<bool> showConfirmDialog(
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Vazgeç'),
+          child: Text(cancelLabel),
         ),
         FilledButton(
           style: FilledButton.styleFrom(
@@ -35,4 +36,12 @@ Future<bool> showConfirmDialog(
     ),
   );
   return result ?? false;
+}
+
+/// Yalnızca [context]'in içinde bulunduğu pencereyi kapatır. Kendiliğinden
+/// kapanan pencerelerde `pop` yerine kullanılır: üstte başka bir pencere açık
+/// olabilir ve `pop` onu kapatır.
+void closeDialog(BuildContext context) {
+  final route = ModalRoute.of(context);
+  if (route != null) Navigator.of(context).removeRoute(route);
 }

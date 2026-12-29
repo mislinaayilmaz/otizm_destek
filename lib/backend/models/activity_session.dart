@@ -1,3 +1,5 @@
+import 'package:otizm_destek/backend/utils/read_map.dart';
+
 import 'activity_type.dart';
 
 /// Çocuğun bir etkinlikte geçirdiği tek oturum; ebeveyn raporları bundan üretilir.
@@ -36,7 +38,7 @@ class ActivitySession {
   /// Okunamayan (tanınmayan etkinlik, eksik alan) kayıt için `null`:
   /// tek bir bozuk kayıt raporların tamamını kilitlemesin.
   static ActivitySession? tryFromMap(String id, Map<String, dynamic> map) {
-    final activity = ActivityType.tryParse(map['activity'] as String?);
+    final activity = ActivityType.tryParse(map.read<String>('activity'));
     if (activity == null ||
         map['startedAt'] is! int ||
         map['endedAt'] is! int ||
@@ -49,8 +51,8 @@ class ActivitySession {
       activity: activity,
       startedAt: DateTime.fromMillisecondsSinceEpoch(map['startedAt'] as int),
       endedAt: DateTime.fromMillisecondsSinceEpoch(map['endedAt'] as int),
-      correct: map['correct'] as int? ?? 0,
-      wrong: map['wrong'] as int? ?? 0,
+      correct: map.read<int>('correct') ?? 0,
+      wrong: map.read<int>('wrong') ?? 0,
     );
   }
 }

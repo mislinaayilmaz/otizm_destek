@@ -16,6 +16,8 @@ import 'package:otizm_destek/frontend/widgets/widgets.dart';
 import 'widgets/child_status_line.dart';
 import 'widgets/emergency.dart';
 import 'widgets/help_phone.dart';
+import 'widgets/notification_reminder.dart';
+import 'widgets/pairing_sheet.dart';
 import 'widgets/quick_action_tile.dart';
 
 /// Ebeveyn ana sayfası: seçili çocuğun canlı durumu ve en sık işlemler.
@@ -43,6 +45,7 @@ class ParentHomeScreen extends ConsumerWidget {
             _Greeting(name: firstName),
             const SizedBox(height: AppSpacing.lg),
             for (final child in list) EmergencyBanner(child: child),
+            if (list.isNotEmpty) const NotificationReminder(),
             if (list.isEmpty)
               const _NoChildYet()
             else ...[
@@ -267,13 +270,15 @@ class _ChildModeSwitch extends ConsumerWidget {
   }
 }
 
-class _QuickActions extends StatelessWidget {
+class _QuickActions extends ConsumerWidget {
   const _QuickActions({required this.child});
 
   final ChildProfile child;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final devices = ref.watch(childDevicesProvider(child.id)).value ?? const [];
+    final phones = devices.where((device) => device.approved).length;
     final tiles = [
       QuickActionTile(
         icon: Icons.location_on_rounded,
@@ -311,11 +316,11 @@ class _QuickActions extends StatelessWidget {
         onTap: () => context.push(Routes.childReports(child.id)),
       ),
       QuickActionTile(
-        icon: Icons.qr_code_2_rounded,
+        icon: Icons.phonelink_ring_rounded,
         title: 'Cihaz eşleştir',
-        subtitle: 'Kod: ${child.pairingCode}',
+        subtitle: phones == 0 ? 'Telefon bağla' : '$phones telefon bağlı',
         tint: AppColors.textSecondary,
-        onTap: () => _showPairingCode(context, child),
+        onTap: () => showPairingSheet(context, child),
       ),
     ];
 
@@ -331,54 +336,6 @@ class _QuickActions extends StatelessWidget {
         mainAxisExtent: 96 + 48 * textScale,
       ),
       children: tiles,
-    );
-  }
-
-  void _showPairingCode(BuildContext context, ChildProfile child) {
-    final text = Theme.of(context).textTheme;
-    showModalBottomSheet<void>(
-      context: context,
-      builder: (_) => SafeArea(
-        child: Padding(
-          padding: AppSpacing.page,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                '${child.name} için eşleştirme kodu',
-                style: text.titleLarge,
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                'Çocuğun telefonunda "Çocuğun cihazı"nı seçip bu kodu girin.',
-                textAlign: TextAlign.center,
-                style: text.bodyMedium,
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.lg,
-                  vertical: AppSpacing.md,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.primarySoft,
-                  borderRadius: BorderRadius.circular(AppRadius.lg),
-                ),
-                child: SelectableText(
-                  child.pairingCode,
-                  style: const TextStyle(
-                    fontSize: 40,
-                    letterSpacing: 10,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.primary,
-                  ),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

@@ -17,21 +17,39 @@ class AuthController extends Notifier<ParentUser?> {
     return repository.currentUser;
   }
 
+  /// Ebeveyn bu açılışta şifresini girdi mi? Girdiyse ilk PIN'ini hemen
+  /// belirleyebilir; yalnızca açık kalmış bir oturum buna yetmez.
+  bool passwordEntered = false;
+
   /// Başarılıysa `null`, değilse kullanıcıya gösterilecek hata mesajı döner.
-  Future<String?> signIn(String email, String password) => _run(() async {
-    state = await ref
-        .read(authRepositoryProvider)
-        .signIn(email: email, password: password);
-  });
+  Future<String?> signIn(String email, String password) => _enter(
+    (repository) => repository.signIn(email: email, password: password),
+  );
 
   Future<String?> register(String name, String email, String password) =>
-      _run(() async {
-        state = await ref
-            .read(authRepositoryProvider)
-            .register(name: name, email: email, password: password);
-      });
+      _enter(
+        (repository) =>
+            repository.register(name: name, email: email, password: password),
+      );
 
-  Future<void> signOut() => ref.read(authRepositoryProvider).signOut();
+  /// Firebase oturum haberini işlem bitmeden yayınlar ve kilit ekranı o anda
+  /// açılır; [passwordEntered] bu yüzden işlemden önce yazılır, başarısızsa
+  /// geri alınır.
+  Future<String?> _enter(
+    Future<ParentUser> Function(AuthRepository repository) action,
+  ) async {
+    passwordEntered = true;
+    final problem = await _run(
+      () async => state = await action(ref.read(authRepositoryProvider)),
+    );
+    if (problem != null) passwordEntered = false;
+    return problem;
+  }
+
+  Future<void> signOut() {
+    passwordEntered = false;
+    return ref.read(authRepositoryProvider).signOut();
+  }
 
   /// Profil, telefon ve şifre işlemleri için: başarılıysa `null`, değilse
   /// kullanıcıya gösterilecek hata mesajı.

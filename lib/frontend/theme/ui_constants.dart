@@ -31,8 +31,8 @@ abstract final class ChildUi {
   /// Ana ekranda aynı anda gösterilecek en fazla bölüm kartı.
   static const int maxHomeCards = 6;
 
-  /// Alttaki Sakinleş / Yardım çubuğunun yüksekliği.
-  static const double dockHeight = 84;
+  /// Alttaki Yardım çubuğunun yüksekliği: 72 noktalık düğme ve iç boşluk.
+  static const double dockHeight = 92;
 
   /// Sayfa içeriği çubuğun altında kalmasın diye bırakılan boşluk:
   /// çubuk + alt kenar payı + iPhone ana ekran çizgisi alanı (34) + nefes payı.

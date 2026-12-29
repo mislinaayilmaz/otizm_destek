@@ -8,6 +8,7 @@ import 'package:otizm_destek/backend/logic/screen_time_policy.dart';
 import 'package:otizm_destek/backend/models/models.dart';
 import 'package:otizm_destek/backend/repositories/repository_providers.dart';
 import 'package:otizm_destek/backend/services/location_service.dart';
+import 'package:otizm_destek/backend/state/auth_controller.dart';
 import 'package:otizm_destek/backend/state/data_providers.dart';
 import 'package:otizm_destek/backend/state/location_setup_controller.dart';
 import 'package:otizm_destek/backend/state/pairing_controller.dart';
@@ -19,6 +20,7 @@ import 'package:otizm_destek/frontend/theme/app_theme.dart';
 
 import 'break_screen.dart';
 import 'child_banners.dart';
+import 'closed_section_screen.dart';
 
 /// Tüm çocuk ekranlarını saran kabuk. Görevleri:
 /// - Çocuk temasını uygulamak
@@ -26,6 +28,7 @@ import 'child_banners.dart';
 /// - Konumu düzenli aralıklarla ebeveyne göndermek
 /// - Her ekranın altında aynı yerde Yardım düğmesini göstermek
 /// - Aileden haber varsa üstte şerit göstermek (bkz. [ChildBanners])
+/// - Ebeveyn bu telefonu kaldırdıysa eşleşmeyi bitirmek
 class ChildShell extends ConsumerStatefulWidget {
   const ChildShell({super.key, required this.location, required this.child});
 
@@ -44,6 +47,7 @@ class _ChildShellState extends ConsumerState<ChildShell> {
 
   Timer? _usageTimer;
   Timer? _locationTimer;
+  StreamSubscription<PairingState>? _pairing;
 
   @override
   void initState() {
@@ -54,21 +58,74 @@ class _ChildShellState extends ConsumerState<ChildShell> {
       (_) => _reportLocation(),
     );
     _reportLocation();
+    _watchPairing();
   }
 
   @override
   void dispose() {
+    _pairing?.cancel();
     _usageTimer?.cancel();
     _locationTimer?.cancel();
     super.dispose();
   }
 
+  /// Yalnızca çocuğun kendi telefonunda: ebeveynin telefonu çocuk modundayken
+  /// kaldırılacak bir eşleşme yoktur.
+  void _watchPairing() {
+    final childId = ref.read(pairedChildIdProvider);
+    if (childId == null ||
+        ref.read(localStorageProvider).sharedPhone ||
+        ref.read(authControllerProvider) != null) {
+      return;
+    }
+    _pairing = ref.read(childRepositoryProvider).watchPairing(childId).listen(
+      (state) {
+        if (state == PairingState.removed) {
+          ref.read(pairedChildIdProvider.notifier).unpair();
+        }
+      },
+      // Bağlantı sorunu eşleşmeyi bozmaz.
+      onError: (Object e) => debugPrint('Eşleşme izlenemedi: $e'),
+    );
+  }
+
+  /// Oyun, video ve sohbet dakikalarını sayar; mola veya "kapalı" ekranı
+  /// açıkken ve öteki bölümlerde süre işlemez.
   Future<void> _countMinute() async {
+    final settings = ref.read(currentChildProvider).value?.settings;
+    final section = Routes.sectionOf(widget.location);
+    final counts =
+        ScreenTimePolicy.counted.contains(section) &&
+        _statusFor(settings) == ScreenTimeStatus.allowed &&
+        !(settings != null && ScreenTimePolicy.isClosed(section, settings));
+    if (!counts) {
+      // Saat ilerledi: izinli saatler yeniden değerlendirilsin.
+      if (mounted) setState(() {});
+      return;
+    }
     final storage = ref.read(localStorageProvider);
     final now = DateTime.now();
-    await storage.setUsedMinutesOn(now, storage.usedMinutesOn(now) + 1);
+    final childId = ref.read(pairedChildIdProvider) ?? '';
+    await storage.setUsedMinutesOn(
+      childId,
+      now,
+      storage.usedMinutesOn(childId, now) + 1,
+    );
     // Kısıtlamalar yeniden değerlendirilsin.
     if (mounted) setState(() {});
+  }
+
+  ScreenTimeStatus _statusFor(ChildSettings? settings) {
+    if (settings == null) return ScreenTimeStatus.allowed;
+    final now = DateTime.now();
+    final childId = ref.read(pairedChildIdProvider) ?? '';
+    return ScreenTimePolicy.evaluate(
+      settings: settings,
+      now: now,
+      usedMinutesToday: ref
+          .read(localStorageProvider)
+          .usedMinutesOn(childId, now),
+    );
   }
 
   Future<void> _reportLocation() async {
@@ -91,14 +148,7 @@ class _ChildShellState extends ConsumerState<ChildShell> {
   @override
   Widget build(BuildContext context) {
     final settings = ref.watch(currentChildProvider).value?.settings;
-    final now = DateTime.now();
-    final status = settings == null
-        ? ScreenTimeStatus.allowed
-        : ScreenTimePolicy.evaluate(
-            settings: settings,
-            now: now,
-            usedMinutesToday: ref.read(localStorageProvider).usedMinutesOn(now),
-          );
+    final status = _statusFor(settings);
 
     final location = widget.location;
     final onHelp = location == Routes.childHelp;
@@ -108,7 +158,13 @@ class _ChildShellState extends ConsumerState<ChildShell> {
         ScreenTimePolicy.alwaysOpen.any(
           (section) => location == Routes.childActivity(section),
         );
-    final Widget content = isOpen
+    final section = Routes.sectionOf(location);
+    final Widget content =
+        section != null &&
+            settings != null &&
+            ScreenTimePolicy.isClosed(section, settings)
+        ? ClosedSectionScreen(section: section)
+        : isOpen
         ? widget.child
         : BreakScreen(
             status: status,

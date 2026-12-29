@@ -8,9 +8,9 @@ typedef JsonDoc = DocumentReference<Map<String, dynamic>>;
 ///
 /// ```
 /// parents/{uid}
-/// pairingCodes/{code}                 { childId, parentId }
+/// pairingCodes/{code}                 { childId, parentId, createdAt, usedBy }
 /// children/{childId}                  ChildProfile + settings
-///   devices/{deviceUid}               eşleşmiş çocuk cihazları
+///   devices/{deviceUid}               bağlı telefonlar { code, pairedAt, approved, check }
 ///   live/status                       ChildStatus (anlık durum)
 ///   schedule/{itemId}                 ScheduleItem
 ///   sessions/{sessionId}              ActivitySession

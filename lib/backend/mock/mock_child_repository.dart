@@ -35,7 +35,6 @@ class MockChildRepository implements ChildRepository {
       name: name.trim(),
       age: age,
       avatar: avatar,
-      pairingCode: IdGenerator.pairingCode(),
       interests: interests,
     );
     _db.children[child.id] = child;
@@ -61,11 +60,59 @@ class MockChildRepository implements ChildRepository {
   }
 
   @override
-  Future<String?> pairDevice(String code) async {
-    for (final child in _db.children.values) {
-      if (child.pairingCode == code.trim()) return child.id;
+  Future<PairingCode> createPairingCode(String childId) async {
+    final code = IdGenerator.pairingCode();
+    _db.pairingCodes[code] = childId;
+    return PairingCode(code, DateTime.now().add(PairingCode.lifetime));
+  }
+
+  @override
+  Future<PairingRequest?> requestPairing(String code) async {
+    final trimmed = code.trim();
+    final childId = _db.pairingCodes[trimmed];
+    if (childId == null) return null;
+    if (trimmed != MockDatabase.demoPairingCode) {
+      _db.pairingCodes.remove(trimmed);
     }
-    return null;
+    final device = ChildDevice(
+      id: MockDatabase.thisDeviceId,
+      approved: _db.autoApproveDevices,
+      pairedAt: DateTime.now(),
+      checkNumber: IdGenerator.checkNumber(),
+    );
+    _db.removedDevices.remove('$childId/${device.id}');
+    (_db.devices[childId] ??= {})[device.id] = device;
+    _db.notifyChanged();
+    return PairingRequest(childId: childId, checkNumber: device.checkNumber!);
+  }
+
+  @override
+  Stream<PairingState> watchPairing(String childId) => _db.watch(() {
+    const id = MockDatabase.thisDeviceId;
+    if (_db.removedDevices.contains('$childId/$id')) {
+      return PairingState.removed;
+    }
+    return _db.devices[childId]?[id]?.approved ?? true
+        ? PairingState.approved
+        : PairingState.waiting;
+  }).distinct();
+
+  @override
+  Stream<List<ChildDevice>> watchDevices(String childId) =>
+      _db.watch(() => [...?_db.devices[childId]?.values]);
+
+  @override
+  Future<void> approveDevice(String childId, String deviceId) async {
+    _db.devices[childId]?.update(deviceId, (device) => device.approve());
+    _db.notifyChanged();
+  }
+
+  @override
+  Future<void> removeDevice(String childId, [String? deviceId]) async {
+    final id = deviceId ?? MockDatabase.thisDeviceId;
+    _db.devices[childId]?.remove(id);
+    _db.removedDevices.add('$childId/$id');
+    _db.notifyChanged();
   }
 
   @override

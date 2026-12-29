@@ -52,6 +52,60 @@ void main() {
     expect(brain().respond('Uykum geldi').mood, Emotion.tired);
   });
 
+  test('olumsuz cümleler tersine anlaşılmaz ve rapora yazılmaz', () {
+    for (final said in [
+      'Mutlu değilim',
+      'Hiç mutlu değilim',
+      'Korkmuyorum',
+      'Kızgın değilim',
+      'Üzülmedim',
+      'Yorgun değilim',
+      'Oynamak istemiyorum',
+    ]) {
+      final reply = brain().respond(said);
+      expect(reply.mood, isNull, reason: said);
+      expect(reply.autoStart, isNull, reason: said);
+    }
+    // Cümlenin olumlu yarısı yine anlaşılır.
+    expect(brain().respond('Korkmuyorum, üzgünüm').mood, Emotion.sad);
+    expect(brain().respond('Mutlu değilim çok kızgınım').mood, Emotion.angry);
+  });
+
+  test('kapalı bölümler ne önerilir ne de cümlede geçer', () {
+    final b = CompanionBrain(
+      childName: 'Deniz',
+      random: Random(1),
+      closed: {CompanionAction.games, CompanionAction.videos},
+    );
+    for (final said in [
+      'Sıkıldım',
+      'Oyun oynayalım',
+      'Video izle',
+      'Yoruldum',
+      'Mutluyum',
+      'Mutluyum',
+    ]) {
+      final reply = b.respond(said);
+      expect(reply.text.toLowerCase(), isNot(contains('video')), reason: said);
+      if (said != 'Oyun oynayalım') {
+        expect(reply.text.toLowerCase(), isNot(contains('oyun')), reason: said);
+      }
+      expect(reply.text, isNotEmpty);
+      expect(reply.actions, isNot(contains(CompanionAction.games)));
+      expect(reply.actions, isNot(contains(CompanionAction.videos)));
+    }
+  });
+
+  test('Telsiz kapalıysa ihtiyaçlar Yardım\'a yönlendirilir', () {
+    final b = CompanionBrain(
+      childName: 'Deniz',
+      closed: {CompanionAction.talkToParent},
+    );
+    final reply = b.respond('Tuvalete gitmem gerek');
+    expect(reply.text, isNot(contains('Telsiz')));
+    expect(reply.actions, [CompanionAction.askForHelp]);
+  });
+
   test('"evet" bir önceki öneriyi başlatır', () {
     final b = brain();
     b.greet(Emotion.angry);

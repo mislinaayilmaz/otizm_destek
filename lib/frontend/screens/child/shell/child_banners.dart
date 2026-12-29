@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 
 import 'package:otizm_destek/backend/logic/help_call_policy.dart';
 import 'package:otizm_destek/backend/models/models.dart';
-import 'package:otizm_destek/backend/services/speech_service.dart';
 import 'package:otizm_destek/backend/state/data_providers.dart';
 import 'package:otizm_destek/backend/state/pairing_controller.dart';
 
@@ -70,7 +69,7 @@ class _ChildBannersState extends ConsumerState<ChildBanners> {
   void _announceComing(List<EmergencyAlert> open) {
     if (!_isComing(open) || !_announced.add(open.first.id) || _onWalkie) return;
     ref
-        .read(speechServiceProvider)
+        .read(guideSpeechProvider)
         .speak('Ailen geliyor! Haberini gördüler ve yanına geliyorlar.');
   }
 

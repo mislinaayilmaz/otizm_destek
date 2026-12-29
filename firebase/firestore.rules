@@ -4,13 +4,24 @@ rules_version = '2';
 //
 // İlke: bir çocuğun verisine yalnızca
 //   (1) parentIds listesindeki ebeveynler ve
-//   (2) o çocuğa eşleştirilmiş cihazlar (children/{id}/devices/{uid})
-// erişebilir. Yol yapısı için bkz. lib/backend/firebase/firestore_refs.dart
+//   (2) ebeveynin onayladığı çocuk telefonları (children/{id}/devices/{uid})
+// erişebilir. Yazılan her belgenin alanları, türleri ve boyutu denetlenir.
+//
+// Yol yapısı: lib/backend/firebase/firestore_refs.dart
+// Testi:      firebase/test/kural_testi.py (kural değişince çalıştırın)
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // --- Kim? ---
+
     function signedIn() {
       return request.auth != null;
+    }
+
+    // Çocuk telefonu anonim oturum açar; ebeveyn gerçek hesapla girer.
+    function isRealAccount() {
+      return signedIn()
+        && request.auth.token.firebase.sign_in_provider != 'anonymous';
     }
 
     function childDoc(childId) {
@@ -21,104 +32,302 @@ service cloud.firestore {
       return signedIn() && request.auth.uid in childDoc(childId).data.parentIds;
     }
 
+    // Onay adımından önce bağlanmış telefonların kaydında `approved` yoktur;
+    // onlar çalışmaya devam eder.
     function isDeviceOf(childId) {
-      return signedIn() && exists(
-        /databases/$(database)/documents/children/$(childId)/devices/$(request.auth.uid)
-      );
+      let path = /databases/$(database)/documents/children/$(childId)/devices/$(request.auth.uid);
+      return signedIn() && exists(path)
+        && get(path).data.get('approved', true) == true;
     }
 
     function canAccess(childId) {
       return isParentOf(childId) || isDeviceOf(childId);
     }
 
-    // Ebeveyn profili: yalnızca kendisi.
-    match /parents/{uid} {
-      allow read, write: if signedIn() && request.auth.uid == uid;
+    // --- Ne yazılabilir? (`null` veya hiç yazılmamış alan kabul edilir) ---
+
+    function changed() {
+      return request.resource.data.diff(resource.data).affectedKeys();
     }
 
-    // Eşleştirme kodları: kodu bilen her oturum (çocuk cihazının anonim oturumu dahil)
-    // tek belgeyi okuyabilir ama listeleyemez.
-    // NOT: 6 haneli kod tahmin edilebilir; ileri fazda Cloud Function + süreli kod.
+    // Yeni belgede bütün alanlar, güncellemede yalnızca değişenler denetlenir:
+    // eski sürümden kalan bir alan belgeyi kilitlemesin.
+    function onlyFields(allowed) {
+      return resource == null
+        ? request.resource.data.keys().hasOnly(allowed)
+        : changed().hasOnly(allowed);
+    }
+
+    function text(data, field, max) {
+      return data.get(field, null) == null
+        || (data[field] is string && data[field].size() <= max);
+    }
+
+    function number(data, field, min, max) {
+      return data.get(field, null) == null
+        || (data[field] is number && data[field] >= min && data[field] <= max);
+    }
+
+    function time(data, field) {
+      return data.get(field, null) == null || data[field] is int;
+    }
+
+    function flag(data, field) {
+      return data.get(field, null) == null || data[field] is bool;
+    }
+
+    // --- Ebeveyn profili: yalnızca kendisi ---
+
+    match /parents/{uid} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if isRealAccount() && request.auth.uid == uid
+        && validParent(request.resource.data);
+    }
+
+    function validParent(data) {
+      return onlyFields(['name', 'email', 'phone'])
+        && text(data, 'name', 60)
+        && text(data, 'email', 254)
+        && text(data, 'phone', 20);
+    }
+
+    // --- Eşleştirme kodu: 10 dakika geçerli, tek kullanımlık ---
+    // Kodu bilen telefon yalnızca "onay bekliyor" kaydı açabilir; veriyi
+    // ebeveyn onaylayınca görür. Kodlar listelenemez.
+
+    function isFresh(codeData) {
+      return request.time < codeData.createdAt + duration.value(10, 'm');
+    }
+
     match /pairingCodes/{code} {
-      allow get: if signedIn();
-      allow create: if signedIn()
+      allow get: if signedIn() && (resource == null || isFresh(resource.data));
+      allow create: if code.matches('^[0-9]{6}$')
+        && request.resource.data.keys().hasOnly(['childId', 'parentId', 'createdAt'])
         && request.resource.data.parentId == request.auth.uid
+        && request.resource.data.createdAt == request.time
         && isParentOf(request.resource.data.childId);
+      // Telefon kodu kendi adına "kullanıldı" yapar.
+      allow update: if signedIn() && isFresh(resource.data)
+        && !('usedBy' in resource.data)
+        && changed().hasOnly(['usedBy'])
+        && request.resource.data.usedBy == request.auth.uid;
       allow delete: if signedIn() && resource.data.parentId == request.auth.uid;
     }
 
     match /children/{childId} {
-      allow create: if signedIn() && request.auth.uid in request.resource.data.parentIds;
+      // Çocuğu yalnızca kendi adına, gerçek hesapla giren ebeveyn oluşturur.
+      allow create: if isRealAccount()
+        && request.resource.data.parentIds == [request.auth.uid]
+        && validChild(request.resource.data);
       // Liste sorgusu (ebeveynin çocukları) yalnızca parentIds filtresiyle yapılabilir.
       allow list: if signedIn() && request.auth.uid in resource.data.parentIds;
-      // Tek belge: ebeveyn veya eşleşmiş cihaz.
       allow get: if signedIn()
         && (request.auth.uid in resource.data.parentIds || isDeviceOf(childId));
-      allow update, delete: if signedIn() && request.auth.uid in resource.data.parentIds;
+      allow update: if signedIn() && request.auth.uid in resource.data.parentIds
+        && request.resource.data.parentIds == resource.data.parentIds
+        && validChild(request.resource.data);
+      allow delete: if signedIn() && request.auth.uid in resource.data.parentIds;
 
-      // Cihaz, yalnızca doğru eşleştirme kodunu bilerek kendini kaydedebilir.
+      function validChild(data) {
+        return onlyFields(['parentIds', 'name', 'age', 'avatar',
+            'interests', 'helpPhone', 'settings', 'pairingCode'])
+          && data.name is string && data.name.size() > 0 && text(data, 'name', 60)
+          && data.age is int && number(data, 'age', 0, 120)
+          && data.avatar is string && text(data, 'avatar', 32)
+          && data.get('interests', []) is list
+          && data.get('interests', []).size() <= 60
+          && text(data, 'helpPhone', 20)
+          && data.get('settings', {}) is map
+          && data.get('settings', {}).size() <= 30
+          // Eski, süresiz kod; artık kullanılmaz.
+          && text(data, 'pairingCode', 6);
+      }
+
+      // Bağlı telefonlar: telefon istek açar, ebeveyn onaylar veya kaldırır.
       match /devices/{deviceUid} {
-        allow create: if signedIn()
-          && request.auth.uid == deviceUid
-          && request.resource.data.code == childDoc(childId).data.pairingCode;
+        allow create: if signedIn() && request.auth.uid == deviceUid
+          && validRequest();
+        allow update: if (isParentOf(childId)
+              && changed().hasOnly(['approved'])
+              && request.resource.data.approved == true)
+          || (signedIn() && request.auth.uid == deviceUid && validRequest());
         allow read, delete: if isParentOf(childId)
           || (signedIn() && request.auth.uid == deviceUid);
+
+        // Taze ve kullanılmamış bir kod, aynı işlemde bu telefon adına
+        // "kullanıldı" yapılmalı.
+        function validRequest() {
+          let data = request.resource.data;
+          let code = /databases/$(database)/documents/pairingCodes/$(data.code);
+          return data.keys().hasOnly(['code', 'pairedAt', 'approved', 'check'])
+            && data.approved == false
+            && data.pairedAt is int
+            && data.check is string && data.check.size() <= 4
+            && get(code).data.childId == childId
+            && isFresh(get(code).data)
+            && !('usedBy' in get(code).data)
+            && getAfter(code).data.usedBy == request.auth.uid;
+        }
       }
 
-      // Anlık durum: çocuk cihazı yazar, ebeveyn okur.
-      match /live/{docId} {
-        allow read, write: if canAccess(childId);
+      // Anlık durum: çocuğun telefonu yazar, ebeveyn okur.
+      match /live/status {
+        allow read: if canAccess(childId);
+        allow create: if canAccess(childId)
+          && validStatus(request.resource.data, 0);
+        allow update: if canAccess(childId)
+          && validStatus(request.resource.data, resource.data.get('stars', 0));
       }
 
-      // Program: ebeveyn düzenler, çocuk cihazı yalnızca "done" alanını değiştirebilir.
+      function validStatus(data, oldStars) {
+        return onlyFields(['currentActivity', 'lastSeenAt',
+            'latitude', 'longitude', 'locationAccuracyM', 'locationUpdatedAt',
+            'locationPermission', 'locationPrecise', 'sharedPhone', 'stars'])
+          && text(data, 'currentActivity', 30)
+          && time(data, 'lastSeenAt')
+          && number(data, 'latitude', -90, 90)
+          && number(data, 'longitude', -180, 180)
+          && number(data, 'locationAccuracyM', 0, 10000000)
+          && time(data, 'locationUpdatedAt')
+          && text(data, 'locationPermission', 30)
+          && flag(data, 'locationPrecise')
+          && flag(data, 'sharedPhone')
+          // Yıldızlar birer birer birikir.
+          && number(data, 'stars', 0, oldStars + 10);
+      }
+
+      // Program: ebeveyn düzenler, çocuğun telefonu yalnızca "bitti" yapar.
       match /schedule/{itemId} {
         allow read: if canAccess(childId);
-        allow create, delete: if isParentOf(childId);
-        allow update: if isParentOf(childId)
-          || (isDeviceOf(childId)
-              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['done']));
+        allow create: if isParentOf(childId) && validStep(request.resource.data);
+        allow update: if validStep(request.resource.data)
+          && (isParentOf(childId)
+            || (isDeviceOf(childId) && changed().hasOnly(['done'])));
+        allow delete: if isParentOf(childId);
+
+        function validStep(data) {
+          return onlyFields(['title', 'emoji', 'order', 'timeLabel', 'done'])
+            && text(data, 'title', 120)
+            && text(data, 'emoji', 32)
+            && data.order is int
+            && text(data, 'timeLabel', 30)
+            && flag(data, 'done');
+        }
       }
 
       // Oturum ve duygu kayıtları: eklenir, değiştirilmez.
       match /sessions/{sessionId} {
         allow read: if canAccess(childId);
-        allow create: if canAccess(childId);
+        allow create: if canAccess(childId)
+          && request.resource.data.keys().hasOnly(['childId', 'activity',
+              'startedAt', 'endedAt', 'correct', 'wrong'])
+          && request.resource.data.childId == childId
+          && text(request.resource.data, 'activity', 30)
+          && request.resource.data.startedAt is int
+          && request.resource.data.endedAt is int
+          && number(request.resource.data, 'correct', 0, 100000)
+          && number(request.resource.data, 'wrong', 0, 100000);
       }
       match /emotions/{entryId} {
         allow read: if canAccess(childId);
-        allow create: if canAccess(childId);
+        allow create: if canAccess(childId)
+          && request.resource.data.keys().hasOnly(['childId', 'emotion', 'at'])
+          && request.resource.data.childId == childId
+          && text(request.resource.data, 'emotion', 30)
+          && request.resource.data.at is int;
       }
 
-      // Telsiz: kısa ses mesajları belgenin içinde (en fazla ~400 KB).
-      // Yalnızca "dinlendi" işareti değiştirilebilir; eski mesajları ebeveyn siler.
+      // Ses mesajları belgenin içinde (en fazla ~400 KB). Çocuğun telefonu
+      // ebeveyn adına gönderemez. Yalnızca "dinlendi" işareti değişir.
       match /walkie/{messageId} {
         allow read: if canAccess(childId);
         allow create: if canAccess(childId)
-          && request.resource.data.from in ['parent', 'child']
+          && request.resource.data.keys().hasOnly(['from', 'audio',
+              'durationMs', 'createdAt', 'heard'])
+          && (request.resource.data.from == 'child'
+            || (request.resource.data.from == 'parent' && isParentOf(childId)))
           && request.resource.data.audio is bytes
-          && request.resource.data.audio.size() <= 400000;
+          && request.resource.data.audio.size() <= 400000
+          && request.resource.data.durationMs is int
+          && request.resource.data.createdAt is int
+          && flag(request.resource.data, 'heard');
         allow update: if canAccess(childId)
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['heard']);
+          && changed().hasOnly(['heard'])
+          && request.resource.data.heard is bool;
         allow delete: if isParentOf(childId);
       }
 
-      // Canlı telsiz: yalnızca bağlantı kurulum bilgisi (ses Firestore'dan geçmez).
-      match /walkieLive/{docId} {
-        allow read, write: if canAccess(childId);
-        match /{kind}/{candidateId} {
-          allow read, write: if canAccess(childId)
-            && kind in ['parentCandidates', 'childCandidates'];
+      // Canlı telsiz: yalnızca bağlantı kurulum bilgisi (ses Firestore'dan
+      // geçmez). Çocuğun telefonu yalnızca kendi tarafını yazar.
+      match /walkieLive/channel {
+        allow read: if canAccess(childId);
+        allow create: if validChannel(request.resource.data)
+          && (isParentOf(childId)
+            || (isDeviceOf(childId)
+              && request.resource.data.keys().hasOnly(childSide())));
+        allow update: if validChannel(request.resource.data)
+          && (isParentOf(childId)
+            || (isDeviceOf(childId) && changed().hasOnly(childSide())));
+
+        function childSide() {
+          return ['childHereAt', 'childReady', 'answer'];
+        }
+
+        function validChannel(data) {
+          return onlyFields(['parentHereAt', 'childHereAt',
+              'childReady', 'offer', 'answer'])
+            && time(data, 'parentHereAt')
+            && time(data, 'childHereAt')
+            && text(data, 'childReady', 60)
+            && validSignal(data, 'offer')
+            && validSignal(data, 'answer');
+        }
+
+        function validSignal(data, field) {
+          return data.get(field, null) == null
+            || (data[field].keys().hasOnly(['id', 'for', 'sdp', 'type'])
+              && text(data[field], 'sdp', 20000));
+        }
+
+        match /parentCandidates/{candidateId} {
+          allow read: if canAccess(childId);
+          allow create: if isParentOf(childId) && validCandidate();
+          allow delete: if isParentOf(childId);
+        }
+        match /childCandidates/{candidateId} {
+          allow read: if canAccess(childId);
+          allow create: if canAccess(childId) && validCandidate();
+          allow delete: if isParentOf(childId);
+        }
+
+        function validCandidate() {
+          let data = request.resource.data;
+          return data.keys().hasOnly(['offerId', 'candidate', 'sdpMid', 'sdpMLineIndex'])
+            && text(data, 'offerId', 60)
+            && text(data, 'candidate', 2000)
+            && text(data, 'sdpMid', 20)
+            && number(data, 'sdpMLineIndex', 0, 100);
         }
       }
 
-      // Acil yardım: çocuk oluşturur, iki taraf da yalnızca durumu değiştirebilir.
+      // Acil yardım: çocuk çağırır; "geliyorum"u yalnızca ebeveyn der, iptali
+      // iki taraf da yapabilir.
       match /alerts/{alertId} {
         allow read: if canAccess(childId);
         allow create: if canAccess(childId)
-          && request.resource.data.status == 'active';
+          && request.resource.data.keys().hasOnly(['status', 'createdAt',
+              'updatedAt', 'latitude', 'longitude'])
+          && request.resource.data.status == 'active'
+          && request.resource.data.createdAt is int
+          && time(request.resource.data, 'updatedAt')
+          && number(request.resource.data, 'latitude', -90, 90)
+          && number(request.resource.data, 'longitude', -180, 180);
         allow update: if canAccess(childId)
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
-          && request.resource.data.status in ['acknowledged', 'cancelled'];
+          && changed().hasOnly(['status', 'updatedAt'])
+          && request.resource.data.updatedAt is int
+          && (request.resource.data.status == 'cancelled'
+            || (request.resource.data.status == 'acknowledged'
+              && isParentOf(childId)));
       }
     }
   }

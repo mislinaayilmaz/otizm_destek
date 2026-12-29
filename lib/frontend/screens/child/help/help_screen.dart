@@ -8,7 +8,6 @@ import 'package:otizm_destek/backend/logic/credential_rules.dart';
 import 'package:otizm_destek/backend/logic/help_call_policy.dart';
 import 'package:otizm_destek/backend/models/models.dart';
 import 'package:otizm_destek/backend/services/phone_call_service.dart';
-import 'package:otizm_destek/backend/services/speech_service.dart';
 import 'package:otizm_destek/backend/state/data_providers.dart';
 import 'package:otizm_destek/backend/state/help_call_controller.dart';
 
@@ -106,7 +105,7 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
     _spoken = stage;
     if (stage == HelpStage.sending || stage == HelpStage.coming) return;
     final (title, message) = _texts(stage, _phone);
-    ref.read(speechServiceProvider).speak('$title $message');
+    ref.read(guideSpeechProvider).speak('$title $message');
   }
 
   String? get _phone => ref.read(currentChildProvider).value?.helpPhone;

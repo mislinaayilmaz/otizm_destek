@@ -9,6 +9,9 @@ import 'pin_dialog.dart';
 /// Ebeveyn olduğunu doğrular: önce Face ID, olmazsa (kapalı, cihazda yok,
 /// iptal edildi) PIN. Doğrulanırsa `true`.
 ///
+/// Çocuğun kendi telefonunda kayıtlı yüz çocuğun olabilir; orada Face ID hiç
+/// kullanılmaz.
+///
 /// Çocuk modundan ebeveyn moduna geçişte ve ebeveyn alanının kilidini açarken
 /// kullanılır.
 Future<bool> verifyParent(
@@ -17,11 +20,13 @@ Future<bool> verifyParent(
   String reason = 'Ebeveyn alanına geçmek için kimliğinizi doğrulayın',
 }) async {
   final biometric = ref.read(biometricAuthProvider);
-  if (ref.read(localStorageProvider).biometricEnabled &&
+  final storage = ref.read(localStorageProvider);
+  if (storage.sharedPhone &&
+      storage.biometricEnabled &&
       await biometric.isAvailable() &&
       await biometric.authenticate(reason)) {
     return true;
   }
   if (!context.mounted) return false;
-  return showParentPinDialog(context);
+  return showParentPinDialog(context, ref);
 }

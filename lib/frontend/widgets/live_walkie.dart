@@ -37,25 +37,54 @@ class _LiveWalkieState extends ConsumerState<LiveWalkie> {
       .open(widget.childId, widget.role);
   StreamSubscription<WalkieState>? _sub;
 
+  /// Bu süre içinde bağlanamazsa ekran "Bağlanıyor"da takılı kalmaz.
+  static const _connectTimeout = Duration(seconds: 20);
+  Timer? _connectTimer;
+  bool _timedOut = false;
+
+  bool get _connecting =>
+      _link.state.status == WalkieStatus.joining ||
+      _link.state.status == WalkieStatus.connecting;
+
   @override
   void initState() {
     super.initState();
-    _sub = _link.states.listen((_) {
-      if (mounted) setState(() {});
-    });
+    _sub = _link.states.listen((_) => _onState());
+    _onState();
     _link.join();
   }
 
   @override
   void dispose() {
+    _connectTimer?.cancel();
     _sub?.cancel();
     _link.leave();
     super.dispose();
   }
 
+  void _onState() {
+    if (_connecting) {
+      _connectTimer ??= Timer(
+        _connectTimeout,
+        () => setState(() => _timedOut = true),
+      );
+    } else {
+      _connectTimer?.cancel();
+      _connectTimer = null;
+      _timedOut = false;
+    }
+    setState(() {});
+  }
+
   @override
-  Widget build(BuildContext context) =>
-      widget.builder(context, _link.state, _link);
+  Widget build(BuildContext context) {
+    final state = _link.state;
+    return widget.builder(
+      context,
+      _timedOut ? state.copyWith(status: WalkieStatus.unavailable) : state,
+      _link,
+    );
+  }
 }
 
 /// Canlı telsizin bas-konuş düğmesi: basılı tutulduğu sürece mikrofon açık.
@@ -95,7 +124,7 @@ class WalkieLabels {
     this.talking = 'Konuşuyorsun… bırakınca biter',
     this.joining = 'Telsiz açılıyor…',
     this.connecting = 'Bağlanıyor…',
-    this.unavailable = 'Canlı telsiz bu cihazda kullanılamıyor',
+    this.unavailable = 'Bağlantı kurulamadı',
     this.noMicrophone =
         'Mikrofon izni yok · yalnızca dinleyebilirsin '
         '(Ayarlar → Otizm Destek → Mikrofon)',

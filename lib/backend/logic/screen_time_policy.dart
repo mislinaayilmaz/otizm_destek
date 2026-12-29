@@ -17,6 +17,22 @@ abstract final class ScreenTimePolicy {
     ActivityType.calm,
   ];
 
+  /// Günlük sınıra sayılan bölümler. Yardım, aileyle konuşma, kartlar,
+  /// günlük program ve sakinleşme çocuğun süresinden yemez.
+  static const counted = {
+    ActivityType.games,
+    ActivityType.videos,
+    ActivityType.companion,
+  };
+
+  /// Ebeveynin kapattığı bölüm mü? Telsiz ve Sakinleş sayılmaz: Telsiz
+  /// kapalıyken ana ekranda görünmez, ama aile çağırınca ve Yardım'dan açılır.
+  static bool isClosed(ActivityType? section, ChildSettings settings) =>
+      section != null &&
+      section != ActivityType.walkie &&
+      section != ActivityType.calm &&
+      !settings.enabledActivities.contains(section);
+
   static ScreenTimeStatus evaluate({
     required ChildSettings settings,
     required DateTime now,

@@ -30,11 +30,7 @@ void main() {
       await signInAsDemoParent(tester);
 
       expect(find.text('Ebeveyn alanı'), findsOneWidget);
-      for (final digit in ['1', '2', '3', '4']) {
-        await tester.tap(find.text(digit));
-        await tester.pump();
-      }
-      await tester.pumpAndSettle();
+      await typePin(tester, testPin);
       expect(find.text('Çocuk moduna geç'), findsOneWidget);
     });
 

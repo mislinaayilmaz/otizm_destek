@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 
 import 'package:otizm_destek/backend/models/walkie.dart';
+import 'package:otizm_destek/backend/services/simulator_audio.dart';
 import 'package:otizm_destek/backend/services/walkie_service.dart';
 import 'package:otizm_destek/backend/utils/id_generator.dart';
 
@@ -67,11 +68,15 @@ class _WebRtcLink implements WalkieLink {
   /// Bağlantı koparsa ebeveyn bu süre sonra yeniden teklif eder.
   static const _reconnectAfter = Duration(seconds: 4);
 
+  /// Teklif yanıtsız kalırsa veya hata çıkarsa bu süre sonra yenilenir.
+  static const _offerTimeout = Duration(seconds: 15);
+
   final JsonDoc _channel;
   final WalkieRole role;
   final _states = StreamController<WalkieState>.broadcast();
   WalkieState _state = const WalkieState();
 
+  final _simulatorAudio = SimulatorAudioGuard();
   MediaStream? _mic;
   RTCPeerConnection? _pc;
   RTCDataChannel? _talk;
@@ -119,6 +124,7 @@ class _WebRtcLink implements WalkieLink {
     _joined = true;
     _emit(const WalkieState());
 
+    await _simulatorAudio.open();
     try {
       _mic = await navigator.mediaDevices.getUserMedia({
         'audio': {
@@ -257,6 +263,7 @@ class _WebRtcLink implements WalkieLink {
 
   Future<void> _startConnection(String offerId) async {
     await _closeConnection();
+    if (_isParent) _offerAgainAfter(_offerTimeout);
     _offerId = offerId;
     _remoteSet = false;
     _pendingCandidates.clear();
@@ -330,19 +337,20 @@ class _WebRtcLink implements WalkieLink {
             peerTalking: false,
           ),
         );
-        if (_isParent) {
-          _reconnect?.cancel();
-          _reconnect = Timer(_reconnectAfter, () {
-            final ready = _ready;
-            if (_state.status == WalkieStatus.connected || ready == null) {
-              return;
-            }
-            _enqueue(() => _offer(ready));
-          });
-        }
+        if (_isParent) _offerAgainAfter(_reconnectAfter);
       default:
         break;
     }
+  }
+
+  /// Ebeveyn: [delay] sonra hâlâ bağlı değilse yeniden teklif eder.
+  void _offerAgainAfter(Duration delay) {
+    _reconnect?.cancel();
+    _reconnect = Timer(delay, () {
+      final ready = _ready;
+      if (_state.status == WalkieStatus.connected || ready == null) return;
+      _enqueue(() => _offer(ready));
+    });
   }
 
   void _addRemoteCandidate(RTCIceCandidate candidate) {
@@ -457,6 +465,7 @@ class _WebRtcLink implements WalkieLink {
       }
       await mic.dispose();
     }
+    await _simulatorAudio.close();
     if (_joined) {
       await _channel
           .set({

@@ -74,6 +74,10 @@ class FirebaseAuthRepository implements AuthRepository {
   @override
   Future<void> signOut() => _auth.signOut();
 
+  @override
+  Future<void> confirmPassword(String password) =>
+      _guard(() => _reauthenticate(password));
+
   // --- Bilgilerimi güncelle ---
 
   @override

@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:otizm_destek/backend/models/models.dart';
 import 'package:otizm_destek/backend/repositories/repository_providers.dart';
@@ -119,4 +120,12 @@ void main() {
       expect(find.text('Ailen birazdan gelir'), findsOneWidget);
     },
   );
+
+  testWidgets('Yardım düğmesi kolay dokunulacak kadar büyük', (tester) async {
+    await pumpApp(tester, prefs: childDevice);
+    final button = tester.getSize(
+      find.ancestor(of: find.text('Yardım'), matching: find.byType(InkWell)),
+    );
+    expect(button.height, greaterThanOrEqualTo(72));
+  });
 }

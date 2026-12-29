@@ -16,7 +16,7 @@ class FirestoreScheduleRepository implements ScheduleRepository {
       .map(
         (snapshot) => [
           for (final doc in snapshot.docs)
-            ScheduleItem.fromMap(doc.id, doc.data()),
+            ?ScheduleItem.tryFromMap(doc.id, doc.data()),
         ],
       );
 

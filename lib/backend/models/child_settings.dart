@@ -1,3 +1,5 @@
+import 'package:otizm_destek/backend/utils/read_map.dart';
+
 import 'activity_type.dart';
 
 /// Ebeveynin bir çocuk için belirlediği kısıtlamalar ve tercihler.
@@ -67,22 +69,32 @@ class ChildSettings {
   static const _activitiesVersion = 2;
 
   factory ChildSettings.fromMap(Map<String, dynamic> map) {
-    final stored = map['enabledActivities'] as List?;
+    final stored = map.read<List<dynamic>>('enabledActivities');
     final enabled = stored == null
         ? {...ActivityType.values}
-        : {for (final name in stored) ?ActivityType.tryParse(name as String)};
+        : {
+            for (final name in stored.whereType<String>())
+              ?ActivityType.tryParse(name),
+          };
     // İlk sürümde kaydedilmiş ayarlar yeni bölümleri bilmiyordu: onları açık say.
     if (stored != null && map['activitiesVersion'] == null) {
       enabled.addAll(ActivityType.addedInV2);
     }
+    const defaults = ChildSettings();
     return ChildSettings(
-      dailyLimitMinutes: map['dailyLimitMinutes'] as int?,
-      allowedFromHour: map['allowedFromHour'] as int? ?? 7,
-      allowedToHour: map['allowedToHour'] as int? ?? 21,
+      dailyLimitMinutes: map.readInt('dailyLimitMinutes', min: 0, max: 1440),
+      allowedFromHour:
+          map.readInt('allowedFromHour', min: 0, max: 23) ??
+          defaults.allowedFromHour,
+      allowedToHour:
+          map.readInt('allowedToHour', min: 1, max: 24) ??
+          defaults.allowedToHour,
       enabledActivities: enabled,
-      difficulty: map['difficulty'] as int? ?? 1,
-      soundEnabled: map['soundEnabled'] as bool? ?? true,
-      animationsEnabled: map['animationsEnabled'] as bool? ?? true,
+      difficulty:
+          map.readInt('difficulty', min: 1, max: 3) ?? defaults.difficulty,
+      soundEnabled: map.read<bool>('soundEnabled') ?? defaults.soundEnabled,
+      animationsEnabled:
+          map.read<bool>('animationsEnabled') ?? defaults.animationsEnabled,
     );
   }
 }

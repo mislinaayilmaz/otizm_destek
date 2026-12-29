@@ -41,6 +41,15 @@ abstract final class Routes {
 
   static String childActivity(ActivityType type) => '$childHome/${type.name}';
 
+  /// Adresin ait olduğu bölüm (`/child/games/match` → Oyunlar); yoksa `null`.
+  static ActivityType? sectionOf(String location) {
+    for (final type in ActivityType.values) {
+      final root = childActivity(type);
+      if (location == root || location.startsWith('$root/')) return type;
+    }
+    return null;
+  }
+
   /// Bulut ile sohbet; [mood] "Modunu seç"te seçilen duygu.
   static String companion({Emotion? mood}) =>
       '${childActivity(ActivityType.companion)}'

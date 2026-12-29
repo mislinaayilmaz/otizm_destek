@@ -1,6 +1,5 @@
-import 'dart:typed_data';
-
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 
 import 'package:otizm_destek/backend/models/emergency_alert.dart';
 import 'package:otizm_destek/backend/models/voice_message.dart';
@@ -52,24 +51,19 @@ class FirestoreCommunicationRepository implements CommunicationRepository {
         'status',
         whereIn: [AlertStatus.active.name, AlertStatus.acknowledged.name],
       )
-      .snapshots()
+      .snapshots(includeMetadataChanges: true)
       .map(
-        (snapshot) => [
-          for (final doc in snapshot.docs)
-            EmergencyAlert.fromMap(doc.id, childId, doc.data()),
-        ]..sort((a, b) => b.createdAt.compareTo(a.createdAt)),
+        (snapshot) =>
+            [for (final doc in snapshot.docs) _alertFrom(childId, doc)]
+              ..sort((a, b) => b.createdAt.compareTo(a.createdAt)),
       );
 
   @override
   Stream<EmergencyAlert?> watchAlert(String childId, String alertId) => _refs
       .alerts(childId)
       .doc(alertId)
-      .snapshots()
-      .map(
-        (doc) => doc.exists
-            ? EmergencyAlert.fromMap(doc.id, childId, doc.data()!)
-            : null,
-      );
+      .snapshots(includeMetadataChanges: true)
+      .map((doc) => doc.exists ? _alertFrom(childId, doc) : null);
 
   @override
   Future<EmergencyAlert> raiseAlert(
@@ -85,8 +79,13 @@ class FirestoreCommunicationRepository implements CommunicationRepository {
       createdAt: DateTime.now(),
       latitude: latitude,
       longitude: longitude,
+      sent: false,
     );
-    await doc.set(alert.toMap());
+    // Beklenmez: internet yokken set() bağlantı gelene kadar bitmez. Firestore
+    // çağrıyı telefonda saklar ve bağlantı gelince kendiliğinden gönderir.
+    doc.set(alert.toMap()).catchError((Object e) {
+      debugPrint('Yardım çağrısı yazılamadı: $e');
+    });
     return alert;
   }
 
@@ -99,6 +98,17 @@ class FirestoreCommunicationRepository implements CommunicationRepository {
     'status': status.name,
     'updatedAt': DateTime.now().millisecondsSinceEpoch,
   });
+
+  /// Sunucunun henüz onaylamadığı yazma "gönderilmedi" sayılır.
+  EmergencyAlert _alertFrom(
+    String childId,
+    DocumentSnapshot<Map<String, dynamic>> doc,
+  ) => EmergencyAlert.fromMap(
+    doc.id,
+    childId,
+    doc.data()!,
+    sent: !doc.metadata.hasPendingWrites,
+  );
 
   VoiceMessage _voiceFrom(
     String childId,

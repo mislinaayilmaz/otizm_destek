@@ -54,100 +54,139 @@ Future<void> openDirections(double latitude, double longitude) => launchUrl(
   return fromStatus.at.isAfter(fromAlert.at) ? fromStatus : fromAlert;
 }
 
-Future<void> acknowledgeAlert(WidgetRef ref, EmergencyAlert alert) => ref
-    .read(communicationRepositoryProvider)
-    .updateAlertStatus(alert.childId, alert.id, AlertStatus.acknowledged);
+/// Çocuğun açık çağrılarının hepsini [status] yapar. Çocuk cevap gelmeyince
+/// Yardım'a yeniden basmış olabilir; ebeveynin tek cevabı hepsine yeter.
+void _answerCalls(WidgetRef ref, String childId, AlertStatus status) {
+  final open = ref.read(openAlertsProvider(childId)).value ?? const [];
+  final calls = ref.read(communicationRepositoryProvider);
+  for (final alert in open) {
+    if (alert.status != status) {
+      calls.updateAlertStatus(childId, alert.id, status);
+    }
+  }
+}
 
 /// Çocuk "Yardım"a bastığında ebeveynin ekranında açılan büyük uyarı.
 Future<void> showEmergencyDialog(
-  BuildContext context,
-  WidgetRef ref, {
+  BuildContext context, {
   required ChildProfile child,
   required EmergencyAlert alert,
-}) {
-  return showDialog<void>(
-    context: context,
-    barrierDismissible: false,
-    builder: (dialogContext) {
-      final text = Theme.of(dialogContext).textTheme;
-      void close() => Navigator.of(dialogContext).pop();
+}) => showDialog<void>(
+  context: context,
+  barrierDismissible: false,
+  builder: (_) => _EmergencyDialog(child: child, alert: alert),
+);
 
-      return Consumer(
-        builder: (_, ref, _) {
-          final status = ref.watch(childStatusProvider(child.id)).value;
-          final place = alertLocation(alert, status);
-          return AlertDialog(
-            icon: Container(
-              width: 72,
-              height: 72,
-              alignment: Alignment.center,
-              decoration: const BoxDecoration(
-                color: AppColors.dangerSoft,
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.sos_rounded,
-                color: AppColors.danger,
-                size: 40,
-              ),
-            ),
-            title: Text('${child.name} yardım istiyor'),
-            content: Text(
-              '${TimeFormat.hourMinute(alert.createdAt)} · '
-              '${TimeFormat.ago(alert.createdAt)}\n'
-              '${place == null ? 'Konum henüz gelmedi.' : 'Konum: ${TimeFormat.ago(place.at)}'}\n'
-              'Çocuğunuza gördüğünüzü bildirin; ekranında "Ailen geliyor" yazacak.',
-              textAlign: TextAlign.center,
-              style: text.bodyMedium,
-            ),
-            actionsOverflowDirection: VerticalDirection.down,
-            actions: [
-              FilledButton.icon(
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.danger,
-                ),
-                onPressed: () {
-                  acknowledgeAlert(ref, alert);
-                  close();
-                },
-                icon: const Icon(Icons.directions_run_rounded),
-                label: const Text('Gördüm, geliyorum'),
-              ),
-              if (place != null) ...[
-                const SizedBox(height: AppSpacing.sm),
-                OutlinedButton.icon(
-                  onPressed: () =>
-                      openDirections(place.latitude, place.longitude),
-                  icon: const Icon(Icons.directions_rounded),
-                  label: const Text('Yol tarifi'),
-                ),
-              ],
-              const SizedBox(height: AppSpacing.sm),
-              OutlinedButton.icon(
-                onPressed: () {
-                  acknowledgeAlert(ref, alert);
-                  close();
-                  ref.read(selectedChildIdProvider.notifier).select(child.id);
-                  context.go(Routes.parentWalkie);
-                },
-                icon: const Icon(Icons.mic_none_rounded),
-                label: const Text('Telsizle konuş'),
-              ),
-              if (place != null) ...[
-                const SizedBox(height: AppSpacing.xs),
-                TextButton.icon(
-                  onPressed: () =>
-                      openInMaps(place.latitude, place.longitude, child.name),
-                  icon: const Icon(Icons.map_outlined),
-                  label: const Text('Haritada aç'),
-                ),
-              ],
-            ],
-          );
-        },
-      );
-    },
-  );
+class _EmergencyDialog extends ConsumerStatefulWidget {
+  const _EmergencyDialog({required this.child, required this.alert});
+
+  final ChildProfile child;
+  final EmergencyAlert alert;
+
+  @override
+  ConsumerState<_EmergencyDialog> createState() => _EmergencyDialogState();
+}
+
+class _EmergencyDialogState extends ConsumerState<_EmergencyDialog> {
+  bool _closed = false;
+
+  ChildProfile get _child => widget.child;
+  EmergencyAlert get _alert => widget.alert;
+
+  @override
+  void initState() {
+    super.initState();
+    ref.listenManual(
+      alertProvider((childId: _child.id, alertId: _alert.id)),
+      (_, next) => next.whenData(_onUpdate),
+    );
+  }
+
+  /// Çocuk iptal edince veya çağrı cevaplanınca (bu telefondan ya da
+  /// başkasından) uyarı kendiliğinden kapanır.
+  void _onUpdate(EmergencyAlert? alert) {
+    if (alert == null) return;
+    final cancelled = alert.status == AlertStatus.cancelled;
+    final answered = _alert.isActive && !alert.isActive;
+    if (cancelled || answered) _close();
+  }
+
+  void _close() {
+    if (_closed || !mounted) return;
+    _closed = true;
+    // Üstte başka bir pencere açık olabilir; yalnızca bu uyarı kapanır.
+    final route = ModalRoute.of(context);
+    if (route != null) Navigator.of(context).removeRoute(route);
+  }
+
+  void _acknowledge() {
+    _answerCalls(ref, _child.id, AlertStatus.acknowledged);
+    _close();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final status = ref.watch(childStatusProvider(_child.id)).value;
+    final place = alertLocation(_alert, status);
+    return AlertDialog(
+      icon: Container(
+        width: 72,
+        height: 72,
+        alignment: Alignment.center,
+        decoration: const BoxDecoration(
+          color: AppColors.dangerSoft,
+          shape: BoxShape.circle,
+        ),
+        child: const Icon(Icons.sos_rounded, color: AppColors.danger, size: 40),
+      ),
+      title: Text('${_child.name} yardım istiyor'),
+      content: Text(
+        '${TimeFormat.hourMinute(_alert.createdAt)} · '
+        '${TimeFormat.ago(_alert.createdAt)}\n'
+        '${place == null ? 'Konum henüz gelmedi.' : 'Konum: ${TimeFormat.ago(place.at)}'}\n'
+        'Çocuğunuza gördüğünüzü bildirin; ekranında "Ailen geliyor" yazacak.',
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.bodyMedium,
+      ),
+      actionsOverflowDirection: VerticalDirection.down,
+      actions: [
+        FilledButton.icon(
+          style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
+          onPressed: _acknowledge,
+          icon: const Icon(Icons.directions_run_rounded),
+          label: const Text('Gördüm, geliyorum'),
+        ),
+        if (place != null) ...[
+          const SizedBox(height: AppSpacing.sm),
+          OutlinedButton.icon(
+            onPressed: () => openDirections(place.latitude, place.longitude),
+            icon: const Icon(Icons.directions_rounded),
+            label: const Text('Yol tarifi'),
+          ),
+        ],
+        const SizedBox(height: AppSpacing.sm),
+        OutlinedButton.icon(
+          onPressed: () {
+            ref.read(selectedChildIdProvider.notifier).select(_child.id);
+            final router = GoRouter.of(context);
+            _acknowledge();
+            router.go(Routes.parentWalkie);
+          },
+          icon: const Icon(Icons.mic_none_rounded),
+          label: const Text('Telsizle konuş'),
+        ),
+        if (place != null) ...[
+          const SizedBox(height: AppSpacing.xs),
+          TextButton.icon(
+            onPressed: () =>
+                openInMaps(place.latitude, place.longitude, _child.name),
+            icon: const Icon(Icons.map_outlined),
+            label: const Text('Haritada aç'),
+          ),
+        ],
+      ],
+    );
+  }
 }
 
 /// Ana sayfanın en üstünde, açık bir yardım çağrısı varken görünen kart.
@@ -168,8 +207,7 @@ class EmergencyBanner extends ConsumerWidget {
       child: AppCard(
         color: active ? AppColors.dangerSoft : AppColors.warningSoft,
         borderColor: active ? AppColors.danger : AppColors.warning,
-        onTap: () =>
-            showEmergencyDialog(context, ref, child: child, alert: alert),
+        onTap: () => showEmergencyDialog(context, child: child, alert: alert),
         child: Row(
           children: [
             Icon(
@@ -199,13 +237,8 @@ class EmergencyBanner extends ConsumerWidget {
             ),
             if (!active)
               TextButton(
-                onPressed: () => ref
-                    .read(communicationRepositoryProvider)
-                    .updateAlertStatus(
-                      child.id,
-                      alert.id,
-                      AlertStatus.cancelled,
-                    ),
+                onPressed: () =>
+                    _answerCalls(ref, child.id, AlertStatus.cancelled),
                 child: const Text('Kapat'),
               ),
           ],

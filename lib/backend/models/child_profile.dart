@@ -9,6 +9,7 @@ class ChildProfile {
     required this.avatar,
     required this.pairingCode,
     this.interests = const [],
+    this.helpPhone,
     this.settings = const ChildSettings(),
   });
 
@@ -29,6 +30,10 @@ class ChildProfile {
   /// İlgi alanları (ör. trenler, hayvanlar); içerik kişiselleştirmede kullanılır.
   final List<String> interests;
 
+  /// Çocuk Yardım'a basıp ebeveyne internetten ulaşamazsa aranacak numara
+  /// (E.164). Ebeveyn girer; çocuğun cihazı da okuyabilsin diye burada durur.
+  final String? helpPhone;
+
   final ChildSettings settings;
 
   ChildProfile copyWith({
@@ -36,6 +41,7 @@ class ChildProfile {
     int? age,
     String? avatar,
     List<String>? interests,
+    String? helpPhone,
     ChildSettings? settings,
   }) {
     return ChildProfile(
@@ -46,6 +52,7 @@ class ChildProfile {
       avatar: avatar ?? this.avatar,
       pairingCode: pairingCode,
       interests: interests ?? this.interests,
+      helpPhone: helpPhone ?? this.helpPhone,
       settings: settings ?? this.settings,
     );
   }
@@ -57,6 +64,7 @@ class ChildProfile {
     'avatar': avatar,
     'pairingCode': pairingCode,
     'interests': interests,
+    'helpPhone': helpPhone,
     'settings': settings.toMap(),
   };
 
@@ -69,6 +77,7 @@ class ChildProfile {
       avatar: map['avatar'] as String,
       pairingCode: map['pairingCode'] as String,
       interests: List<String>.from(map['interests'] as List? ?? const []),
+      helpPhone: map['helpPhone'] as String?,
       settings: ChildSettings.fromMap(
         Map<String, dynamic>.from(map['settings'] as Map? ?? const {}),
       ),

@@ -51,9 +51,21 @@ class _ChildWatcher extends ConsumerStatefulWidget {
 class _ChildWatcherState extends ConsumerState<_ChildWatcher> {
   final _shownAlerts = <String>{};
 
+  /// Son görüşte cevap bekleyen çağrılar.
+  var _waiting = <String>{};
+
   AlertNotifier get _notifier => ref.read(alertNotifierProvider);
 
   void _onAlerts(List<EmergencyAlert> alerts) {
+    // Ebeveyn bir çağrıyı ancak "geliyorum" dedikten sonra kapatabilir. Cevap
+    // beklerken kaybolan çağrıyı çocuk "Yanlışlıkla bastım" ile iptal etmiştir.
+    final open = {for (final alert in alerts) alert.id};
+    _waiting.difference(open).forEach(_onMistake);
+    _waiting = {
+      for (final alert in alerts)
+        if (alert.isActive) alert.id,
+    };
+
     for (final alert in alerts.where((a) => a.isActive)) {
       if (!_shownAlerts.add(alert.id)) continue;
       _notifier.notify(
@@ -64,11 +76,28 @@ class _ChildWatcherState extends ConsumerState<_ChildWatcher> {
       );
       // Dinleyici çizim sırasında tetiklenebilir; pencere bir sonraki karede açılır.
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          showEmergencyDialog(context, ref, child: widget.child, alert: alert);
+        // Çocuk bu arada iptal ettiyse uyarı hiç açılmaz.
+        if (mounted && _waiting.contains(alert.id)) {
+          showEmergencyDialog(context, child: widget.child, alert: alert);
         }
       });
     }
+  }
+
+  /// Aynı kimlikli bildirim "yardım istiyor" bildiriminin yerine geçer.
+  void _onMistake(String alertId) {
+    final title = '${widget.child.name} yanlışlıkla bastı';
+    _notifier.notify(
+      id: alertId.hashCode,
+      title: title,
+      body: 'Yardım çağrısını kendisi iptal etti.',
+    );
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        duration: const Duration(seconds: 10),
+        content: Text('$title. Yardım çağrısını kendisi iptal etti.'),
+      ),
+    );
   }
 
   bool _childOnWalkie = false;

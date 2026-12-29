@@ -112,9 +112,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.pair, builder: (_, _) => const PairingScreen()),
       ShellRoute(
         // Tüm çocuk ekranları ortak kabuğun içinde açılır: çocuk teması,
-        // ekran süresi, konum, alttaki Sakinleş / Yardım çubuğu.
+        // ekran süresi, konum, aile haberleri, alttaki Yardım çubuğu.
+        // Adres `uri`den alınır: `matchedLocation` geri dönüşte (pop) eski
+        // sayfada kalıyor ve mola ekranı ile şeritler yanlış karar veriyordu.
         builder: (_, state, child) =>
-            ChildShell(location: state.matchedLocation, child: child),
+            ChildShell(location: state.uri.path, child: child),
         routes: [
           GoRoute(
             path: Routes.childHome,

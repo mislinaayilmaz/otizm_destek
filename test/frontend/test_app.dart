@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:otizm_destek/backend/local/local_storage.dart';
 import 'package:otizm_destek/backend/models/child_settings.dart';
@@ -8,6 +9,7 @@ import 'package:otizm_destek/backend/services/biometric_service.dart';
 import 'package:otizm_destek/backend/services/listening_service.dart';
 import 'package:otizm_destek/backend/services/location_service.dart';
 import 'package:otizm_destek/backend/services/notification_service.dart';
+import 'package:otizm_destek/backend/services/phone_call_service.dart';
 import 'package:otizm_destek/backend/services/speech_service.dart';
 import 'package:otizm_destek/backend/services/voice_audio_service.dart';
 import 'package:otizm_destek/frontend/app.dart';
@@ -32,6 +34,7 @@ class TestDevice {
   final speech = DebugSpeechService();
   final notifier = FakeAlertNotifier();
   final player = FakeVoicePlayer();
+  final phone = FakePhoneCaller();
   final LocationService location;
 }
 
@@ -42,6 +45,7 @@ Future<(ProviderContainer, TestDevice)> pumpApp(
   Map<String, Object> prefs = const {},
   TestDevice? device,
   bool phoneSize = true,
+  List<Override> overrides = const [],
 }) async {
   SharedPreferences.setMockInitialValues(prefs);
   final storage = LocalStorage(await SharedPreferences.getInstance());
@@ -56,6 +60,8 @@ Future<(ProviderContainer, TestDevice)> pumpApp(
       voicePlayerProvider.overrideWithValue(fakes.player),
       alertNotifierProvider.overrideWithValue(fakes.notifier),
       locationServiceProvider.overrideWithValue(fakes.location),
+      phoneCallerProvider.overrideWithValue(fakes.phone),
+      ...overrides,
     ],
   );
   addTearDown(container.dispose);

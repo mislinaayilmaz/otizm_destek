@@ -1,3 +1,4 @@
+import 'package:otizm_destek/backend/models/activity_type.dart';
 import 'package:otizm_destek/backend/models/child_settings.dart';
 
 enum ScreenTimeStatus { allowed, limitReached, outsideAllowedHours }
@@ -6,6 +7,16 @@ enum ScreenTimeStatus { allowed, limitReached, outsideAllowedHours }
 ///
 /// Arayüzden bağımsız, saf bir fonksiyondur; bu sayede kolayca test edilir.
 abstract final class ScreenTimePolicy {
+  /// Süre dolsa da saat geçse de kapanmayan bölümler: çocuk ailesine
+  /// ulaşabilmeli, derdini anlatabilmeli, gününü görebilmeli ve
+  /// sakinleşebilmeli. Yardım zaten her zaman açıktır.
+  static const alwaysOpen = [
+    ActivityType.schedule,
+    ActivityType.communication,
+    ActivityType.walkie,
+    ActivityType.calm,
+  ];
+
   static ScreenTimeStatus evaluate({
     required ChildSettings settings,
     required DateTime now,

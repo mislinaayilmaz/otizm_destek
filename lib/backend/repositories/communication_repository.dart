@@ -26,6 +26,8 @@ abstract class CommunicationRepository {
 
   Stream<EmergencyAlert?> watchAlert(String childId, String alertId);
 
+  /// Çağrıyı oluşturur ve internet yokken de hemen döner; çağrının telefondan
+  /// çıkıp çıkmadığı [watchAlert] ile izlenir ([EmergencyAlert.sent]).
   Future<EmergencyAlert> raiseAlert(
     String childId, {
     double? latitude,

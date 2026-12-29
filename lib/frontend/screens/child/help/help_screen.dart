@@ -4,13 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:otizm_destek/backend/logic/credential_rules.dart';
+import 'package:otizm_destek/backend/logic/help_call_policy.dart';
 import 'package:otizm_destek/backend/models/models.dart';
-import 'package:otizm_destek/backend/repositories/child_repository.dart';
-import 'package:otizm_destek/backend/repositories/repository_providers.dart';
-import 'package:otizm_destek/backend/services/location_service.dart';
+import 'package:otizm_destek/backend/services/phone_call_service.dart';
 import 'package:otizm_destek/backend/services/speech_service.dart';
 import 'package:otizm_destek/backend/state/data_providers.dart';
-import 'package:otizm_destek/backend/state/pairing_controller.dart';
+import 'package:otizm_destek/backend/state/help_call_controller.dart';
 
 import 'package:otizm_destek/frontend/routes.dart';
 import 'package:otizm_destek/frontend/screens/child/widgets/child_widgets.dart';
@@ -19,8 +19,9 @@ import 'package:otizm_destek/frontend/theme/ui_constants.dart';
 
 /// Acil yardım: açıldığı anda ebeveynin telefonuna çağrı (konumla) gider.
 ///
-/// Çocuğa sakin bir dille haber verildiği söylenir; ebeveyn "geliyorum"
-/// dediğinde ekran değişir. Yanlışlıkla basıldıysa tek dokunuşla iptal edilir.
+/// Çocuğa sakin bir dille ne olduğu söylenir. İnternet yoksa veya cevap
+/// gecikirse "Aileni ara" çıkar; ebeveyn "geliyorum" dediğinde ekran değişir.
+/// Yanlışlıkla basıldıysa tek dokunuşla iptal edilir.
 class HelpScreen extends ConsumerStatefulWidget {
   const HelpScreen({super.key});
 
@@ -29,176 +30,242 @@ class HelpScreen extends ConsumerStatefulWidget {
 }
 
 class _HelpScreenState extends ConsumerState<HelpScreen> {
+  late final HelpCallController _calls = ref.read(helpCallControllerProvider);
+
   EmergencyAlert? _alert;
 
-  /// Aynı durum iki kez söylenmesin (çağrı oluşturulunca ve akış ilk değeri verince).
-  AlertStatus? _announced;
+  /// Bulunulan adımın bekleme süresi doldu mu? (bkz. [HelpCallPolicy.stage])
+  bool _late = false;
+  Timer? _wait;
+
+  /// Arama açılamadıysa numara ekrana yazılır.
+  bool _dialFailed = false;
+
+  /// Aynı durum iki kez söylenmesin.
+  HelpStage? _spoken;
+
+  HelpStage get _stage => HelpCallPolicy.stage(_alert, late: _late);
 
   @override
   void initState() {
     super.initState();
-    _raise();
+    _waitFor(HelpCallPolicy.sendTimeout);
+    _start();
   }
 
-  /// Çağrıya eklenecek konum en fazla bu kadar eski olabilir.
-  static const _maxLocationAge = Duration(minutes: 10);
+  @override
+  void dispose() {
+    _wait?.cancel();
+    super.dispose();
+  }
 
-  /// Çağrı konum ölçümünü beklemeden gider: GPS birkaç saniye sürebilir ve
-  /// ebeveynin haber alması gecikmemeli. Cihazın yakın zamanda bildiği bir
-  /// konum varsa çağrıya eklenir; taze ölçüm ardından anlık duruma yazılır ve
-  /// ebeveynin uyarısı ikisinden yeni olanı gösterir.
-  Future<void> _raise() async {
-    final childId = ref.read(pairedChildIdProvider);
-    if (childId == null) return;
-    // Ekran kapanınca `ref` kullanılamaz; arkadan çalışacak işler için önceden alınır.
-    final location = ref.read(locationServiceProvider);
-    final children = ref.read(childRepositoryProvider);
-
-    final last = await location.lastKnown().timeout(
-      const Duration(milliseconds: 500),
-      onTimeout: () => null,
+  Future<void> _start() async {
+    final alert = await _calls.start();
+    if (!mounted || alert == null) return;
+    // Daha önce başlamış bir çağrıya dönülmüş olabilir: beklenen süre sayılır.
+    final age = DateTime.now().difference(alert.createdAt);
+    _waitFor(
+      (alert.sent ? HelpCallPolicy.answerTimeout : HelpCallPolicy.sendTimeout) -
+          age,
     );
-    final recent = last != null && last.isNewerThan(_maxLocationAge)
-        ? last
-        : null;
-    final alert = await ref
-        .read(communicationRepositoryProvider)
-        .raiseAlert(
-          childId,
-          latitude: recent?.latitude,
-          longitude: recent?.longitude,
-        );
-    unawaited(_reportFreshLocation(location, children, childId));
-    if (!mounted) return;
+    _show(alert);
+    ref.listenManual(
+      alertProvider((childId: alert.childId, alertId: alert.id)),
+      (_, next) => next.whenData(_onUpdate),
+      fireImmediately: true,
+    );
+  }
+
+  void _onUpdate(EmergencyAlert? alert) {
+    // Ebeveyn gelip çağrıyı kapatınca ekran birden değişmesin.
+    if (alert == null || alert.status == AlertStatus.cancelled) return;
+    final justSent = alert.sent && !(_alert?.sent ?? false);
+    if (justSent) _waitFor(HelpCallPolicy.answerTimeout);
+    _show(alert);
+  }
+
+  void _show(EmergencyAlert alert) {
     setState(() => _alert = alert);
-    _announce(alert.status);
+    _speak();
   }
 
-  static Future<void> _reportFreshLocation(
-    LocationService location,
-    ChildRepository children,
-    String childId,
-  ) async {
-    final fix = await location.current();
-    if (fix == null) return;
-    await children.updateLocation(
-      childId,
-      fix.latitude,
-      fix.longitude,
-      accuracyM: fix.accuracyM,
-    );
+  void _waitFor(Duration time) {
+    _wait?.cancel();
+    _late = time <= Duration.zero;
+    if (_late) return;
+    _wait = Timer(time, () {
+      setState(() => _late = true);
+      _speak();
+    });
   }
 
-  /// Her durum değişikliğinde bir kez, yumuşak sesle söylenir.
-  void _announce(AlertStatus status) {
-    if (status == _announced) return;
-    _announced = status;
-    final (title, message) = _texts(status);
+  /// "Ailen geliyor" haberini her ekranda `ChildBanners` söyler.
+  void _speak() {
+    final stage = _stage;
+    if (stage == _spoken) return;
+    _spoken = stage;
+    if (stage == HelpStage.sending || stage == HelpStage.coming) return;
+    final (title, message) = _texts(stage, _phone);
     ref.read(speechServiceProvider).speak('$title $message');
   }
 
-  static (String, String) _texts(AlertStatus? status) => switch (status) {
-    null => ('Ailene haber veriyorum…', 'Biraz bekle.'),
-    AlertStatus.acknowledged => (
-      'Ailen geliyor! 💛',
-      'Mesajını gördüler ve yanına geliyorlar.',
-    ),
-    _ => (
-      'Ailene haber verdim.',
-      'Sakin ol, güvendesin. Birazdan seninle olacaklar. '
-          'Beklerken yavaşça nefes alabilirsin.',
-    ),
-  };
+  String? get _phone => ref.read(currentChildProvider).value?.helpPhone;
 
-  Future<void> _cancel() async {
-    final alert = _alert;
-    if (alert != null) {
-      await ref
-          .read(communicationRepositoryProvider)
-          .updateAlertStatus(alert.childId, alert.id, AlertStatus.cancelled);
-    }
-    if (mounted) context.go(Routes.childHome);
+  static (String, String) _texts(HelpStage stage, String? phone) =>
+      switch (stage) {
+        HelpStage.sending => ('Ailene haber veriyorum…', 'Biraz bekle.'),
+        HelpStage.unreachable => (
+          'Ailene henüz ulaşamadım.',
+          phone == null
+              ? 'Yanında bir büyük varsa ondan yardım iste. '
+                    'Haberin hazır, birazdan kendiliğinden gidecek.'
+              : 'Aileni arayabilirsin. '
+                    'Haberin hazır, birazdan kendiliğinden gidecek.',
+        ),
+        HelpStage.delivered => (
+          'Ailene haber verdim.',
+          'Sakin ol, güvendesin. Birazdan seninle olacaklar. '
+              'Beklerken yavaşça nefes alabilirsin.',
+        ),
+        HelpStage.unanswered => (
+          'Ailen haberi henüz görmedi.',
+          phone == null
+              ? 'Haberin onları bekliyor. '
+                    'Yanında bir büyük varsa ondan yardım iste.'
+              : 'Haberin onları bekliyor. İstersen aileni ara.',
+        ),
+        HelpStage.coming => (
+          'Ailen geliyor! 💛',
+          'Haberini gördüler ve yanına geliyorlar.',
+        ),
+      };
+
+  Future<void> _dial(String phone) async {
+    final ok = await ref.read(phoneCallerProvider).call(phone);
+    if (mounted) setState(() => _dialFailed = !ok);
+  }
+
+  void _cancel() {
+    _calls.cancel(_alert);
+    context.go(Routes.childHome);
   }
 
   @override
   Widget build(BuildContext context) {
-    final alert = _alert;
-    AlertStatus? status = alert?.status;
-    if (alert != null) {
-      final key = (childId: alert.childId, alertId: alert.id);
-      status = ref.watch(alertProvider(key)).value?.status ?? status;
-      ref.listen(alertProvider(key), (_, next) {
-        final now = next.value?.status;
-        if (now != null) _announce(now);
-      });
-    }
-    final acknowledged = status == AlertStatus.acknowledged;
-    final (title, message) = _texts(status);
+    final phone = ref.watch(currentChildProvider).value?.helpPhone;
+    final stage = _stage;
+    final coming = stage == HelpStage.coming;
+    final needsCall =
+        stage == HelpStage.unreachable || stage == HelpStage.unanswered;
+    final (title, message) = _texts(stage, phone);
+    final text = Theme.of(context).textTheme;
 
     return Scaffold(
-      backgroundColor: acknowledged
-          ? AppColors.mint
-          : AppColors.childBackground,
+      backgroundColor: coming ? AppColors.mint : AppColors.childBackground,
       body: SafeArea(
-        child: Padding(
-          padding: AppSpacing.page,
-          child: Column(
-            children: [
-              // Geri: ana ekrana döner; çağrı güvenlik için açık kalır
-              // (iptal yalnızca "Yanlışlıkla bastım" ile).
-              Align(
-                alignment: Alignment.centerLeft,
-                child: ChildRoundButton(
-                  icon: Icons.arrow_back_rounded,
-                  label: 'Geri',
-                  onTap: () => context.go(Routes.childHome),
+        // Küçük ekranda veya büyük yazıda sığmazsa kayar.
+        child: CustomScrollView(
+          slivers: [
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Padding(
+                padding: AppSpacing.page,
+                child: Column(
+                  children: [
+                    // Geri: ana ekrana döner; çağrı güvenlik için açık kalır
+                    // (iptal yalnızca "Yanlışlıkla bastım" ile).
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: ChildRoundButton(
+                        icon: Icons.arrow_back_rounded,
+                        label: 'Geri',
+                        onTap: () => context.go(Routes.childHome),
+                      ),
+                    ),
+                    const Spacer(),
+                    BulutCharacter(
+                      size: needsCall ? 140 : 200,
+                      face: coming ? BulutFace.happy : BulutFace.calm,
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                    Text(
+                      title,
+                      textAlign: TextAlign.center,
+                      style: text.headlineMedium,
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    Text(
+                      message,
+                      textAlign: TextAlign.center,
+                      style: text.bodyLarge,
+                    ),
+                    if (_dialFailed && needsCall && phone != null) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      Text(
+                        'Bu cihaz arama yapamıyor. Numarayı bir büyüğe '
+                        'göster:\n${CredentialRules.formatTrPhone(phone)}',
+                        textAlign: TextAlign.center,
+                        style: text.titleLarge,
+                      ),
+                    ],
+                    const Spacer(),
+                    const SizedBox(height: AppSpacing.lg),
+                    ..._buttons(
+                      coming: coming,
+                      phoneToCall: needsCall ? phone : null,
+                    ),
+                  ],
                 ),
               ),
-              const Spacer(),
-              BulutCharacter(
-                size: 200,
-                face: acknowledged ? BulutFace.happy : BulutFace.calm,
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              Text(
-                title,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.headlineMedium,
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Text(
-                message,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyLarge,
-              ),
-              const Spacer(),
-              if (acknowledged)
-                ChildButton(
-                  label: 'Ailemle konuş',
-                  icon: Icons.mic_rounded,
-                  color: AppColors.rose,
-                  onPressed: () =>
-                      context.go(Routes.childActivity(ActivityType.walkie)),
-                )
-              else
-                ChildButton(
-                  label: 'Birlikte nefes alalım',
-                  color: AppColors.aqua,
-                  onPressed: () =>
-                      context.go(Routes.childActivity(ActivityType.calm)),
-                ),
-              const SizedBox(height: AppSpacing.md),
-              ChildButton(
-                label: acknowledged ? 'Ana ekran' : 'Yanlışlıkla bastım',
-                secondary: true,
-                onPressed: acknowledged
-                    ? () => context.go(Routes.childHome)
-                    : _cancel,
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
+  }
+
+  /// Her durumda tek belirgin düğme vardır; ötekiler çerçeveli durur.
+  List<Widget> _buttons({required bool coming, required String? phoneToCall}) {
+    const gap = SizedBox(height: AppSpacing.md);
+    if (coming) {
+      return [
+        ChildButton(
+          label: 'Ailemle konuş',
+          icon: Icons.mic_rounded,
+          color: AppColors.rose,
+          onPressed: () =>
+              context.go(Routes.childActivity(ActivityType.walkie)),
+        ),
+        gap,
+        ChildButton(
+          label: 'Ana ekran',
+          secondary: true,
+          onPressed: () => context.go(Routes.childHome),
+        ),
+      ];
+    }
+    return [
+      if (phoneToCall != null) ...[
+        ChildButton(
+          label: 'Aileni ara',
+          icon: Icons.phone_rounded,
+          color: AppColors.mint,
+          onPressed: () => _dial(phoneToCall),
+        ),
+        gap,
+      ],
+      ChildButton(
+        label: 'Birlikte nefes alalım',
+        color: AppColors.aqua,
+        secondary: phoneToCall != null,
+        onPressed: () => context.go(Routes.childActivity(ActivityType.calm)),
+      ),
+      gap,
+      ChildButton(
+        label: 'Yanlışlıkla bastım',
+        secondary: true,
+        onPressed: _cancel,
+      ),
+    ];
   }
 }

@@ -15,6 +15,7 @@ import 'package:otizm_destek/frontend/widgets/widgets.dart';
 
 import 'widgets/child_status_line.dart';
 import 'widgets/emergency.dart';
+import 'widgets/help_phone.dart';
 import 'widgets/quick_action_tile.dart';
 
 /// Ebeveyn ana sayfası: seçili çocuğun canlı durumu ve en sık işlemler.
@@ -50,6 +51,10 @@ class ParentHomeScreen extends ConsumerWidget {
               _ChildHeroCard(child: selected!),
               const SizedBox(height: AppSpacing.md),
               _ChildModeSwitch(child: selected),
+              if (selected.helpPhone == null) ...[
+                const SizedBox(height: AppSpacing.md),
+                HelpPhoneReminder(child: selected),
+              ],
               const SectionHeader('Hızlı işlemler'),
               _QuickActions(child: selected),
               const SectionHeader('Bugün'),

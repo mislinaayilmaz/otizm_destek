@@ -18,6 +18,7 @@ class EmergencyAlert {
     required this.createdAt,
     this.latitude,
     this.longitude,
+    this.sent = true,
   });
 
   final String id;
@@ -29,16 +30,22 @@ class EmergencyAlert {
   final double? latitude;
   final double? longitude;
 
+  /// Çağrı bu telefondan çıktı mı? İnternet yokken `false` kalır; bağlantı
+  /// gelince çağrı kendiliğinden gider. Yalnızca çocuğun cihazında anlamlıdır,
+  /// belgede saklanmaz.
+  final bool sent;
+
   bool get isActive => status == AlertStatus.active;
   bool get hasLocation => latitude != null && longitude != null;
 
-  EmergencyAlert copyWith({AlertStatus? status}) => EmergencyAlert(
+  EmergencyAlert copyWith({AlertStatus? status, bool? sent}) => EmergencyAlert(
     id: id,
     childId: childId,
     status: status ?? this.status,
     createdAt: createdAt,
     latitude: latitude,
     longitude: longitude,
+    sent: sent ?? this.sent,
   );
 
   Map<String, dynamic> toMap() => {
@@ -52,8 +59,9 @@ class EmergencyAlert {
   factory EmergencyAlert.fromMap(
     String id,
     String childId,
-    Map<String, dynamic> map,
-  ) {
+    Map<String, dynamic> map, {
+    bool sent = true,
+  }) {
     return EmergencyAlert(
       id: id,
       childId: childId,
@@ -61,6 +69,7 @@ class EmergencyAlert {
       createdAt: DateTime.fromMillisecondsSinceEpoch(map['createdAt'] as int),
       latitude: (map['latitude'] as num?)?.toDouble(),
       longitude: (map['longitude'] as num?)?.toDouble(),
+      sent: sent,
     );
   }
 }

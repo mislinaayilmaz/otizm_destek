@@ -64,6 +64,10 @@ class FirestoreChildRepository implements ChildRepository {
   Future<void> updateSettings(String childId, ChildSettings settings) =>
       _refs.child(childId).update({'settings': settings.toMap()});
 
+  @override
+  Future<void> updateHelpPhone(String childId, String phone) =>
+      _refs.child(childId).update({'helpPhone': phone});
+
   /// Çocuk cihazı ebeveyn hesabıyla giriş yapmaz; anonim oturum açar ve
   /// `children/{id}/devices/{uid}` belgesine kendini kaydeder. Güvenlik
   /// kuralları bu belgeye bakarak cihaza yalnızca o çocuğun verisini açar.

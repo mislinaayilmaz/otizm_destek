@@ -22,37 +22,48 @@ class ChildMessage extends StatelessWidget {
   /// Genellikle [ChildButton]'lar; alt alta dizilir.
   final List<Widget> actions;
 
+  static const double _compactBelow = 360;
+
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(emoji, style: const TextStyle(fontSize: 96)),
-            const SizedBox(height: AppSpacing.lg),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: textTheme.headlineMedium,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Dar alanda resim küçülür; yazının altı kesilmesin.
+        final compact = constraints.maxHeight < _compactBelow;
+        return Center(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.symmetric(
+              horizontal: AppSpacing.xl,
+              vertical: compact ? AppSpacing.sm : AppSpacing.xl,
             ),
-            if (message != null) ...[
-              const SizedBox(height: AppSpacing.md),
-              Text(
-                message!,
-                textAlign: TextAlign.center,
-                style: textTheme.bodyLarge,
-              ),
-            ],
-            for (final action in actions) ...[
-              const SizedBox(height: AppSpacing.md),
-              action,
-            ],
-          ],
-        ),
-      ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(emoji, style: TextStyle(fontSize: compact ? 56 : 96)),
+                SizedBox(height: compact ? AppSpacing.sm : AppSpacing.lg),
+                Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: textTheme.headlineMedium,
+                ),
+                if (message != null) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  Text(
+                    message!,
+                    textAlign: TextAlign.center,
+                    style: textTheme.bodyLarge,
+                  ),
+                ],
+                for (final action in actions) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  action,
+                ],
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

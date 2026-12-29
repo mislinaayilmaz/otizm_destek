@@ -53,6 +53,14 @@ class MockChildRepository implements ChildRepository {
   }
 
   @override
+  Future<void> updateHelpPhone(String childId, String phone) async {
+    final child = _db.children[childId];
+    if (child == null) return;
+    _db.children[childId] = child.copyWith(helpPhone: phone);
+    _db.notifyChanged();
+  }
+
+  @override
   Future<String?> pairDevice(String code) async {
     for (final child in _db.children.values) {
       if (child.pairingCode == code.trim()) return child.id;

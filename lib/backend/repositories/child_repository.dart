@@ -16,6 +16,9 @@ abstract class ChildRepository {
 
   Future<void> updateSettings(String childId, ChildSettings settings);
 
+  /// İnternet yokken çocuğun arayacağı numara (E.164).
+  Future<void> updateHelpPhone(String childId, String phone);
+
   /// Bu cihazı eşleştirme koduna ait çocuğa bağlar.
   ///
   /// Başarılıysa çocuğun kimliğini, kod yanlışsa `null` döner.

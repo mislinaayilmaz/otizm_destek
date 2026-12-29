@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:otizm_destek/backend/models/location_access.dart';
+import 'package:otizm_destek/backend/local/local_storage.dart';
+import 'package:otizm_destek/backend/models/models.dart';
+import 'package:otizm_destek/backend/repositories/repository_providers.dart';
 import 'package:otizm_destek/backend/services/location_service.dart';
 
 import '../test/frontend/test_app.dart';
@@ -45,7 +47,19 @@ void main() {
     // Konum gerçek servisten gelir: simülatöre verilen konum çocuk modunda yazılır.
     final device = TestDevice(location: DeviceLocationService())
       ..biometric.available = false;
-    await pumpApp(tester, device: device, phoneSize: false);
+    final (container, _) = await pumpApp(
+      tester,
+      device: device,
+      phoneSize: false,
+    );
+    // Ebeveynin veya çocuğun başka telefondan verdiği cevap.
+    Future<void> answerCall(AlertStatus status) => container
+        .read(communicationRepositoryProvider)
+        .updateAlertStatus(
+          'child_demo',
+          container.read(mockDatabaseProvider).alerts['child_demo']!.last.id,
+          status,
+        );
 
     // --- Ebeveyn ---
     await shot(tester, '01_mod_secimi');
@@ -163,13 +177,39 @@ void main() {
     // Sakinleşme ekranına yardım ekranındaki öneriden gidilir.
     await tapText(tester, 'Birlikte nefes alalım', ms: 2500);
     await shot(tester, '27_sakinles');
+    // Ebeveyn cevap verince haber her çocuk ekranında görünür.
+    await answerCall(AlertStatus.acknowledged);
+    await settle(tester);
+    await shot(tester, '27a_sakinles_ailen_geliyor');
+    await childBack(tester);
+    await shot(tester, '27b_ana_ailen_geliyor');
+    await openSection(tester, 'Telsiz');
+    await shot(tester, '27d_telsiz_ailen_geliyor');
+    await childBack(tester);
+    await answerCall(AlertStatus.cancelled);
+    await settle(tester);
+
+    // Süre dolunca mola ekranı; Yardım yine çağrı gönderir.
+    await container
+        .read(localStorageProvider)
+        .setUsedMinutesOn(DateTime.now(), 15);
+    await container
+        .read(childRepositoryProvider)
+        .updateSettings(
+          'child_demo',
+          const ChildSettings(
+            allowedFromHour: 0,
+            allowedToHour: 24,
+            dailyLimitMinutes: 15,
+          ),
+        );
+    await settle(tester);
+    await shot(tester, '27c_mola');
+    await tapText(tester, 'Yardım', ms: 1500);
 
     // --- Ebeveyne geri dön: Face ID ile, açık yardım çağrısı ekrana düşer ---
     await childBack(tester);
     device.biometric.available = true;
-    // Ana ekran önceki adımlardan aşağı kaydırılmış kalır; "Ebeveyn" en üstte.
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, 1500));
-    await settle(tester);
     await tapText(tester, 'Ebeveyn', ms: 2500);
     await shot(tester, '28_ebeveyn_acil_uyari');
 

@@ -15,6 +15,7 @@ import 'package:otizm_destek/frontend/theme/app_colors.dart';
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
 import 'package:otizm_destek/frontend/widgets/widgets.dart';
 
+import 'widgets/help_phone.dart';
 import 'widgets/parent_tab_header.dart';
 
 class ParentSettingsScreen extends ConsumerStatefulWidget {
@@ -104,6 +105,10 @@ class _ParentSettingsScreenState extends ConsumerState<ParentSettingsScreen> {
               onTap: () => context.push(Routes.parentProfile),
             ),
           ),
+          if (child != null) ...[
+            const SectionHeader('Yardım'),
+            _Group(children: [HelpPhoneTile(child: child)]),
+          ],
           const SectionHeader('Güvenlik'),
           _Group(
             children: [

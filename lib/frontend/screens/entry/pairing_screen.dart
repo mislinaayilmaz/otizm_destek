@@ -13,6 +13,7 @@ import 'package:otizm_destek/backend/state/pairing_controller.dart';
 import 'package:otizm_destek/backend/utils/app_exception.dart';
 
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
+import 'package:otizm_destek/frontend/utils/strings.dart';
 import 'package:otizm_destek/frontend/widgets/widgets.dart';
 
 /// Çocuğun telefonunu bir çocuk profiline bağlar: kod girilir, sonra ebeveyn
@@ -112,7 +113,9 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
         title: const Text('Cihazı Eşleştir'),
         leading: BackButton(
           onPressed: () => request == null
-              ? ref.read(deviceModeProvider.notifier).select(DeviceMode.parent)
+              ? ref
+                    .read(deviceModeProvider.notifier)
+                    .select(DeviceMode.choosing)
               : _cancel(request),
         ),
       ),
@@ -149,6 +152,12 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
       label: 'Eşleştir',
       loading: _loading,
       onPressed: _isComplete ? _submit : null,
+    ),
+    const SizedBox(height: AppSpacing.lg),
+    Text(
+      context.strings.onePhoneHint,
+      textAlign: TextAlign.center,
+      style: Theme.of(context).textTheme.bodyMedium,
     ),
     if (!AppConfig.usesFirebase) ...[
       const SizedBox(height: AppSpacing.lg),

@@ -55,10 +55,15 @@ class TestDevice {
 
 /// Uygulamayı demo verisiyle açar. Ekran süresi kısıtı testin saatinden
 /// bağımsız olsun diye demo çocuğun kullanım saatleri 0–24 yapılır.
+///
+/// [signedIn]: ebeveynin oturumu önceki açılıştan açık kalmış olsun.
+/// [choice]: ilk ekranda dokunulacak kart ("Çocuk" veya "Ebeveyn").
 Future<(ProviderContainer, TestDevice)> pumpApp(
   WidgetTester tester, {
   Map<String, Object> prefs = const {},
   TestDevice? device,
+  bool signedIn = false,
+  String? choice,
   bool phoneSize = true,
   List<Override> overrides = const [],
 }) async {
@@ -87,6 +92,11 @@ Future<(ProviderContainer, TestDevice)> pumpApp(
         'child_demo',
         const ChildSettings(allowedFromHour: 0, allowedToHour: 24),
       );
+  if (signedIn) {
+    await container
+        .read(authRepositoryProvider)
+        .signIn(email: 'demo@otizm.app', password: '123456');
+  }
 
   // Telefon boyutunda çiz (iPhone 16/17 Pro: 402 × 874 nokta).
   // Simülatörde çalışan ekran turunda gerçek ekran boyutu kullanılır.
@@ -103,11 +113,21 @@ Future<(ProviderContainer, TestDevice)> pumpApp(
     ),
   );
   await tester.pumpAndSettle();
+  if (choice != null) await choose(tester, choice);
   return (container, fakes);
+}
+
+/// İlk ekranda "Çocuk" veya "Ebeveyn" kartına dokunur.
+Future<void> choose(WidgetTester tester, String who) async {
+  await tester.tap(find.text(who));
+  await tester.pumpAndSettle();
 }
 
 /// Demo ebeveyn hesabıyla giriş yapar (kilit ekranına kadar).
 Future<void> signInAsDemoParent(WidgetTester tester) async {
+  if (find.text('Kim kullanacak?').evaluate().isNotEmpty) {
+    await choose(tester, 'Ebeveyn');
+  }
   await tester.enterText(find.byType(TextField).at(0), 'demo@otizm.app');
   await tester.enterText(find.byType(TextField).at(1), '123456');
   await tester.tap(find.text('Giriş yap'));

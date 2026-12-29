@@ -7,7 +7,7 @@ import 'device_mode_controller.dart';
 /// Ebeveyn alanının bu oturumda açılıp açılmadığı.
 ///
 /// Uygulama her açıldığında kilitli başlar. Şifreyle giriş yapılsa bile
-/// ebeveyn alanına girmek için ayrıca Face ID (veya PIN) gerekir. Cihaz ebeveyn
+/// ebeveyn alanına girmek için ayrıca Face ID (veya PIN) gerekir. Ebeveyn
 /// modundan çıkınca da kendiliğinden kilitlenir.
 class ParentLockController extends Notifier<bool> {
   @override

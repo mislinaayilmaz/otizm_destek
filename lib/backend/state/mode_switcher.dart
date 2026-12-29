@@ -9,7 +9,7 @@ import 'device_mode_controller.dart';
 import 'pairing_controller.dart';
 import 'parent_lock_controller.dart';
 
-/// Telefonun rolünü değiştiren işlemler: ebeveyn ↔ çocuk modu, cihaz türü, çıkış.
+/// Telefonu kimin kullandığını değiştiren işlemler: ebeveyn ↔ çocuk modu, çıkış.
 class ModeSwitcher {
   ModeSwitcher(this._ref);
 
@@ -28,14 +28,14 @@ class ModeSwitcher {
     await _ref
         .read(pairedChildIdProvider.notifier)
         .useChildOnThisDevice(childId);
-    await _ref.read(deviceModeProvider.notifier).select(DeviceMode.child);
+    _ref.read(deviceModeProvider.notifier).select(DeviceMode.child);
   }
 
   /// Telefonu çocuğun kendi telefonu yapar: eski eşleşme silinir, yeni kod
   /// istenir.
   Future<void> makeChildPhone() async {
     await _ref.read(pairedChildIdProvider.notifier).unpair();
-    await _ref.read(deviceModeProvider.notifier).select(DeviceMode.child);
+    _ref.read(deviceModeProvider.notifier).select(DeviceMode.child);
   }
 
   /// Hesaptan çıkar. Bu telefondaki çocuk eşleşmesi de silinir; yoksa çocuk
@@ -47,9 +47,9 @@ class ModeSwitcher {
   }
 
   /// Çağıran, ebeveyni önceden doğrulamış olmalıdır (Face ID veya PIN).
-  Future<void> switchToParent() async {
+  void switchToParent() {
     _ref.read(parentUnlockedProvider.notifier).unlock();
-    await _ref.read(deviceModeProvider.notifier).select(DeviceMode.parent);
+    _ref.read(deviceModeProvider.notifier).select(DeviceMode.parent);
   }
 }
 

@@ -124,7 +124,7 @@ void main() {
       twoPhones(container);
       final repo = container.read(childRepositoryProvider);
       final code = await repo.createPairingCode('child_demo');
-      await tester.tap(find.text('Bu telefonu çocuğum kullanacak'));
+      await tester.tap(find.text('Çocuk'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), code.code);
       await tester.pump();
@@ -177,11 +177,8 @@ void main() {
     ) async {
       final (container, _) = await pumpApp(
         tester,
-        prefs: {
-          'device_mode': 'child',
-          'paired_child_id': 'child_demo',
-          'location_setup': 'done',
-        },
+        choice: 'Çocuk',
+        prefs: {'paired_child_id': 'child_demo', 'location_setup': 'done'},
       );
       expect(find.text('Bugün nasıl hissediyorsun?'), findsOneWidget);
       await container

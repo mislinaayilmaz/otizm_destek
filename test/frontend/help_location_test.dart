@@ -8,11 +8,7 @@ import 'package:otizm_destek/backend/services/location_service.dart';
 import '../support/fake_services.dart';
 import 'test_app.dart';
 
-const _childPrefs = {
-  'device_mode': 'child',
-  'paired_child_id': 'child_demo',
-  'location_setup': 'done',
-};
+const _childPrefs = {'paired_child_id': 'child_demo', 'location_setup': 'done'};
 
 LocationFix _fix(double lat, double lng, {Duration ago = Duration.zero}) =>
     LocationFix(
@@ -34,6 +30,7 @@ void main() {
         final (container, _) = await pumpApp(
           tester,
           prefs: _childPrefs,
+          choice: 'Çocuk',
           device: TestDevice(location: gps),
         );
         final db = container.read(mockDatabaseProvider);
@@ -67,6 +64,7 @@ void main() {
       final (container, _) = await pumpApp(
         tester,
         prefs: _childPrefs,
+        choice: 'Çocuk',
         device: TestDevice(location: gps),
       );
 
@@ -89,6 +87,7 @@ void main() {
       final (container, _) = await pumpApp(
         tester,
         prefs: _childPrefs,
+        choice: 'Çocuk',
         device: TestDevice(location: gps),
       );
 

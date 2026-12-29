@@ -4,13 +4,8 @@ import 'package:otizm_destek/backend/repositories/repository_providers.dart';
 
 import 'test_app.dart';
 
-const sharedPhone = {
-  'device_mode': 'child',
-  'paired_child_id': 'child_demo',
-  'shared_phone': true,
-};
+const sharedPhone = {'paired_child_id': 'child_demo', 'shared_phone': true};
 const childOwnPhone = {
-  'device_mode': 'child',
   'paired_child_id': 'child_demo',
   'location_setup': 'done',
 };
@@ -101,7 +96,11 @@ void main() {
   testWidgets('çocuğun kendi telefonunda Face ID çocuk modundan çıkarmaz', (
     tester,
   ) async {
-    final (_, device) = await pumpApp(tester, prefs: childOwnPhone);
+    final (_, device) = await pumpApp(
+      tester,
+      prefs: childOwnPhone,
+      choice: 'Çocuk',
+    );
     await tester.tap(find.text('Ebeveyn'));
     await tester.pumpAndSettle();
     expect(device.biometric.attempts, 0, reason: 'yüz çocuğunki olabilir');
@@ -112,7 +111,11 @@ void main() {
   testWidgets('ebeveyn hesabı açık kalsa da çocuğun telefonunda PIN istenir', (
     tester,
   ) async {
-    final (container, device) = await pumpApp(tester, prefs: childOwnPhone);
+    final (container, device) = await pumpApp(
+      tester,
+      prefs: childOwnPhone,
+      choice: 'Çocuk',
+    );
     await container
         .read(authRepositoryProvider)
         .signIn(email: 'demo@otizm.app', password: '123456');
@@ -126,7 +129,7 @@ void main() {
   testWidgets('çocuğun telefonunda PIN unutulursa ebeveyn hesabı sorulur', (
     tester,
   ) async {
-    await pumpApp(tester, prefs: childOwnPhone);
+    await pumpApp(tester, prefs: childOwnPhone, choice: 'Çocuk');
     await tester.tap(find.text('Ebeveyn'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('PIN\'imi unuttum'));
@@ -147,11 +150,13 @@ void main() {
   testWidgets('aynı telefonda çocuk modundan Face ID ile çıkılır', (
     tester,
   ) async {
-    final (container, device) = await pumpApp(tester, prefs: sharedPhone);
-    await container
-        .read(authRepositoryProvider)
-        .signIn(email: 'demo@otizm.app', password: '123456');
-    await tester.pumpAndSettle();
+    final (_, device) = await pumpApp(
+      tester,
+      prefs: sharedPhone,
+      signedIn: true,
+      choice: 'Çocuk',
+    );
+    expect(find.text('Bugün nasıl hissediyorsun?'), findsOneWidget);
     await tester.tap(find.text('Ebeveyn'));
     await tester.pumpAndSettle();
     expect(device.biometric.attempts, 1);
@@ -162,7 +167,7 @@ void main() {
     tester,
   ) async {
     final (_, device) = await pumpApp(tester);
-    await tester.tap(find.text('Bu telefonu çocuğum kullanacak'));
+    await tester.tap(find.text('Çocuk'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), '123456');
     await tester.pump();

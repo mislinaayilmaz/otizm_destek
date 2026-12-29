@@ -99,7 +99,7 @@ backend/
 ├── repositories/    Soyut sözleşmeler + hangi uygulamanın kullanılacağı
 ├── mock/            Bellek içi demo uygulaması
 ├── firebase/        Firebase Auth + Firestore uygulaması
-├── local/           Yalnızca bu cihaza ait ayarlar (mod, eşleşme, Face ID tercihi, süre, dil)
+├── local/           Yalnızca bu cihaza ait ayarlar (eşleşme, Face ID tercihi, süre, dil)
 ├── state/           Riverpod: oturum, ebeveyn kilidi, mod geçişi, konum gönderme, canlı veri akışları
 ├── logic/           Saf kurallar (testli):
 │   ├── companion_brain.dart   Bulut'un sohbet kuralları ve nefes egzersizi
@@ -120,7 +120,7 @@ frontend/
 ├── widgets/         İki modun ortak bileşenleri (widgets.dart hepsini dışa verir), telsiz ve sesli mesaj
 ├── utils/           Zaman biçimlendirme, haritada açma ve yol tarifi
 └── screens/
-    ├── entry/       Giriş (ilk ekran), kayıt, şifre sıfırlama, çocuk cihazını eşleştirme
+    ├── entry/       Çocuk / ebeveyn seçimi (ilk ekran), giriş, kayıt, şifre sıfırlama, eşleştirme
     ├── parent/      Kabuk (alt menü), kilit, telsiz, raporlar, kısıtlamalar, program, çocuk ekle
     │   ├── home/         Ana sayfa
     │   ├── location/     Konum sekmesi ve paylaşım durumunun anlatımı
@@ -168,12 +168,16 @@ Eski ekranların metinleri henüz yalnızca Türkçe olduğu için dil seçimi A
 
 ### Yönlendirme
 
-[router.dart](lib/frontend/router.dart) cihaz moduna göre kullanıcının nerede olabileceğine karar verir:
+Uygulama her açıldığında "Çocuk mu, ebeveyn mi?" diye sorar; seçim saklanmaz. Çocuk doğrudan
+girer: kendi telefonunda eşleşmeyle, ebeveynin telefonunda onun açık oturumuyla. Ebeveyn bir kez
+giriş yaptıktan sonra Face ID veya PIN yeter; çocuğun kendi telefonunda yalnızca PIN geçer.
+[router.dart](lib/frontend/router.dart) seçime göre kullanıcının nerede olabileceğine karar verir:
 
-| Cihaz modu | Koşul | Gidilen yer |
+| Seçim | Koşul | Gidilen yer |
 | --- | --- | --- |
-| Ebeveyn (ilk açılış) | Giriş yok | `/login`: e-posta + şifre, telefon + SMS kodu, kayıt, şifre yenileme; çocuğun telefonu da buradan eşleştirilir |
-| Ebeveyn | Giriş var, kilitli | `/parent-lock` (Face ID / PIN) |
+| Henüz yok (her açılış) | | `/welcome` |
+| Ebeveyn | Giriş yok | `/login`: e-posta + şifre, telefon + SMS kodu, kayıt, şifre yenileme |
+| Ebeveyn | Giriş var, kilitli | `/parent-lock` (Face ID / PIN; ikisi de yoksa yeniden giriş, oturum kapanmaz) |
 | Ebeveyn | Kilit açık | `/parent`, `/parent/location`, `/parent/walkie`, `/parent/settings` |
 | Çocuk | Eşleşme yok | `/pair` |
 | Çocuk | Eşleşmiş | `/child/...` |

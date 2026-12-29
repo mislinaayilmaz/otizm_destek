@@ -21,7 +21,7 @@ Future<bool> verifyParent(
 }) async {
   final biometric = ref.read(biometricAuthProvider);
   final storage = ref.read(localStorageProvider);
-  if (storage.sharedPhone &&
+  if (!storage.isChildsOwnPhone &&
       storage.biometricEnabled &&
       await biometric.isAvailable() &&
       await biometric.authenticate(reason)) {

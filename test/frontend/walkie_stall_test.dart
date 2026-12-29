@@ -45,7 +45,6 @@ class _StuckWalkie implements WalkieService, WalkieLink {
 
 void main() {
   const childDevice = {
-    'device_mode': 'child',
     'paired_child_id': 'child_demo',
     'location_setup': 'done',
   };
@@ -57,6 +56,7 @@ void main() {
     await pumpApp(
       tester,
       prefs: childDevice,
+      choice: 'Çocuk',
       overrides: [walkieServiceProvider.overrideWithValue(walkie)],
     );
     await openSection(tester, 'Telsiz');

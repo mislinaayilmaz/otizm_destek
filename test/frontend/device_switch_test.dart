@@ -71,6 +71,7 @@ void main() {
 
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
+      await choose(tester, 'Ebeveyn');
       expect(device.biometric.attempts, 2, reason: 'kimlik yeniden sorulmalı');
     },
   );

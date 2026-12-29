@@ -146,6 +146,78 @@ abstract class AppStrings {
   /// **'Bilgiler alınamadı. İnternet bağlantınızı kontrol edin.'**
   String get loadFailed;
 
+  /// No description provided for @whoWillUse.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kim kullanacak?'**
+  String get whoWillUse;
+
+  /// No description provided for @child.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çocuk'**
+  String get child;
+
+  /// No description provided for @childCardDetail.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyunlar, kartlar ve Yardım'**
+  String get childCardDetail;
+
+  /// No description provided for @parent.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ebeveyn'**
+  String get parent;
+
+  /// No description provided for @parentCardSignIn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Giriş yapın veya hesap oluşturun'**
+  String get parentCardSignIn;
+
+  /// No description provided for @parentCardUnlock.
+  ///
+  /// In tr, this message translates to:
+  /// **'Face ID veya PIN ile açılır'**
+  String get parentCardUnlock;
+
+  /// No description provided for @parentCardPin.
+  ///
+  /// In tr, this message translates to:
+  /// **'PIN ile açılır'**
+  String get parentCardPin;
+
+  /// No description provided for @whichChild.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hangi çocuk kullanacak?'**
+  String get whichChild;
+
+  /// No description provided for @childNeedsParent.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önce ebeveyn giriş yapmalı. Ebeveyn bölümünü seçip giriş yapın.'**
+  String get childNeedsParent;
+
+  /// No description provided for @noChildYet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz çocuk eklenmemiş. Ebeveyn bölümünü seçip çocuğunuzu ekleyin.'**
+  String get noChildYet;
+
+  /// No description provided for @onePhoneHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tek telefon kullanıyorsanız kod gerekmez: geri dönüp Ebeveyn bölümünden giriş yapın.'**
+  String get onePhoneHint;
+
+  /// No description provided for @usePassword.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şifreyle gir'**
+  String get usePassword;
+
   /// No description provided for @accountField.
   ///
   /// In tr, this message translates to:
@@ -175,12 +247,6 @@ abstract class AppStrings {
   /// In tr, this message translates to:
   /// **'Güvenliğiniz için yeniden giriş yapın. Ardından bu telefon için bir PIN belirleyeceksiniz.'**
   String get signInAgain;
-
-  /// No description provided for @childWillUsePhone.
-  ///
-  /// In tr, this message translates to:
-  /// **'Bu telefonu çocuğum kullanacak'**
-  String get childWillUsePhone;
 
   /// No description provided for @passwordMissing.
   ///

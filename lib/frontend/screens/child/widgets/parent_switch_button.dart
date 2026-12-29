@@ -17,7 +17,7 @@ class ParentSwitchButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     Future<void> open() async {
       if (await verifyParent(context, ref)) {
-        await ref.read(modeSwitcherProvider).switchToParent();
+        ref.read(modeSwitcherProvider).switchToParent();
       }
     }
 

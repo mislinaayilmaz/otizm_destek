@@ -30,11 +30,8 @@ void main() {
   ) async {
     await pumpApp(
       tester,
-      prefs: {
-        'device_mode': 'child',
-        'paired_child_id': 'child_demo',
-        'location_setup': 'done',
-      },
+      choice: 'Çocuk',
+      prefs: {'paired_child_id': 'child_demo', 'location_setup': 'done'},
       device: TestDevice(ears: _UnsupportedEars()),
     );
     await openSection(tester, 'Konuşalım');

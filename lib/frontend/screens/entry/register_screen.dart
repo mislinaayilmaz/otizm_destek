@@ -33,11 +33,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
     if (_name.text.trim().isEmpty) {
       return showError('Lütfen adınızı yazın.');
     }
-    await submit(
+    final registered = await submit(
       () => ref
           .read(authControllerProvider.notifier)
           .register(_name.text, _email.text, _password.text),
     );
+    if (registered && mounted) context.go(Routes.parentLock);
   }
 
   @override

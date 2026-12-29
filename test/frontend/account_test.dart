@@ -24,7 +24,7 @@ void main() {
   testWidgets('şifremi unuttum: e-postaya kod gelir, yeni şifreyle girilir', (
     tester,
   ) async {
-    final (container, device) = await pumpApp(tester);
+    final (container, device) = await pumpApp(tester, choice: 'Ebeveyn');
     await tester.tap(find.text('Şifremi unuttum'));
     await tester.pumpAndSettle();
 
@@ -66,7 +66,7 @@ void main() {
   });
 
   testWidgets('yanlış kod kabul edilmez', (tester) async {
-    final (container, _) = await pumpApp(tester);
+    final (container, _) = await pumpApp(tester, choice: 'Ebeveyn');
     await tester.tap(find.text('Şifremi unuttum'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'demo@otizm.app');
@@ -122,7 +122,7 @@ void main() {
   testWidgets('şifremi unuttum: doğrulanmış telefona SMS kodu gelir', (
     tester,
   ) async {
-    final (container, _) = await pumpApp(tester);
+    final (container, _) = await pumpApp(tester, choice: 'Ebeveyn');
     final db = container.read(mockDatabaseProvider);
     db.parents['parent_demo'] = db.parents['parent_demo']!.copyWith(
       phone: '+905551234567',
@@ -153,7 +153,7 @@ void main() {
   testWidgets('kayıtlı olmayan numaraya kod gitmez ama ekran aynı görünür', (
     tester,
   ) async {
-    final (container, _) = await pumpApp(tester);
+    final (container, _) = await pumpApp(tester, choice: 'Ebeveyn');
     await tester.tap(find.text('Şifremi unuttum'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), '0532 000 00 00');

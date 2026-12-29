@@ -12,11 +12,7 @@ import 'package:video_player_platform_interface/video_player_platform_interface.
 
 import 'test_app.dart';
 
-const childDevice = {
-  'device_mode': 'child',
-  'paired_child_id': 'child_demo',
-  'location_setup': 'done',
-};
+const childDevice = {'paired_child_id': 'child_demo', 'location_setup': 'done'};
 
 /// Videoyu gerçekten açmadan ses düzeyini ve oynatmayı kaydeder.
 class _FakeVideoPlatform extends VideoPlayerPlatform {
@@ -81,7 +77,11 @@ void main() {
     testWidgets('adresle bile açılmaz, çocuk ana sayfaya dönebilir', (
       tester,
     ) async {
-      final (container, _) = await pumpApp(tester, prefs: childDevice);
+      final (container, _) = await pumpApp(
+        tester,
+        prefs: childDevice,
+        choice: 'Çocuk',
+      );
       await setUpChild(tester, container, closed: {ActivityType.games});
       container
           .read(routerProvider)
@@ -97,7 +97,11 @@ void main() {
     });
 
     testWidgets('Bulut kapalı bölümü önermez', (tester) async {
-      final (container, _) = await pumpApp(tester, prefs: childDevice);
+      final (container, _) = await pumpApp(
+        tester,
+        prefs: childDevice,
+        choice: 'Çocuk',
+      );
       await setUpChild(
         tester,
         container,
@@ -113,7 +117,11 @@ void main() {
     testWidgets(
       'Konuşalım kapalıyken duygu seçmek sohbeti açmaz ama kaydeder',
       (tester) async {
-        final (container, _) = await pumpApp(tester, prefs: childDevice);
+        final (container, _) = await pumpApp(
+          tester,
+          prefs: childDevice,
+          choice: 'Çocuk',
+        );
         await setUpChild(tester, container, closed: {ActivityType.companion});
         final before =
             container
@@ -142,7 +150,11 @@ void main() {
     testWidgets('Telsiz kapalı olsa da aileye ulaşma yolu açık kalır', (
       tester,
     ) async {
-      final (container, _) = await pumpApp(tester, prefs: childDevice);
+      final (container, _) = await pumpApp(
+        tester,
+        prefs: childDevice,
+        choice: 'Çocuk',
+      );
       await setUpChild(tester, container, closed: {ActivityType.walkie});
       expect(find.textContaining('Telsiz'), findsNothing);
       // Yardım ekranındaki "Ailemle konuş" ve aile çağırınca çıkan şerit
@@ -158,7 +170,11 @@ void main() {
 
   group('süre', () {
     testWidgets('kardeşlerin süresi ayrı sayılır', (tester) async {
-      final (container, _) = await pumpApp(tester, prefs: childDevice);
+      final (container, _) = await pumpApp(
+        tester,
+        prefs: childDevice,
+        choice: 'Çocuk',
+      );
       final repo = container.read(childRepositoryProvider);
       final sibling = await repo.addChild(
         parentId: 'parent_demo',
@@ -187,7 +203,11 @@ void main() {
     testWidgets('yalnızca oyun, video ve sohbet süresi sayılır', (
       tester,
     ) async {
-      final (container, _) = await pumpApp(tester, prefs: childDevice);
+      final (container, _) = await pumpApp(
+        tester,
+        prefs: childDevice,
+        choice: 'Çocuk',
+      );
       final storage = container.read(localStorageProvider);
       int used() => storage.usedMinutesOn('child_demo', DateTime.now());
 
@@ -214,7 +234,11 @@ void main() {
 
   group('"Sesler" kapalıyken', () {
     testWidgets('Bulut ve yönergeler susar', (tester) async {
-      final (container, device) = await pumpApp(tester, prefs: childDevice);
+      final (container, device) = await pumpApp(
+        tester,
+        prefs: childDevice,
+        choice: 'Çocuk',
+      );
       await setUpChild(tester, container, sound: false);
       await tester.tap(find.text('Mutlu'));
       await tester.pumpAndSettle();
@@ -225,7 +249,11 @@ void main() {
     testWidgets('video sessiz oynar', (tester) async {
       final player = _FakeVideoPlatform();
       VideoPlayerPlatform.instance = player;
-      final (container, _) = await pumpApp(tester, prefs: childDevice);
+      final (container, _) = await pumpApp(
+        tester,
+        prefs: childDevice,
+        choice: 'Çocuk',
+      );
       final route = Routes.video(videoCatalog.first.id);
 
       container.read(routerProvider).go(route);
@@ -244,7 +272,11 @@ void main() {
     testWidgets('Kartlar konuşmaya devam eder: çocuğun kendi sesidir', (
       tester,
     ) async {
-      final (container, device) = await pumpApp(tester, prefs: childDevice);
+      final (container, device) = await pumpApp(
+        tester,
+        prefs: childDevice,
+        choice: 'Çocuk',
+      );
       await setUpChild(tester, container, sound: false);
       container
           .read(routerProvider)

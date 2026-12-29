@@ -35,6 +35,45 @@ class AppStringsTr extends AppStrings {
       'Bilgiler alınamadı. İnternet bağlantınızı kontrol edin.';
 
   @override
+  String get whoWillUse => 'Kim kullanacak?';
+
+  @override
+  String get child => 'Çocuk';
+
+  @override
+  String get childCardDetail => 'Oyunlar, kartlar ve Yardım';
+
+  @override
+  String get parent => 'Ebeveyn';
+
+  @override
+  String get parentCardSignIn => 'Giriş yapın veya hesap oluşturun';
+
+  @override
+  String get parentCardUnlock => 'Face ID veya PIN ile açılır';
+
+  @override
+  String get parentCardPin => 'PIN ile açılır';
+
+  @override
+  String get whichChild => 'Hangi çocuk kullanacak?';
+
+  @override
+  String get childNeedsParent =>
+      'Önce ebeveyn giriş yapmalı. Ebeveyn bölümünü seçip giriş yapın.';
+
+  @override
+  String get noChildYet =>
+      'Henüz çocuk eklenmemiş. Ebeveyn bölümünü seçip çocuğunuzu ekleyin.';
+
+  @override
+  String get onePhoneHint =>
+      'Tek telefon kullanıyorsanız kod gerekmez: geri dönüp Ebeveyn bölümünden giriş yapın.';
+
+  @override
+  String get usePassword => 'Şifreyle gir';
+
+  @override
   String get accountField => 'E-posta veya telefon';
 
   @override
@@ -50,9 +89,6 @@ class AppStringsTr extends AppStrings {
   @override
   String get signInAgain =>
       'Güvenliğiniz için yeniden giriş yapın. Ardından bu telefon için bir PIN belirleyeceksiniz.';
-
-  @override
-  String get childWillUsePhone => 'Bu telefonu çocuğum kullanacak';
 
   @override
   String get passwordMissing => 'Şifrenizi yazın.';

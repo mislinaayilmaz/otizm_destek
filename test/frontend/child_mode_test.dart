@@ -5,17 +5,17 @@ import 'package:otizm_destek/backend/repositories/repository_providers.dart';
 
 import 'test_app.dart';
 
-const childDevice = {
-  'device_mode': 'child',
-  'paired_child_id': 'child_demo',
-  'location_setup': 'done',
-};
+const childDevice = {'paired_child_id': 'child_demo', 'location_setup': 'done'};
 
 void main() {
   testWidgets('modunu seç: "Üzgün" Bulut ile sohbeti o duyguyla başlatır', (
     tester,
   ) async {
-    final (container, device) = await pumpApp(tester, prefs: childDevice);
+    final (container, device) = await pumpApp(
+      tester,
+      prefs: childDevice,
+      choice: 'Çocuk',
+    );
 
     await tester.tap(find.text('Üzgün'));
     await tester.pumpAndSettle();
@@ -34,7 +34,11 @@ void main() {
   testWidgets('konuşamayan çocuk resimli cevapla sohbet edebilir', (
     tester,
   ) async {
-    final (_, device) = await pumpApp(tester, prefs: childDevice);
+    final (_, device) = await pumpApp(
+      tester,
+      prefs: childDevice,
+      choice: 'Çocuk',
+    );
     await openSection(tester, 'Konuşalım');
 
     await tester.tap(find.text('Korkuyorum'));
@@ -46,7 +50,11 @@ void main() {
   testWidgets('oyunlar: altı oyun listelenir ve oyun yönergeyle açılır', (
     tester,
   ) async {
-    final (_, device) = await pumpApp(tester, prefs: childDevice);
+    final (_, device) = await pumpApp(
+      tester,
+      prefs: childDevice,
+      choice: 'Çocuk',
+    );
     await openSection(tester, 'Oyunlar');
 
     for (final title in [
@@ -66,7 +74,7 @@ void main() {
   });
 
   testWidgets('videolar listelenir', (tester) async {
-    await pumpApp(tester, prefs: childDevice);
+    await pumpApp(tester, prefs: childDevice, choice: 'Çocuk');
     await openSection(tester, 'Videolar');
     expect(find.text('Ellerimizi Yıkayalım'), findsOneWidget);
     expect(find.text('Dişlerimizi Fırçalayalım'), findsOneWidget);
@@ -75,7 +83,11 @@ void main() {
   testWidgets(
     'telsiz: aile kanaldayken basılı tutunca konuşur, bırakınca susar',
     (tester) async {
-      final (container, _) = await pumpApp(tester, prefs: childDevice);
+      final (container, _) = await pumpApp(
+        tester,
+        prefs: childDevice,
+        choice: 'Çocuk',
+      );
       final parent = container
           .read(walkieServiceProvider)
           .open('child_demo', WalkieRole.parent);
@@ -122,7 +134,7 @@ void main() {
   );
 
   testWidgets('Yardım düğmesi kolay dokunulacak kadar büyük', (tester) async {
-    await pumpApp(tester, prefs: childDevice);
+    await pumpApp(tester, prefs: childDevice, choice: 'Çocuk');
     final button = tester.getSize(
       find.ancestor(of: find.text('Yardım'), matching: find.byType(InkWell)),
     );

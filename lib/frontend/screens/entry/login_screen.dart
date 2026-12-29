@@ -4,9 +4,10 @@ import 'package:go_router/go_router.dart';
 
 import 'package:otizm_destek/backend/logic/credential_rules.dart';
 import 'package:otizm_destek/backend/logic/verification_code.dart';
+import 'package:otizm_destek/backend/models/device_mode.dart';
 import 'package:otizm_destek/backend/models/verification.dart';
 import 'package:otizm_destek/backend/state/auth_controller.dart';
-import 'package:otizm_destek/backend/state/mode_switcher.dart';
+import 'package:otizm_destek/backend/state/device_mode_controller.dart';
 
 import 'package:otizm_destek/frontend/routes.dart';
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
@@ -16,8 +17,8 @@ import 'package:otizm_destek/frontend/widgets/widgets.dart';
 
 import 'forgot_password_screen.dart';
 
-/// Uygulamanın ilk ekranı: e-posta ve şifreyle ya da telefona gelen kodla
-/// giriş; kayıt, şifre yenileme ve çocuğun telefonunu eşleştirme buradan açılır.
+/// Ebeveyn girişi: e-posta ve şifreyle ya da telefona gelen kodla. Kayıt ve
+/// şifre yenileme buradan açılır.
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
@@ -28,7 +29,9 @@ class LoginScreen extends ConsumerStatefulWidget {
 class _LoginScreenState extends ConsumerState<LoginScreen> with FormSubmit {
   AuthController get _auth => ref.read(authControllerProvider.notifier);
 
-  late final String? _signInAgain = _auth.emailToSignInAgain;
+  /// Oturum açık kalmış ama kilit açılamamışsa o hesabın e-postası hazır
+  /// yazılır; ebeveyn yeniden giriş yapar.
+  late final String? _signInAgain = ref.read(authControllerProvider)?.email;
   late final _account = TextEditingController(text: _signInAgain);
   final _password = TextEditingController();
   String _code = '';
@@ -46,7 +49,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with FormSubmit {
   bool get _isPhone =>
       CredentialRules.channelOf(_account.text) == CodeChannel.phone;
 
-  // Başarılı girişte router ebeveyn alanının kilidine yönlendirir.
+  Future<void> _enter(Future<String?> Function() signIn) async {
+    if (await submit(signIn) && mounted) context.go(Routes.parentLock);
+  }
 
   Future<void> _signIn() async {
     if (!CredentialRules.isEmail(_account.text)) {
@@ -55,7 +60,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with FormSubmit {
     if (_password.text.isEmpty) {
       return showError(context.strings.passwordMissing);
     }
-    await submit(() => _auth.signIn(_account.text, _password.text));
+    await _enter(() => _auth.signIn(_account.text, _password.text));
   }
 
   Future<void> _sendCode() async {
@@ -72,7 +77,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with FormSubmit {
     if (_code.length < VerificationCodePolicy.codeLength) {
       return showError(context.strings.codeMissing);
     }
-    await submit(() => _auth.signInWithCode(_challenge!, _code));
+    await _enter(() => _auth.signInWithCode(_challenge!, _code));
   }
 
   void _changeAccount() => setState(() {
@@ -85,11 +90,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with FormSubmit {
   Widget build(BuildContext context) {
     final challenge = _challenge;
     return Scaffold(
+      appBar: AppBar(
+        leading: BackButton(
+          onPressed: () =>
+              ref.read(deviceModeProvider.notifier).select(DeviceMode.choosing),
+        ),
+      ),
       body: SafeArea(
         child: ListView(
           padding: AppSpacing.page,
           children: [
-            const SizedBox(height: AppSpacing.lg),
             const Center(child: BulutCharacter(size: 112)),
             const SizedBox(height: AppSpacing.md),
             Text(
@@ -143,14 +153,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with FormSubmit {
       TextButton(
         onPressed: () => context.go(Routes.register),
         child: Text(strings.signUpPrompt),
-      ),
-      const SizedBox(height: AppSpacing.md),
-      const Divider(),
-      const SizedBox(height: AppSpacing.md),
-      OutlinedButton.icon(
-        onPressed: () => ref.read(modeSwitcherProvider).makeChildPhone(),
-        icon: const Icon(Icons.child_care_rounded),
-        label: Text(strings.childWillUsePhone),
       ),
     ];
   }

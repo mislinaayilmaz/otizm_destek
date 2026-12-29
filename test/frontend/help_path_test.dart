@@ -9,11 +9,7 @@ import 'package:otizm_destek/frontend/routes.dart';
 
 import 'test_app.dart';
 
-const _childPrefs = {
-  'device_mode': 'child',
-  'paired_child_id': 'child_demo',
-  'location_setup': 'done',
-};
+const _childPrefs = {'paired_child_id': 'child_demo', 'location_setup': 'done'};
 
 /// Çocuğun günlük süresi dolmuş: her bölümde mola ekranı çıkar.
 Future<void> _useUpTime(ProviderContainer container) async {
@@ -75,7 +71,11 @@ void main() {
       ActivityType.calm,
     ]) {
       testWidgets('süre dolunca da ${section.label} açılır', (tester) async {
-        final (container, _) = await pumpApp(tester, prefs: _childPrefs);
+        final (container, _) = await pumpApp(
+          tester,
+          prefs: _childPrefs,
+          choice: 'Çocuk',
+        );
         await _useUpTime(container);
         await _goTo(tester, container, Routes.childActivity(section));
         final onBreak = find.text('Mola zamanı').evaluate().isNotEmpty;
@@ -87,7 +87,11 @@ void main() {
     testWidgets('süre dolunca oyunlar ve videolar kapalı kalır', (
       tester,
     ) async {
-      final (container, _) = await pumpApp(tester, prefs: _childPrefs);
+      final (container, _) = await pumpApp(
+        tester,
+        prefs: _childPrefs,
+        choice: 'Çocuk',
+      );
       await _useUpTime(container);
       for (final section in [
         ActivityType.games,
@@ -102,7 +106,11 @@ void main() {
     testWidgets('mola ekranından açık bölümlere dokunarak girilir', (
       tester,
     ) async {
-      final (container, _) = await pumpApp(tester, prefs: _childPrefs);
+      final (container, _) = await pumpApp(
+        tester,
+        prefs: _childPrefs,
+        choice: 'Çocuk',
+      );
       await _useUpTime(container);
       await _goTo(tester, container, Routes.childActivity(ActivityType.games));
 
@@ -117,7 +125,11 @@ void main() {
     testWidgets('açık bölümden geri dönünce yine mola ekranı gelir', (
       tester,
     ) async {
-      final (container, _) = await pumpApp(tester, prefs: _childPrefs);
+      final (container, _) = await pumpApp(
+        tester,
+        prefs: _childPrefs,
+        choice: 'Çocuk',
+      );
       await _useUpTime(container);
       await _goTo(tester, container, Routes.childActivity(ActivityType.games));
       await tester.tap(find.text('Kartlar'));
@@ -132,7 +144,11 @@ void main() {
     testWidgets('ebeveynin kapattığı bölüm mola ekranında görünmez', (
       tester,
     ) async {
-      final (container, _) = await pumpApp(tester, prefs: _childPrefs);
+      final (container, _) = await pumpApp(
+        tester,
+        prefs: _childPrefs,
+        choice: 'Çocuk',
+      );
       await container
           .read(childRepositoryProvider)
           .updateSettings(
@@ -158,7 +174,11 @@ void main() {
   testWidgets('mola ekranı küçük ekranda ve büyük yazıda taşmaz', (
     tester,
   ) async {
-    final (container, _) = await pumpApp(tester, prefs: _childPrefs);
+    final (container, _) = await pumpApp(
+      tester,
+      prefs: _childPrefs,
+      choice: 'Çocuk',
+    );
     await _useUpTime(container);
     tester.view.physicalSize = const Size(375 * 3, 667 * 3);
     tester.platformDispatcher.textScaleFactorTestValue = 1.6;
@@ -170,7 +190,11 @@ void main() {
 
   group('aynı yardım çağrısı sürer', () {
     testWidgets('Yardım ekranına dönünce ikinci alarm gitmez', (tester) async {
-      final (container, _) = await pumpApp(tester, prefs: _childPrefs);
+      final (container, _) = await pumpApp(
+        tester,
+        prefs: _childPrefs,
+        choice: 'Çocuk',
+      );
       await _goTo(tester, container, Routes.childHelp);
       await _goTo(tester, container, Routes.childHome);
       await _goTo(tester, container, Routes.childHelp);
@@ -182,7 +206,11 @@ void main() {
     testWidgets('5 dakikadır cevap yoksa Yardım yeniden haber verir', (
       tester,
     ) async {
-      final (container, _) = await pumpApp(tester, prefs: _childPrefs);
+      final (container, _) = await pumpApp(
+        tester,
+        prefs: _childPrefs,
+        choice: 'Çocuk',
+      );
       container.read(mockDatabaseProvider).alerts['child_demo'] = [
         EmergencyAlert(
           id: 'eski',
@@ -201,7 +229,11 @@ void main() {
     testWidgets('Yardım\'a basıp hemen geri dönünce de çağrı gider', (
       tester,
     ) async {
-      final (container, _) = await pumpApp(tester, prefs: _childPrefs);
+      final (container, _) = await pumpApp(
+        tester,
+        prefs: _childPrefs,
+        choice: 'Çocuk',
+      );
       container.read(routerProvider).go(Routes.childHelp);
       await tester.pump();
       await _goTo(tester, container, Routes.childHome);
@@ -213,7 +245,11 @@ void main() {
 
   group('"Ailen geliyor" haberi', () {
     testWidgets('nefes ekranında görünür ve bir kez söylenir', (tester) async {
-      final (container, device) = await pumpApp(tester, prefs: _childPrefs);
+      final (container, device) = await pumpApp(
+        tester,
+        prefs: _childPrefs,
+        choice: 'Çocuk',
+      );
       await _goTo(tester, container, Routes.childHelp);
       await _goTo(tester, container, Routes.childActivity(ActivityType.calm));
       await _parentAnswers(container);
@@ -234,7 +270,11 @@ void main() {
     testWidgets('her çocuk ekranında görünür, geri düğmesini örtmez', (
       tester,
     ) async {
-      final (container, _) = await pumpApp(tester, prefs: _childPrefs);
+      final (container, _) = await pumpApp(
+        tester,
+        prefs: _childPrefs,
+        choice: 'Çocuk',
+      );
       await _goTo(tester, container, Routes.childHelp);
       await _parentAnswers(container);
       for (final section in ActivityType.values) {
@@ -253,7 +293,11 @@ void main() {
     });
 
     testWidgets('telsizdeyken yalnızca yazıyla görünür', (tester) async {
-      final (container, device) = await pumpApp(tester, prefs: _childPrefs);
+      final (container, device) = await pumpApp(
+        tester,
+        prefs: _childPrefs,
+        choice: 'Çocuk',
+      );
       await _goTo(tester, container, Routes.childHelp);
       await _goTo(tester, container, Routes.childActivity(ActivityType.walkie));
       await _parentAnswers(container);
@@ -269,7 +313,11 @@ void main() {
     testWidgets('telsizden geri dönünce "Ailen telsizde" şeridi görünür', (
       tester,
     ) async {
-      final (container, _) = await pumpApp(tester, prefs: _childPrefs);
+      final (container, _) = await pumpApp(
+        tester,
+        prefs: _childPrefs,
+        choice: 'Çocuk',
+      );
       final parent = container
           .read(walkieServiceProvider)
           .open('child_demo', WalkieRole.parent);
@@ -285,7 +333,11 @@ void main() {
     });
 
     testWidgets('ebeveyn çağrıyı kapatınca şerit kaybolur', (tester) async {
-      final (container, _) = await pumpApp(tester, prefs: _childPrefs);
+      final (container, _) = await pumpApp(
+        tester,
+        prefs: _childPrefs,
+        choice: 'Çocuk',
+      );
       await _goTo(tester, container, Routes.childHelp);
       await _parentAnswers(container);
       await _goTo(tester, container, Routes.childHome);

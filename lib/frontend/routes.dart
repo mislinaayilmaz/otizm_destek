@@ -4,6 +4,9 @@ import 'package:otizm_destek/backend/models/emotion.dart';
 
 /// Uygulamadaki tüm adresler tek yerde.
 abstract final class Routes {
+  /// İlk ekran: "Çocuk mu, ebeveyn mi?"
+  static const welcome = '/welcome';
+
   // --- Ebeveyn ---
   static const login = '/login';
   static const register = '/register';

@@ -74,7 +74,10 @@ void main() {
           status,
         );
 
+    await shot(tester, '01_kim_kullanacak');
+
     // --- Ebeveyn ---
+    await tapText(tester, 'Ebeveyn');
     await shot(tester, '02_giris');
     await tapText(tester, 'Şifremi unuttum');
     await shot(tester, '02a_sifremi_unuttum');
@@ -279,13 +282,17 @@ void main() {
       ],
     );
     container.read(mockDatabaseProvider).autoApproveDevices = false;
+    await tapText(tester, 'Ebeveyn');
     await tapText(tester, 'Şifremi unuttum');
     await tester.enterText(find.byType(TextField), 'demo@otizm.app');
     FocusManager.instance.primaryFocus?.unfocus();
     await tapText(tester, 'Gönder');
     await shot(tester, '02c_sifre_baglantisi');
     await tapText(tester, 'Girişe dön');
-    await tapText(tester, 'Bu telefonu çocuğum kullanacak');
+    await tester.tap(find.byType(BackButton));
+    await settle(tester);
+    await tapText(tester, 'Çocuk');
+    await shot(tester, '11d_kod_gir');
     await tester.enterText(find.byType(TextField), '123456');
     await settle(tester, 300);
     FocusManager.instance.primaryFocus?.unfocus();
@@ -319,5 +326,19 @@ void main() {
         .go(Routes.childActivity(ActivityType.communication));
     await settle(tester);
     await shot(tester, '27e_kapali_bolum');
+  });
+
+  testWidgets('birden fazla çocuk: hangisi kullanacak?', (tester) async {
+    final (container, _) = await pumpApp(
+      tester,
+      signedIn: true,
+      phoneSize: false,
+    );
+    await container
+        .read(childRepositoryProvider)
+        .addChild(parentId: 'parent_demo', name: 'Ece', age: 6, avatar: '🐰');
+    await settle(tester);
+    await tapText(tester, 'Çocuk');
+    await shot(tester, '01a_hangi_cocuk');
   });
 }

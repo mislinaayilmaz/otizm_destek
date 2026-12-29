@@ -223,8 +223,8 @@ class _PairingSheetState extends ConsumerState<_PairingSheet> {
     }
     return [
       Text(
-        'Çocuğun telefonunda giriş ekranındaki "Bu telefonu çocuğum '
-        'kullanacak" düğmesine dokunup bu kodu girin. Sonra bağlantıyı buradan onaylayın.',
+        'Çocuğun telefonunda uygulamayı açıp Çocuk\'u seçin ve bu kodu girin. '
+        'Sonra bağlantıyı buradan onaylayın.',
         textAlign: TextAlign.center,
         style: text.bodyMedium,
       ),

@@ -34,6 +34,45 @@ class AppStringsEn extends AppStrings {
   String get loadFailed => 'Could not load. Check your internet connection.';
 
   @override
+  String get whoWillUse => 'Who is using the app?';
+
+  @override
+  String get child => 'Child';
+
+  @override
+  String get childCardDetail => 'Games, cards and Help';
+
+  @override
+  String get parent => 'Parent';
+
+  @override
+  String get parentCardSignIn => 'Log in or create an account';
+
+  @override
+  String get parentCardUnlock => 'Opens with Face ID or PIN';
+
+  @override
+  String get parentCardPin => 'Opens with PIN';
+
+  @override
+  String get whichChild => 'Which child is using it?';
+
+  @override
+  String get childNeedsParent =>
+      'A parent needs to log in first. Choose Parent and log in.';
+
+  @override
+  String get noChildYet =>
+      'No child has been added yet. Choose Parent and add your child.';
+
+  @override
+  String get onePhoneHint =>
+      'If you share one phone, you don\'t need a code: go back and log in as Parent.';
+
+  @override
+  String get usePassword => 'Use password';
+
+  @override
   String get accountField => 'Email or phone';
 
   @override
@@ -48,9 +87,6 @@ class AppStringsEn extends AppStrings {
   @override
   String get signInAgain =>
       'For your security, please log in again. You will then set a PIN for this phone.';
-
-  @override
-  String get childWillUsePhone => 'My child will use this phone';
 
   @override
   String get passwordMissing => 'Enter your password.';

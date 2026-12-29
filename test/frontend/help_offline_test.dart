@@ -10,11 +10,7 @@ import 'package:otizm_destek/backend/services/location_service.dart';
 import '../support/fake_services.dart';
 import 'test_app.dart';
 
-const _childPrefs = {
-  'device_mode': 'child',
-  'paired_child_id': 'child_demo',
-  'location_setup': 'done',
-};
+const _childPrefs = {'paired_child_id': 'child_demo', 'location_setup': 'done'};
 
 /// İnternetsiz telefon: çağrı telefonda bekler, durum değişikliği yazılamaz.
 class _OfflineCalls extends MockCommunicationRepository {
@@ -55,6 +51,7 @@ Future<(ProviderContainer, TestDevice)> _openOffline(
   final (container, device) = await pumpApp(
     tester,
     prefs: _childPrefs,
+    choice: 'Çocuk',
     overrides: [
       communicationRepositoryProvider.overrideWith(
         (ref) => _OfflineCalls(ref.watch(mockDatabaseProvider)),
@@ -141,7 +138,11 @@ void main() {
   testWidgets('haber gitti ama 1 dakika cevap yoksa "Aileni ara" çıkar', (
     tester,
   ) async {
-    final (container, _) = await pumpApp(tester, prefs: _childPrefs);
+    final (container, _) = await pumpApp(
+      tester,
+      prefs: _childPrefs,
+      choice: 'Çocuk',
+    );
     await container
         .read(childRepositoryProvider)
         .updateHelpPhone('child_demo', '+905551234567');
@@ -162,6 +163,7 @@ void main() {
     final (container, _) = await pumpApp(
       tester,
       prefs: _childPrefs,
+      choice: 'Çocuk',
       device: TestDevice(location: _SlowLocation()),
     );
     await tester.tap(find.text('Yardım'));
@@ -182,6 +184,7 @@ void main() {
     final (container, _) = await pumpApp(
       tester,
       prefs: _childPrefs,
+      choice: 'Çocuk',
       device: TestDevice(location: _SlowLocation()),
     );
     await tester.tap(find.text('Yardım'));

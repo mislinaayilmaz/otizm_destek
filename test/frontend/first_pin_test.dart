@@ -28,6 +28,7 @@ void main() {
     await pumpApp(
       tester,
       device: device,
+      choice: 'Ebeveyn',
       overrides: [
         authRepositoryProvider.overrideWith(
           (ref) => _SlowAuth(ref.watch(mockDatabaseProvider)),

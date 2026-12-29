@@ -10,7 +10,6 @@ import 'test_app.dart';
 void main() {
   final account = find.widgetWithText(TextField, 'E-posta veya telefon');
   final password = find.widgetWithText(TextField, 'Şifre');
-  const childPhone = 'Bu telefonu çocuğum kullanacak';
 
   Future<void> tap(WidgetTester tester, String text) async {
     await tester.tap(find.text(text).last);
@@ -35,60 +34,38 @@ void main() {
     );
   }
 
-  testWidgets('uygulama giriş ekranıyla açılır, bütün seçenekler oradadır', (
-    tester,
-  ) async {
-    await pumpApp(tester);
+  testWidgets('ebeveyn girişinde bütün seçenekler vardır', (tester) async {
+    await pumpApp(tester, choice: 'Ebeveyn');
     expect(account, findsOneWidget);
     expect(password, findsOneWidget);
     expect(find.text('Giriş yap'), findsOneWidget);
     expect(find.text('Şifremi unuttum'), findsOneWidget);
     expect(find.textContaining('Kayıt olun'), findsOneWidget);
-    expect(find.text(childPhone), findsOneWidget);
-    expect(find.byTooltip('Geri'), findsNothing, reason: 'ilk ekran');
     expect(find.textContaining('123456'), findsNothing, reason: 'ipucu yok');
   });
 
-  testWidgets('çocuğun telefonu seçilince kod istenir, geri girişe döner', (
+  testWidgets('yeni hesap açan ebeveyn PIN belirleyip ana sayfaya girer', (
     tester,
   ) async {
-    await pumpApp(tester);
-    await tap(tester, childPhone);
-    expect(find.text('Eşleştir'), findsOneWidget);
-    await tester.tap(find.byType(BackButton));
+    await pumpApp(tester, choice: 'Ebeveyn');
+    await tester.tap(find.textContaining('Kayıt olun'));
     await tester.pumpAndSettle();
-    expect(account, findsOneWidget);
-  });
-
-  testWidgets('eskiden çocuk modunda kullanılmış telefonda da kod istenir', (
-    tester,
-  ) async {
-    // Oturum kapalı; kod sorulmazsa Yardım'ı çalışmayan çocuk modu açılır.
-    await pumpApp(
-      tester,
-      prefs: {
-        'device_mode': 'parent',
-        'paired_child_id': 'child_demo',
-        'shared_phone': true,
-        'location_setup': 'done',
-      },
-    );
-    await tap(tester, childPhone);
-    expect(find.text('Bugün nasıl hissediyorsun?'), findsNothing);
-    expect(find.text('Eşleştir'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).at(0), 'Ali');
+    await tester.enterText(find.byType(TextField).at(1), 'ali@otizm.app');
+    await tester.enterText(find.byType(TextField).at(2), 'sifre1234');
+    await tester.tap(find.byType(Checkbox));
+    await tester.pumpAndSettle();
+    await tap(tester, 'Hesap oluştur');
+    await typePin(tester, '4826');
+    await typePin(tester, '4826');
+    expect(find.text('Çocuk ekle'), findsWidgets);
   });
 
   group('oturum açık ama bu telefonda PIN yok', () {
-    Future<ProviderContainer> reopen(WidgetTester tester) async {
+    Future<void> reopen(WidgetTester tester) async {
       final device = TestDevice()..biometric.available = false;
       device.secrets.values.clear();
-      final (container, _) = await pumpApp(tester, device: device);
-      // Uygulama yeniden açılmış gibi: şifre bu açılışta girilmedi.
-      await container
-          .read(authRepositoryProvider)
-          .signIn(email: 'demo@otizm.app', password: '123456');
-      await tester.pumpAndSettle();
-      return container;
+      await pumpApp(tester, device: device, signedIn: true, choice: 'Ebeveyn');
     }
 
     testWidgets('giriş ekranı açılır, e-posta hazır yazılıdır', (tester) async {
@@ -112,7 +89,7 @@ void main() {
     testWidgets('kayıtlı numaraya SMS kodu gelir, şifre sorulmaz', (
       tester,
     ) async {
-      final (container, _) = await pumpApp(tester);
+      final (container, _) = await pumpApp(tester, choice: 'Ebeveyn');
       linkPhone(container);
       await tester.enterText(account, '0555 123 45 67');
       await tester.pumpAndSettle();
@@ -129,7 +106,7 @@ void main() {
     });
 
     testWidgets('yanlış kod girişi açmaz', (tester) async {
-      final (container, _) = await pumpApp(tester);
+      final (container, _) = await pumpApp(tester, choice: 'Ebeveyn');
       linkPhone(container);
       await tester.enterText(account, '05551234567');
       await tester.pumpAndSettle();
@@ -144,7 +121,7 @@ void main() {
     testWidgets('kayıtlı olmayan numaranın kayıtlı olmadığı belli olmaz', (
       tester,
     ) async {
-      final (container, _) = await pumpApp(tester);
+      final (container, _) = await pumpApp(tester, choice: 'Ebeveyn');
       await tester.enterText(account, '0532 000 00 00');
       await tester.pumpAndSettle();
       await tap(tester, 'Kod gönder');
@@ -160,6 +137,7 @@ void main() {
       late FakeEmailLinkAuth auth;
       await pumpApp(
         tester,
+        choice: 'Ebeveyn',
         overrides: [
           authRepositoryProvider.overrideWith(
             (ref) => auth = FakeEmailLinkAuth(ref.watch(mockDatabaseProvider)),

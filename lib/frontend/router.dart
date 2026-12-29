@@ -12,6 +12,7 @@ import 'package:otizm_destek/backend/state/parent_lock_controller.dart';
 
 import 'routes.dart';
 
+import 'package:otizm_destek/frontend/screens/entry/chooser_screen.dart';
 import 'package:otizm_destek/frontend/screens/entry/login_screen.dart';
 import 'package:otizm_destek/frontend/screens/entry/register_screen.dart';
 import 'package:otizm_destek/frontend/screens/child/calm_corner_screen.dart';
@@ -50,7 +51,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.listen(locationSetupNeededProvider, (_, _) => refresh.value++);
 
   final router = GoRouter(
-    initialLocation: Routes.login,
+    initialLocation: Routes.welcome,
     refreshListenable: refresh,
     redirect: (context, state) => _redirect(
       location: state.matchedLocation,
@@ -61,6 +62,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       needsLocationSetup: ref.read(locationSetupNeededProvider),
     ),
     routes: [
+      GoRoute(path: Routes.welcome, builder: (_, _) => const ChooserScreen()),
+
       // --- Ebeveyn ---
       GoRoute(path: Routes.login, builder: (_, _) => const LoginScreen()),
       GoRoute(path: Routes.register, builder: (_, _) => const RegisterScreen()),
@@ -186,7 +189,7 @@ GoRoute _tab(String path, Widget screen) => GoRoute(
       NoTransitionPage(key: state.pageKey, child: screen),
 );
 
-/// Cihaz moduna göre kullanıcının bulunabileceği yerleri belirler.
+/// Seçime (çocuk / ebeveyn) göre kullanıcının bulunabileceği yerleri belirler.
 String? _redirect({
   required String location,
   required DeviceMode mode,
@@ -196,12 +199,18 @@ String? _redirect({
   required bool needsLocationSetup,
 }) {
   switch (mode) {
+    case DeviceMode.choosing:
+      return location == Routes.welcome ? null : Routes.welcome;
+
     case DeviceMode.parent:
-      final onAuthPage =
-          location == Routes.login || location == Routes.register;
-      if (!isSignedIn) return onAuthPage ? null : Routes.login;
-      // Şifreyle giriş yapılmış olsa da ebeveyn alanı Face ID/PIN ile açılır.
-      if (!isUnlocked) {
+      if (!isSignedIn || !isUnlocked) {
+        // Oturum açıkken de giriş ekranında kalınabilir: PIN'i ve Face ID'si
+        // olmayan ebeveyn, oturumu kapanmadan yeniden giriş yapar.
+        if (location == Routes.login || location == Routes.register) {
+          return null;
+        }
+        if (!isSignedIn) return Routes.login;
+        // Şifreyle giriş yapılmış olsa da ebeveyn alanı Face ID/PIN ile açılır.
         return location == Routes.parentLock ? null : Routes.parentLock;
       }
       final inParentArea =

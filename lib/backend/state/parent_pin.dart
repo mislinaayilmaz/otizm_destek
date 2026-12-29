@@ -27,8 +27,8 @@ class ParentPin {
 
   String get _owner {
     final childOwnPhone =
-        _ref.read(deviceModeProvider) == DeviceMode.child &&
-        !_ref.read(localStorageProvider).sharedPhone;
+        _ref.read(deviceModeProvider) != DeviceMode.parent &&
+        _ref.read(localStorageProvider).isChildsOwnPhone;
     final account = _ref.read(authControllerProvider)?.id;
     return childOwnPhone || account == null ? 'cihaz' : account;
   }

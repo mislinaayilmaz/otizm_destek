@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:otizm_destek/backend/local/local_storage.dart';
+import 'package:otizm_destek/backend/models/device_mode.dart';
 import 'package:otizm_destek/backend/services/biometric_service.dart';
 import 'package:otizm_destek/backend/state/auth_controller.dart';
+import 'package:otizm_destek/backend/state/device_mode_controller.dart';
 import 'package:otizm_destek/backend/state/mode_switcher.dart';
 import 'package:otizm_destek/backend/state/parent_lock_controller.dart';
 import 'package:otizm_destek/backend/state/parent_pin.dart';
 
+import 'package:otizm_destek/frontend/routes.dart';
 import 'package:otizm_destek/frontend/theme/app_colors.dart';
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
 import 'package:otizm_destek/frontend/utils/strings.dart';
@@ -15,10 +19,10 @@ import 'package:otizm_destek/frontend/widgets/widgets.dart';
 
 /// Ebeveyn alanının kilidi.
 ///
-/// Şifreyle giriş yapıldıktan sonra da, uygulama her açıldığında da ebeveyn
-/// alanına Face ID ile girilir. Face ID yoksa veya başarısız olursa PIN. Hesabın
-/// bu telefonda PIN'i yoksa, şifresini yeni girmiş ebeveyn onu belirler; açık
-/// kalmış bir oturumda ise yeniden giriş istenir.
+/// Ebeveyn bir kez giriş yaptıktan sonra Face ID yeter. Face ID yoksa veya
+/// başarısız olursa PIN sorulur. Hesabın bu telefonda PIN'i yoksa, şifresini
+/// yeni girmiş ya da Face ID ile doğrulanmış ebeveyn onu belirler; ikisi de
+/// yoksa yeniden giriş istenir (oturum kapanmaz, çocuk modu çalışmaya devam eder).
 class ParentLockScreen extends ConsumerStatefulWidget {
   const ParentLockScreen({super.key});
 
@@ -32,6 +36,7 @@ enum _Step { checking, biometric, pin, newPin }
 class _ParentLockScreenState extends ConsumerState<ParentLockScreen> {
   _Step _step = _Step.checking;
   bool _biometricAvailable = false;
+  bool _hasPin = false;
 
   @override
   void initState() {
@@ -40,40 +45,37 @@ class _ParentLockScreenState extends ConsumerState<ParentLockScreen> {
   }
 
   Future<void> _start() async {
-    final hasPin = await ref.read(parentPinProvider).isSet();
+    _hasPin = await ref.read(parentPinProvider).isSet();
     if (!mounted) return;
-    final auth = ref.read(authControllerProvider.notifier);
-    if (hasPin) {
-      // Face ID kendiliğinden istenir; ebeveynin bir şeye dokunması gerekmez.
-      await _tryBiometric();
-    } else if (auth.passwordEntered) {
-      _askNewPin();
-    } else {
-      await auth.askToSignInAgain();
+    if (!_hasPin && ref.read(authControllerProvider.notifier).passwordEntered) {
+      return _askNewPin();
     }
+    // Face ID kendiliğinden istenir; ebeveynin bir şeye dokunması gerekmez.
+    await _tryBiometric();
   }
 
   Future<void> _tryBiometric() async {
     final biometric = ref.read(biometricAuthProvider);
-    final enabled = ref.read(localStorageProvider).biometricEnabled;
-    final available = enabled && await biometric.isAvailable();
+    final storage = ref.read(localStorageProvider);
+    final available =
+        storage.biometricEnabled &&
+        !storage.isChildsOwnPhone &&
+        await biometric.isAvailable();
     if (!mounted) return;
-    setState(() {
-      _biometricAvailable = available;
-      _step = available ? _Step.biometric : _Step.pin;
-    });
-    if (!available) return;
+    _biometricAvailable = available;
+    if (!available) return _withoutBiometric();
+    setState(() => _step = _Step.biometric);
 
     final ok = await biometric.authenticate(
       'Ebeveyn alanını açmak için kimliğinizi doğrulayın',
     );
     if (!mounted) return;
-    if (ok) {
-      _unlock();
-    } else {
-      setState(() => _step = _Step.pin);
-    }
+    if (!ok) return _withoutBiometric();
+    _hasPin ? _unlock() : _askNewPin();
   }
+
+  void _withoutBiometric() =>
+      _hasPin ? setState(() => _step = _Step.pin) : context.go(Routes.login);
 
   void _unlock() => ref.read(parentUnlockedProvider.notifier).unlock();
 
@@ -100,8 +102,8 @@ class _ParentLockScreenState extends ConsumerState<ParentLockScreen> {
       ),
       const SizedBox(height: AppSpacing.sm),
       TextButton(
-        onPressed: () => setState(() => _step = _Step.pin),
-        child: const Text('PIN ile gir'),
+        onPressed: _withoutBiometric,
+        child: Text(_hasPin ? 'PIN ile gir' : context.strings.usePassword),
       ),
     ],
     _Step.pin => [
@@ -122,6 +124,12 @@ class _ParentLockScreenState extends ConsumerState<ParentLockScreen> {
     final parent = ref.watch(authControllerProvider);
 
     return Scaffold(
+      appBar: AppBar(
+        leading: BackButton(
+          onPressed: () =>
+              ref.read(deviceModeProvider.notifier).select(DeviceMode.choosing),
+        ),
+      ),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(

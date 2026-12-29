@@ -24,7 +24,7 @@ void main() {
   testWidgets(
     'uygulama Türkçe açılır, telefonun hazır metinleri de Türkçedir',
     (tester) async {
-      await pumpApp(tester);
+      await pumpApp(tester, choice: 'Ebeveyn');
       await openConfirm(tester);
 
       expect(find.text('Vazgeç'), findsOneWidget);
@@ -34,7 +34,7 @@ void main() {
   );
 
   testWidgets('dil değişince ortak metinler hemen değişir', (tester) async {
-    final (container, _) = await pumpApp(tester);
+    final (container, _) = await pumpApp(tester, choice: 'Ebeveyn');
     await container.read(languageProvider.notifier).change(AppLanguage.english);
     await tester.pumpAndSettle();
     await openConfirm(tester);

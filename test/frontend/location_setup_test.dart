@@ -9,10 +9,7 @@ import '../support/fake_services.dart';
 import 'test_app.dart';
 
 /// Eşleşmiş ama konum kurulumu yapılmamış çocuk cihazı.
-const _newChildDevice = {
-  'device_mode': 'child',
-  'paired_child_id': 'child_demo',
-};
+const _newChildDevice = {'paired_child_id': 'child_demo'};
 
 final _setupTitle = find.textContaining('Konum paylaşımı');
 final _childHome = find.text('Bugün nasıl hissediyorsun?');
@@ -26,6 +23,7 @@ void main() {
       await pumpApp(
         tester,
         prefs: _newChildDevice,
+        choice: 'Çocuk',
         device: TestDevice(location: gps),
       );
 
@@ -53,6 +51,7 @@ void main() {
         final (container, _) = await pumpApp(
           tester,
           prefs: _newChildDevice,
+          choice: 'Çocuk',
           device: TestDevice(location: gps),
         );
 
@@ -80,6 +79,7 @@ void main() {
       final (container, _) = await pumpApp(
         tester,
         prefs: _newChildDevice,
+        choice: 'Çocuk',
         device: TestDevice(location: gps),
       );
 
@@ -103,6 +103,7 @@ void main() {
       await pumpApp(
         tester,
         prefs: _newChildDevice,
+        choice: 'Çocuk',
         device: TestDevice(location: gps),
       );
 
@@ -115,7 +116,11 @@ void main() {
     testWidgets('izin zaten verilmişse kurulum kendiliğinden geçilir', (
       tester,
     ) async {
-      final (container, _) = await pumpApp(tester, prefs: _newChildDevice);
+      final (container, _) = await pumpApp(
+        tester,
+        prefs: _newChildDevice,
+        choice: 'Çocuk',
+      );
 
       expect(_childHome, findsOneWidget);
       expect(container.read(localStorageProvider).locationSetupDone, isTrue);
@@ -127,7 +132,7 @@ void main() {
       final gps = FakeLocationService(state: LocationAccess.notAsked);
       await pumpApp(tester, device: TestDevice(location: gps));
 
-      await tester.tap(find.text('Bu telefonu çocuğum kullanacak'));
+      await tester.tap(find.text('Çocuk'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), '123456');
       await tester.pump();

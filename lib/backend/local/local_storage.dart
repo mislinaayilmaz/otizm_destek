@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:otizm_destek/backend/models/app_language.dart';
-import 'package:otizm_destek/backend/models/device_mode.dart';
 
 /// Yalnızca bu cihaza ait ayarlar (buluta gönderilmez).
 class LocalStorage {
@@ -10,7 +9,6 @@ class LocalStorage {
 
   final SharedPreferences _prefs;
 
-  static const _deviceModeKey = 'device_mode';
   static const _pairedChildKey = 'paired_child_id';
   static const _parentPinKey = 'parent_pin';
   static const _biometricKey = 'biometric_enabled';
@@ -19,14 +17,6 @@ class LocalStorage {
   static const _sharedPhoneKey = 'shared_phone';
   static const _notificationsExplainedKey = 'notifications_explained';
   static const _languageKey = 'language';
-
-  DeviceMode get deviceMode {
-    final name = _prefs.getString(_deviceModeKey);
-    return DeviceMode.values.asNameMap()[name] ?? DeviceMode.parent;
-  }
-
-  Future<void> setDeviceMode(DeviceMode mode) =>
-      _prefs.setString(_deviceModeKey, mode.name);
 
   /// Çocuk cihazının bağlı olduğu çocuk profili.
   String? get pairedChildId => _prefs.getString(_pairedChildKey);
@@ -48,6 +38,10 @@ class LocalStorage {
 
   Future<void> setSharedPhone(bool shared) =>
       _prefs.setBool(_sharedPhoneKey, shared);
+
+  /// Telefon çocuğun kendisinin mi (kodla eşleştirilmiş)? Öyleyse kayıtlı yüz
+  /// çocuğun olabilir; ebeveyn yalnızca PIN ile doğrulanır.
+  bool get isChildsOwnPhone => pairedChildId != null && !sharedPhone;
 
   /// Bildirim izninin neden gerektiği ebeveyne anlatıldı mı?
   bool get notificationsExplained =>

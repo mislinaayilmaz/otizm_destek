@@ -73,7 +73,7 @@ class _ChildShellState extends ConsumerState<ChildShell> {
   void _watchPairing() {
     final childId = ref.read(pairedChildIdProvider);
     if (childId == null ||
-        ref.read(localStorageProvider).sharedPhone ||
+        !ref.read(localStorageProvider).isChildsOwnPhone ||
         ref.read(authControllerProvider) != null) {
       return;
     }

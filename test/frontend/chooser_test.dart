@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:otizm_destek/backend/models/child_settings.dart';
 import 'package:otizm_destek/backend/repositories/repository_providers.dart';
 import 'package:otizm_destek/backend/state/auth_controller.dart';
 import 'package:otizm_destek/backend/state/pairing_controller.dart';
@@ -31,14 +32,20 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> addChild(ProviderContainer container, String name) => container
-      .read(childRepositoryProvider)
-      .addChild(
-        parentId: container.read(authControllerProvider)!.id,
-        name: name,
-        age: 6,
-        avatar: '🐰',
-      );
+  Future<void> addChild(ProviderContainer container, String name) async {
+    final children = container.read(childRepositoryProvider);
+    final child = await children.addChild(
+      parentId: container.read(authControllerProvider)!.id,
+      name: name,
+      age: 6,
+      avatar: '🐰',
+    );
+    // Test hangi saatte çalışırsa çalışsın mola ekranı çıkmasın.
+    await children.updateSettings(
+      child.id,
+      const ChildSettings(allowedFromHour: 0, allowedToHour: 24),
+    );
+  }
 
   testWidgets('uygulama kimin kullanacağını sorarak açılır', (tester) async {
     await pumpApp(tester);

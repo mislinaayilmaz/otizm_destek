@@ -179,5 +179,178 @@
         "type": "int"
       }
     }
-  }
+  },
+  "breakOutside": "Şu an dışarıdasın.\nDönünce oyunlar yine açılacak.",
+  "routeTitle": "Yol tarifi",
+  "routeDrive": "Arabayla",
+  "routeWalk": "Yürüyerek",
+  "routeSummary": "{distance} · {arrival} gibi varırsınız",
+  "@routeSummary": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      },
+      "arrival": {
+        "type": "String"
+      }
+    }
+  },
+  "routeNoAccess": "Yol tarifi için konumunuz gerekiyor. iPhone Ayarları'nda Otizm Destek → Konum bölümünden \"Uygulamayı Kullanırken\"i seçin.",
+  "routeFailed": "Yol tarifi alınamadı. İnterneti kontrol edip tekrar deneyin.",
+  "routeNear": "{name} yakınınızda görünüyor.",
+  "@routeNear": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "routeNoChild": "{name} için konum henüz gelmedi.",
+  "@routeNoChild": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "routeVoice": "Apple Haritalar'da sesli yol tarifi",
+  "routeChildSeen": "{name} · konum {ago}",
+  "@routeChildSeen": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "tryAgain": "Tekrar dene",
+  "openSettings": "Ayarları aç",
+  "mapEnlarge": "Haritayı büyüt",
+  "atPlace": "{place} bölgesinde",
+  "@atPlace": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "outsidePlaces": "Kayıtlı yerlerin dışında",
+  "outsideLocked": "Kayıtlı yerin dışında · oyun, video ve sohbet kilitli",
+  "placesTitle": "Kayıtlı yerler",
+  "placesEmpty": "Ev veya okul gibi yerleri kaydedin; çocuğunuz çıkınca haber alın, isterseniz dışarıdayken oyunları kilitleyin.",
+  "placesNeedLocation": "Çocuğun telefonundan konum gelmediği için haber ve kilit şu an çalışmıyor.",
+  "placeAdd": "Yer ekle",
+  "placeEdit": "Yeri düzenle",
+  "placeDelete": "Yeri sil",
+  "placeDeleteAsk": "\"{name}\" silinsin mi?",
+  "@placeDeleteAsk": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "placeDeleteDetail": "Bu yerle ilgili haber ve kilit de kalkar.",
+  "delete": "Sil",
+  "placeName": "Yerin adı",
+  "placeNameHint": "Ev, okul, anneanne…",
+  "placeSearch": "Adres veya yer ara",
+  "placeNotFound": "Bu ada veya adrese uyan yer bulunamadı.",
+  "placeTapMap": "Yeri değiştirmek için haritaya dokunun.",
+  "placeChildHere": "Çocuğun yeri",
+  "placeMeHere": "Benim yerim",
+  "placeRadius": "Alan: {radius} m",
+  "@placeRadius": {
+    "placeholders": {
+      "radius": {
+        "type": "int"
+      }
+    }
+  },
+  "placeRadiusHint": "Telefonun konumu şehirde 30–50 metre şaşabilir; küçük alan yanlış haber verebilir.",
+  "placeNotifyExit": "Çıkınca haber ver",
+  "placeNotifyEnter": "Girince haber ver",
+  "placeLock": "Dışarıdayken uygulamayı kilitle",
+  "placeLockDetail": "Oyunlar, videolar ve Bulut ile sohbet kapanır; dönünce kendiliğinden açılır. Yardım, Telsiz, Kartlar, Günüm ve Sakinleş hep açık kalır.",
+  "placeSaved": "{name} kaydedildi",
+  "@placeSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "placeInfoRadius": "{radius} m",
+  "@placeInfoRadius": {
+    "placeholders": {
+      "radius": {
+        "type": "int"
+      }
+    }
+  },
+  "placeInfoExit": "çıkınca haber",
+  "placeInfoEnter": "girince haber",
+  "placeInfoLock": "dışarıdayken kilitli",
+  "movesTitle": "Son hareketler",
+  "movesEmpty": "Henüz bir hareket yok.",
+  "moveNotice": "Hareket edince haber ver",
+  "moveNoticeDetail": "Kayıtlı yerlerin dışında 100 metreden fazla yer değiştirirse, en çok 10 dakikada bir. Uygulama ekrandayken gelmez.",
+  "eventLeft": "{place} bölgesinden çıktı",
+  "@eventLeft": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "eventEntered": "{place} bölgesine girdi",
+  "@eventEntered": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "eventMoved": "{distance} yer değiştirdi",
+  "@eventMoved": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "eventTitle": "{name}, {event}",
+  "@eventTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "event": {
+        "type": "String"
+      }
+    }
+  },
+  "eventMovedTitle": "{name} hareket ediyor",
+  "@eventMovedTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "eventBody": "Yerini Konum sekmesinde görebilirsiniz.",
+  "eventBodyLocked": "Oyun, video ve sohbet dönene kadar kapandı.",
+  "seeLocation": "Konuma bak",
+  "awayTitle": "Siz yokken",
+  "awayMore": "ve {count} hareket daha",
+  "@awayMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ok": "Tamam"
 }

@@ -24,7 +24,7 @@ import 'closed_section_screen.dart';
 /// Tüm çocuk ekranlarını saran kabuk. Görevleri:
 /// - Çocuk temasını uygulamak
 /// - Kullanım süresini saymak ve kısıtlamaları uygulamak
-/// - Konumu düzenli aralıklarla ebeveyne göndermek
+/// - Konumu izlemek (bkz. [LocationReporter])
 /// - Her ekranın altında aynı yerde Yardım düğmesini göstermek
 /// - Aileden haber varsa üstte şerit göstermek (bkz. [ChildBanners])
 /// - Ebeveyn bu telefonu kaldırdıysa eşleşmeyi bitirmek
@@ -41,22 +41,15 @@ class ChildShell extends ConsumerStatefulWidget {
 class _ChildShellState extends ConsumerState<ChildShell> {
   static const _usageTick = Duration(minutes: 1);
 
-  /// Pil tüketimini sınırlamak için konum seyrek gönderilir.
-  static const _locationInterval = Duration(minutes: 5);
-
   Timer? _usageTimer;
-  Timer? _locationTimer;
   StreamSubscription<PairingState>? _pairing;
+  late final LocationReporter _location;
 
   @override
   void initState() {
     super.initState();
     _usageTimer = Timer.periodic(_usageTick, (_) => _countMinute());
-    _locationTimer = Timer.periodic(
-      _locationInterval,
-      (_) => _reportLocation(),
-    );
-    _reportLocation();
+    _location = ref.read(locationReporterProvider.notifier)..start();
     _watchPairing();
   }
 
@@ -64,7 +57,7 @@ class _ChildShellState extends ConsumerState<ChildShell> {
   void dispose() {
     _pairing?.cancel();
     _usageTimer?.cancel();
-    _locationTimer?.cancel();
+    _location.stop();
     super.dispose();
   }
 
@@ -123,20 +116,15 @@ class _ChildShellState extends ConsumerState<ChildShell> {
       usedMinutesToday: ref
           .read(localStorageProvider)
           .usedMinutesOn(childId, now),
+      lockedOutside: ref.read(locationReporterProvider),
     );
-  }
-
-  Future<void> _reportLocation() async {
-    final childId = ref.read(pairedChildIdProvider);
-    if (childId == null) return;
-    final reporter = ref.read(locationReporterProvider);
-    await reporter.sendAccess(childId);
-    await reporter.sendPosition(childId);
   }
 
   @override
   Widget build(BuildContext context) {
     final settings = ref.watch(childSettingsProvider);
+    // Kayıtlı yerden çıkınca veya dönünce ekran hemen değişsin.
+    ref.watch(locationReporterProvider);
     final status = _statusFor(settings);
 
     final location = widget.location;

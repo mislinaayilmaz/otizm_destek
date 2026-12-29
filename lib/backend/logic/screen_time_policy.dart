@@ -1,9 +1,16 @@
 import 'package:otizm_destek/backend/models/activity_type.dart';
 import 'package:otizm_destek/backend/models/child_settings.dart';
 
-enum ScreenTimeStatus { allowed, limitReached, outsideAllowedHours }
+enum ScreenTimeStatus {
+  allowed,
+  limitReached,
+  outsideAllowedHours,
 
-/// Ebeveynin koyduğu süre ve saat kısıtlamalarını uygular.
+  /// Çocuk, ebeveynin "dışarıdayken kilitle" dediği yerin dışında.
+  outsidePlaces,
+}
+
+/// Ebeveynin koyduğu süre, saat ve yer kısıtlamalarını uygular.
 ///
 /// Arayüzden bağımsız, saf bir fonksiyondur; bu sayede kolayca test edilir.
 abstract final class ScreenTimePolicy {
@@ -41,6 +48,7 @@ abstract final class ScreenTimePolicy {
     required ChildSettings settings,
     required DateTime now,
     required int usedMinutesToday,
+    bool lockedOutside = false,
   }) {
     final hour = now.hour;
     if (hour < settings.allowedFromHour || hour >= settings.allowedToHour) {
@@ -50,6 +58,7 @@ abstract final class ScreenTimePolicy {
     if (limit != null && usedMinutesToday >= limit) {
       return ScreenTimeStatus.limitReached;
     }
+    if (lockedOutside) return ScreenTimeStatus.outsidePlaces;
     return ScreenTimeStatus.allowed;
   }
 }

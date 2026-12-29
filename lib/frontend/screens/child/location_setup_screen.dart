@@ -98,7 +98,7 @@ class _LocationSetupScreenState extends ConsumerState<LocationSetupScreen>
   Future<void> _finish() async {
     final childId = ref.read(pairedChildIdProvider);
     if (childId != null) {
-      await ref.read(locationReporterProvider).sendAccess(childId);
+      await ref.read(locationReporterProvider.notifier).sendAccess(childId);
     }
     await ref.read(locationSetupNeededProvider.notifier).complete();
     if (mounted) context.go(Routes.childHome);

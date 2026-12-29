@@ -52,6 +52,14 @@ class MockChildRepository implements ChildRepository {
   }
 
   @override
+  Future<void> updatePlaces(String childId, List<SavedPlace> places) async {
+    final child = _db.children[childId];
+    if (child == null) return;
+    _db.children[childId] = child.copyWith(places: places);
+    _db.notifyChanged();
+  }
+
+  @override
   Future<void> updateHelpPhone(String childId, String phone) async {
     final child = _db.children[childId];
     if (child == null) return;
@@ -138,6 +146,7 @@ class MockChildRepository implements ChildRepository {
     double latitude,
     double longitude, {
     double? accuracyM,
+    List<PlaceEvent>? placeEvents,
   }) async {
     final now = DateTime.now();
     _db.statuses[childId] = _status(childId).copyWith(
@@ -146,6 +155,7 @@ class MockChildRepository implements ChildRepository {
       locationAccuracyM: accuracyM,
       locationUpdatedAt: now,
       lastSeenAt: now,
+      placeEvents: placeEvents,
     );
     _db.notifyChanged();
   }

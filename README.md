@@ -18,7 +18,7 @@ Tek uygulama iki modda çalışır; aynı telefonda iki mod arasında geçilebil
 | Yardım bildirimi | İlk girişte nedeni anlatılıp bildirim izni istenir; kapalıysa ana sayfada uyarı kartı durur |
 | Yardım numarası | Ana sayfadan veya Ayarlar'dan girilir; çağrı internetsizlikten gidemezse ya da 1 dakika cevapsız kalırsa çocuğun ekranında "Aileni ara" düğmesi bu numarayı arar |
 | Telsiz | Canlı bas-konuş (WebRTC): ebeveyn ve çocuk Telsiz ekranındayken basılı tutup konuşur; bağlantı 20 saniyede kurulamazsa ekranda yazar ve deneme sürer; çocuk telsize gelince ebeveyne bildirim, ebeveyn telsizdeyken çocuğun ekranında "Ailen telsizde" şeridi |
-| Konum | Son konum, Apple Haritalar'da açma |
+| Konum | Uygulama içinde Apple haritası: çocuğun yeri ve adresi, siz bakarken canlı yenilenir; arabayla/yürüyerek adım adım yol tarifi; kayıtlı yerler (ev, okul): çıkınca/girince haber, istenirse dışarıdayken oyun-video-sohbet kilidi; son hareketler |
 | Kısıtlamalar, program, raporlar | Ekran süresi (yalnızca Oyunlar, Videolar ve Konuşalım sayılır; her çocuk için ayrı), kullanım saatleri, açık bölümler, zorluk, "Sesler" (Bulut, yönergeler ve videolar susar, Kartlar konuşur); resimli günlük program; 7 günlük rapor ve duygu günlüğü |
 
 **Çocuk modu** — her ekranın altında aynı yerde **Yardım** düğmesi
@@ -118,12 +118,12 @@ frontend/
 ├── app.dart, router.dart, routes.dart
 ├── theme/           Renkler, ebeveyn ve çocuk temaları, ölçüler
 ├── widgets/         İki modun ortak bileşenleri (widgets.dart hepsini dışa verir), telsiz ve sesli mesaj
-├── utils/           Zaman biçimlendirme, haritada açma ve yol tarifi
+├── utils/           Zaman ve uzaklık biçimlendirme, sesli yol tarifini açma
 └── screens/
     ├── entry/       Çocuk / ebeveyn seçimi (ilk ekran), giriş, kayıt, şifre sıfırlama, eşleştirme
     ├── parent/      Kabuk (alt menü), kilit, telsiz, raporlar, kısıtlamalar, program, çocuk ekle
     │   ├── home/         Ana sayfa
-    │   ├── location/     Konum sekmesi ve paylaşım durumunun anlatımı
+    │   ├── location/     Konum sekmesi, kayıtlı yerler, yol tarifi
     │   ├── settings/     Ayarlar, Bilgilerimi güncelle ve formları
     │   └── widgets/      Birden çok ekranın kullandığı parçalar (acil uyarı, dinleyiciler, eşleştirme…)
     └── child/       Kabuk (tema, süre, Yardım çubuğu), ana ekran ve bölümlerin ekranları
@@ -329,7 +329,7 @@ boyutu da denetlenir; okunamayan bir kayıt uygulamayı kilitlemez, atlanır.
 | --- | --- | --- |
 | Uygulama kapalıyken bildirim | Yardım çağrısı ve telsiz bildirimleri ebeveyn uygulaması açıkken / arka plandayken gelir | FCM + Cloud Functions (Firebase Blaze planı) ve Apple Developer hesabı ile APNs |
 | "Aileni ara" | Simülatörde arama yapılamaz: düğme numarayı ekrana yazar. Gerçek iPhone'da henüz denenmedi. Yalnızca Türkiye cep numaraları kabul edilir | Gerçek iPhone'da deneme |
-| Konum | Gerçek konum (`geolocator`) yalnızca çocuk modu ekrandayken, birkaç dakikada bir gönderilir. İzin, eşleştirmeden sonra "Konum paylaşımı" ekranında ebeveyne sorulur; ebeveyn izin durumunu Konum sekmesinde görür. Uygulama içi harita, canlı izleme, arka plan ve güvenli bölgeler henüz yok | Gerçek iPhone'da uzun süreli deneme |
+| Konum | Çocuk modu açıkken konum sürekli izlenir ve 10 m hareketle, en sık 5 saniyede bir gönderilir (`LocationReporter`). Çocuğun kendi telefonunda arka planda da sürer; iPhone mavi konum işaretini gösterir ve pil daha çok harcanır. Uygulama kaydırılıp kapatılırsa konum durur. Yerden çıkış, giriş ve 100 m hareket `PlaceTracker` ile çocuğun telefonunda hesaplanır, `live/status` içindeki `placeEvents` ile ebeveyne gider. Ebeveyn uygulaması tamamen kapalıyken bildirim gelmez (ücretsiz plan); açılınca "Siz yokken" kartında görünür. Harita, adres, arama ve yol Swift tarafında MapKit'ten gelir (`ios/Runner/NativeMap.swift`), anahtar ve ücret gerekmez. Gerçek iPhone'da henüz denenmedi | Gerçek iPhone'da uzun süreli deneme |
 | Bulut'un sohbeti | Kural tabanlı; anahtar sözcüklerle anlar. Ses yalnızca telefonda yazıya çevrilir; bunu desteklemeyen telefonda mikrofon kalkar, çocuk resimlerle konuşur | İleride serbest sohbet, sunucu üzerinden (çocuk verisi gizliliği değerlendirilerek) |
 | Canlı telsiz | Yalnızca iki taraf da Telsiz ekranındayken bağlanır (iOS ses oturumu başka bölümlerle çakışmasın diye); aynı telefon modunda kullanılamaz. Yalnızca STUN var, TURN sunucusu yok: bazı kısıtlı ağlarda (ör. kurumsal Wi-Fi) bağlantı kurulamayabilir | Kendi TURN sunucusu (ör. coturn) veya ücretli bir TURN hizmeti |
 
@@ -338,7 +338,7 @@ boyutu da denetlenir; okunamayan bir kayıt uygulamayı kilitlemez, atlanır.
 `TODO(...)` yorumları kodda ilgili yerleri işaretler (`TODO(konum)`, `TODO(ses)`, `TODO(içerik)`...).
 
 1. İki simülatörle uçtan uca dene: biri ebeveyn, biri çocuk (Firebase ile)
-2. Gerçek konum ve güvenli bölgeler
+2. Konumu gerçek iPhone'da dene (arka plan, pil)
 3. Uygulama kapalıyken bildirim (FCM)
 4. Sosyal hikayeler, ses-kelime oyunu, rapor grafikleri
 5. Ebeveynin kendi fotoğraflarıyla konuşma kartı ve program adımı eklemesi

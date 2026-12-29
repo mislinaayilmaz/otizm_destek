@@ -2,11 +2,13 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:otizm_destek/backend/logic/geo.dart';
 import 'package:otizm_destek/backend/mock/mock_auth_repository.dart';
 import 'package:otizm_destek/backend/models/models.dart';
 import 'package:otizm_destek/backend/services/biometric_service.dart';
 import 'package:otizm_destek/backend/services/listening_service.dart';
 import 'package:otizm_destek/backend/services/location_service.dart';
+import 'package:otizm_destek/backend/services/map_service.dart';
 import 'package:otizm_destek/backend/services/notification_service.dart';
 import 'package:otizm_destek/backend/services/phone_call_service.dart';
 import 'package:otizm_destek/backend/services/secret_store.dart';
@@ -108,6 +110,29 @@ class FakeLocationService implements LocationService {
 
   int currentCalls = 0;
 
+  final _moves = StreamController<LocationFix>.broadcast();
+
+  /// Konum şu an sürekli izleniyor mu; ekran kilitliyken de istendi mi?
+  bool get isWatched => _moves.hasListener;
+  bool? watchedInBackground;
+
+  @override
+  Stream<LocationFix> watch({required bool inBackground}) {
+    watchedInBackground = inBackground;
+    return _moves.stream;
+  }
+
+  /// Telefon başka bir yere taşınır.
+  void moveTo(double latitude, double longitude, {double accuracyM = 10}) {
+    fresh = last = LocationFix(
+      latitude: latitude,
+      longitude: longitude,
+      at: DateTime.now(),
+      accuracyM: accuracyM,
+    );
+    _moves.add(fresh!);
+  }
+
   @override
   Future<LocationFix?> lastKnown() async => state.granted ? last : null;
 
@@ -125,6 +150,49 @@ class FakeLocationService implements LocationService {
     if (fresh != null) last = fresh;
     return fresh;
   }
+}
+
+/// Testler için: hep aynı yolu, adresi ve arama sonucunu verir.
+class FakeMapService implements MapService {
+  final routes = <({GeoPoint from, GeoPoint to, TravelMode mode})>[];
+
+  /// `false`: internet yok veya yol bulunamadı.
+  bool works = true;
+
+  List<FoundPlace> found = const [
+    FoundPlace(
+      name: 'Moda İlkokulu',
+      address: 'Moda Cd. 10, Kadıköy',
+      at: (lat: 40.98, lng: 29.02),
+    ),
+  ];
+
+  @override
+  Future<MapRoute?> route({
+    required GeoPoint from,
+    required GeoPoint to,
+    required TravelMode mode,
+  }) async {
+    routes.add((from: from, to: to, mode: mode));
+    if (!works) return null;
+    return MapRoute(
+      distanceM: 4300,
+      duration: Duration(minutes: mode == TravelMode.walk ? 55 : 12),
+      steps: const [
+        RouteStep('Sağa dönün: Bağdat Caddesi', 300),
+        RouteStep('Hedefe vardınız', 0),
+      ],
+      points: [from, to],
+    );
+  }
+
+  @override
+  Future<String?> addressOf(GeoPoint at, {required String language}) async =>
+      works ? 'Bağdat Cd. 12, Kadıköy' : null;
+
+  @override
+  Future<List<FoundPlace>> search(String query, {GeoPoint? near}) async =>
+      works ? found : const [];
 }
 
 /// Testler için: gösterilen bildirimleri biriktirir.

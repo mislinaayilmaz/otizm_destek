@@ -7,8 +7,10 @@ import 'package:otizm_destek/backend/models/activity_type.dart';
 import 'package:otizm_destek/frontend/routes.dart';
 import 'package:otizm_destek/frontend/screens/child/widgets/child_widgets.dart';
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
+import 'package:otizm_destek/frontend/utils/strings.dart';
 
-/// Ekran süresi dolduğunda veya izinli saatlerin dışında gösterilir.
+/// Ekran süresi dolduğunda, izinli saatlerin veya kayıtlı yerin dışında
+/// gösterilir.
 ///
 /// Ani bir "kapandı" yerine sakin, açıklayıcı bir mola ekranı sunar.
 /// Çocuğun ailesine ulaşmasını ve sakinleşmesini sağlayan bölümler burada da
@@ -24,9 +26,14 @@ class BreakScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final message = status == ScreenTimeStatus.limitReached
-        ? 'Bugünlük ekran süresi bitti.\nYarın yine görüşürüz!'
-        : 'Şimdi dinlenme zamanı.';
+    final (emoji, message) = switch (status) {
+      ScreenTimeStatus.limitReached => (
+        '🌙',
+        'Bugünlük ekran süresi bitti.\nYarın yine görüşürüz!',
+      ),
+      ScreenTimeStatus.outsidePlaces => ('🏡', context.strings.breakOutside),
+      _ => ('🌙', 'Şimdi dinlenme zamanı.'),
+    };
 
     return Scaffold(
       body: SafeArea(
@@ -43,11 +50,11 @@ class BreakScreen extends StatelessWidget {
               alignment: Alignment.centerRight,
               child: ParentSwitchButton(),
             ),
-            const ExcludeSemantics(
+            ExcludeSemantics(
               child: Text(
-                '🌙',
+                emoji,
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 80),
+                style: const TextStyle(fontSize: 80),
               ),
             ),
             const SizedBox(height: AppSpacing.md),

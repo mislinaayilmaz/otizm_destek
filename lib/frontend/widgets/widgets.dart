@@ -3,6 +3,7 @@
 export 'account_confirm_dialog.dart';
 export 'account_field.dart';
 export 'app_card.dart';
+export 'app_map.dart';
 export 'async_value_view.dart';
 export 'avatar_badge.dart';
 export 'big_code.dart';

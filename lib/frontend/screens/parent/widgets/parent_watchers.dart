@@ -5,14 +5,17 @@ import 'package:go_router/go_router.dart';
 import 'package:otizm_destek/backend/models/models.dart';
 import 'package:otizm_destek/backend/services/notification_service.dart';
 import 'package:otizm_destek/backend/state/data_providers.dart';
+import 'package:otizm_destek/backend/state/place_news.dart';
 
 import 'package:otizm_destek/frontend/routes.dart';
+import 'package:otizm_destek/frontend/screens/parent/location/place_event_text.dart';
+import 'package:otizm_destek/frontend/utils/strings.dart';
 
 import 'device_approval.dart';
 import 'emergency.dart';
 
-/// Ebeveyn alanı açıkken her çocuğun yardım çağrılarını, telsize gelişini ve
-/// bağlanmak isteyen telefonları dinler; yeni bir şey gelince bildirim ve ekranda uyarı gösterir.
+/// Ebeveyn alanı açıkken her çocuğun yardım çağrılarını, telsize gelişini,
+/// kayıtlı yerlerden çıkışını ve bağlanmak isteyen telefonları dinler; yeni bir şey gelince bildirim ve ekranda uyarı gösterir.
 class ParentWatchers extends ConsumerStatefulWidget {
   const ParentWatchers({super.key, required this.location});
 
@@ -136,6 +139,81 @@ class _ChildWatcherState extends ConsumerState<_ChildWatcher> {
     }
   }
 
+  /// Bundan eski olay bildirim olmaz; ana sayfadaki "Siz yokken" kartında durur.
+  static const _freshNews = Duration(minutes: 2);
+
+  final _shownNews = <DateTime>{};
+
+  /// Çocuk kayıtlı bir yerden çıktı, girdi veya yer değiştirdi.
+  void _onStatus(ChildStatus status) {
+    final strings = context.strings;
+    final child = widget.child;
+    final seenAt = ref.read(placeNewsSeenProvider(child.id));
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    final onScreen =
+        lifecycle == null || lifecycle == AppLifecycleState.resumed;
+
+    for (final event in status.placeEvents) {
+      final isMove = event.kind == PlaceEventKind.moved;
+      if (!event.at.isAfter(seenAt) ||
+          DateTime.now().difference(event.at) > _freshNews ||
+          !_shownNews.add(event.at)) {
+        continue;
+      }
+      final wanted = isWantedNews(
+        event,
+        child.places,
+        movementNotice: ref.read(movementNoticeProvider),
+      );
+      // Ebeveyn haritaya bakıyorken her adım için ayrıca haber verilmez.
+      if (!wanted || (isMove && onScreen)) continue;
+
+      final what = placeEventText(context, event);
+      final locked =
+          event.kind == PlaceEventKind.left &&
+          child.places.any((p) => p.id == event.placeId && p.lockOutside);
+      final title = isMove
+          ? strings.eventMovedTitle(child.name)
+          : strings.eventTitle(child.name, what);
+      _notifier.notify(
+        id: '${child.id}_yer_${event.at.millisecondsSinceEpoch}'.hashCode,
+        title: title,
+        body: [
+          if (isMove) what,
+          if (locked) strings.eventBodyLocked,
+          strings.eventBody,
+        ].join(' · '),
+        urgent: event.kind == PlaceEventKind.left,
+      );
+      if (!onScreen) continue;
+      _showOnScreen(title, event.at);
+    }
+  }
+
+  void _showOnScreen(String title, DateTime at) {
+    final child = widget.child;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      // Ebeveynin henüz görmediği daha eski bir olay varsa kart kalır.
+      if (ref.read(awayNewsProvider(child.id)).length <= 1) {
+        ref.read(placeNewsSeenProvider(child.id).notifier).markSeen(at);
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          duration: const Duration(seconds: 10),
+          content: Text(title),
+          action: SnackBarAction(
+            label: context.strings.seeLocation,
+            onPressed: () {
+              ref.read(selectedChildIdProvider.notifier).select(child.id);
+              context.go(Routes.parentLocation);
+            },
+          ),
+        ),
+      );
+    });
+  }
+
   bool _childOnWalkie = false;
 
   void _onPresence(WalkiePresence presence) {
@@ -174,6 +252,10 @@ class _ChildWatcherState extends ConsumerState<_ChildWatcher> {
     ref.listenManual(
       walkiePresenceProvider(widget.child.id),
       (_, next) => next.whenData(_onPresence),
+    );
+    ref.listenManual(
+      childStatusProvider(widget.child.id),
+      (_, next) => next.whenData(_onStatus),
     );
     ref.listenManual(
       childDevicesProvider(widget.child.id),

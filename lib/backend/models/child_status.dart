@@ -2,6 +2,7 @@ import 'package:otizm_destek/backend/utils/read_map.dart';
 
 import 'activity_type.dart';
 import 'location_access.dart';
+import 'place_event.dart';
 
 /// Çocuk cihazının ebeveyne gönderdiği anlık durum.
 class ChildStatus {
@@ -17,6 +18,7 @@ class ChildStatus {
     this.locationPrecise,
     this.sharedPhone = false,
     this.stars = 0,
+    this.placeEvents = const [],
   });
 
   final String childId;
@@ -46,6 +48,9 @@ class ChildStatus {
   /// Ödül sisteminde biriken yıldızlar.
   final int stars;
 
+  /// Kayıtlı yerlere giriş-çıkış ve hareket, eskiden yeniye (son 20).
+  final List<PlaceEvent> placeEvents;
+
   bool get hasLocation => latitude != null && longitude != null;
 
   /// Konum izni bilgisini değiştirir; diğer alanlar aynı kalır.
@@ -65,6 +70,7 @@ class ChildStatus {
     locationPrecise: precise,
     sharedPhone: sharedPhone,
     stars: stars,
+    placeEvents: placeEvents,
   );
 
   ChildStatus copyWith({
@@ -76,6 +82,7 @@ class ChildStatus {
     double? locationAccuracyM,
     DateTime? locationUpdatedAt,
     int? stars,
+    List<PlaceEvent>? placeEvents,
   }) {
     return ChildStatus(
       childId: childId,
@@ -91,6 +98,7 @@ class ChildStatus {
       locationPrecise: locationPrecise,
       sharedPhone: sharedPhone,
       stars: stars ?? this.stars,
+      placeEvents: placeEvents ?? this.placeEvents,
     );
   }
 
@@ -105,6 +113,7 @@ class ChildStatus {
     'locationPrecise': locationPrecise,
     'sharedPhone': sharedPhone,
     'stars': stars,
+    'placeEvents': [for (final event in placeEvents) event.toMap()],
   };
 
   factory ChildStatus.fromMap(String childId, Map<String, dynamic> map) {
@@ -124,6 +133,10 @@ class ChildStatus {
       locationPrecise: map.read<bool>('locationPrecise'),
       sharedPhone: map.read<bool>('sharedPhone') ?? false,
       stars: map.read<int>('stars') ?? 0,
+      placeEvents: [
+        for (final event in map.readMaps('placeEvents'))
+          ?PlaceEvent.tryFromMap(event),
+      ],
     );
   }
 }

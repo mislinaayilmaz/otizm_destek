@@ -30,6 +30,13 @@ abstract final class Routes {
   static String childReports(String childId) =>
       '/parent/child/$childId/reports';
 
+  static String childDirections(String childId) =>
+      '/parent/child/$childId/directions';
+
+  /// Yeni yer; [placeId] verilirse o yer düzenlenir.
+  static String childPlace(String childId, {String? placeId}) =>
+      '/parent/child/$childId/place${placeId == null ? '' : '?id=$placeId'}';
+
   // --- Çocuk ---
   static const pair = '/pair';
   static const childHome = '/child';

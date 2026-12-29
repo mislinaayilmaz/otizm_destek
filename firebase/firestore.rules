@@ -130,7 +130,7 @@ service cloud.firestore {
 
       function validChild(data) {
         return onlyFields(['parentIds', 'name', 'age', 'avatar',
-            'interests', 'helpPhone', 'settings', 'pairingCode'])
+            'interests', 'helpPhone', 'settings', 'places', 'pairingCode'])
           && data.name is string && data.name.size() > 0 && text(data, 'name', 60)
           && data.age is int && number(data, 'age', 0, 120)
           && data.avatar is string && text(data, 'avatar', 32)
@@ -139,6 +139,9 @@ service cloud.firestore {
           && text(data, 'helpPhone', 20)
           && data.get('settings', {}) is map
           && data.get('settings', {}).size() <= 30
+          // Haritada kaydedilen yerler (ev, okul…).
+          && data.get('places', []) is list
+          && data.get('places', []).size() <= 10
           // Eski, süresiz kod; artık kullanılmaz.
           && text(data, 'pairingCode', 6);
       }
@@ -182,7 +185,8 @@ service cloud.firestore {
       function validStatus(data, oldStars) {
         return onlyFields(['currentActivity', 'lastSeenAt',
             'latitude', 'longitude', 'locationAccuracyM', 'locationUpdatedAt',
-            'locationPermission', 'locationPrecise', 'sharedPhone', 'stars'])
+            'locationPermission', 'locationPrecise', 'sharedPhone', 'stars',
+            'placeEvents'])
           && text(data, 'currentActivity', 30)
           && time(data, 'lastSeenAt')
           && number(data, 'latitude', -90, 90)
@@ -192,6 +196,9 @@ service cloud.firestore {
           && text(data, 'locationPermission', 30)
           && flag(data, 'locationPrecise')
           && flag(data, 'sharedPhone')
+          // Son giriş, çıkış ve hareketler.
+          && data.get('placeEvents', []) is list
+          && data.get('placeEvents', []).size() <= 20
           // Yıldızlar birer birer birikir.
           && number(data, 'stars', 0, oldStars + 10);
       }

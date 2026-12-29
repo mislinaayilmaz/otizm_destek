@@ -75,6 +75,11 @@
 		<key>CocukGuvenligi</key>
 		<string>Çocuğunuzun yerini sokak düzeyinde doğru görebilmeniz için kesin konum gerekir.</string>
 	</dict>
+	<!-- Çocuğun telefonunda konum, ekran kilitliyken de ebeveyne gider. -->
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+	</array>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Telsiz mesajları ve Bulut ile sesli sohbet için mikrofon kullanılır.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>

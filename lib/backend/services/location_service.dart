@@ -2,29 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 
 import 'package:otizm_destek/backend/models/location_access.dart';
+import 'package:otizm_destek/backend/models/location_fix.dart';
 
-/// Bir konum ölçümü.
-class LocationFix {
-  const LocationFix({
-    required this.latitude,
-    required this.longitude,
-    required this.at,
-    this.accuracyM,
-  });
-
-  final double latitude;
-  final double longitude;
-
-  /// Ölçümün yapıldığı an.
-  final DateTime at;
-
-  /// Ölçümün kesinliği (metre); bilinmiyorsa `null`.
-  final double? accuracyM;
-
-  /// Ölçüm en fazla [maxAge] kadar eski mi?
-  bool isNewerThan(Duration maxAge, {DateTime? now}) =>
-      (now ?? DateTime.now()).difference(at) <= maxAge;
-}
+export 'package:otizm_destek/backend/models/location_fix.dart';
 
 /// Cihazın konumunu okur ve konum iznini yönetir.
 abstract class LocationService {
@@ -52,6 +32,10 @@ abstract class LocationService {
   Future<LocationFix?> current({
     Duration timeout = const Duration(seconds: 10),
   });
+
+  /// Telefon yer değiştirdikçe yeni ölçümler. [inBackground]: ekran
+  /// kilitliyken de sürsün (iPhone üstte mavi konum işareti gösterir).
+  Stream<LocationFix> watch({required bool inBackground});
 }
 
 /// iPhone'un gerçek konumu (`geolocator`).
@@ -160,6 +144,19 @@ class DeviceLocationService implements LocationService {
       return null;
     }
   }
+
+  @override
+  Stream<LocationFix> watch({required bool inBackground}) =>
+      Geolocator.getPositionStream(
+        locationSettings: AppleSettings(
+          // iOS'ta yaklaşık 10 metre kesinlik; "best"e göre pili az harcar.
+          accuracy: LocationAccuracy.high,
+          distanceFilter: 10,
+          pauseLocationUpdatesAutomatically: false,
+          allowBackgroundLocationUpdates: inBackground,
+          showBackgroundLocationIndicator: inBackground,
+        ),
+      ).map(_fix);
 }
 
 /// Demo modunda da gerçek konum kullanılır; testler sahteyle değiştirir.

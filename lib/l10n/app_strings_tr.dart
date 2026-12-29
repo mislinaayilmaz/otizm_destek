@@ -287,4 +287,220 @@ class AppStringsTr extends AppStrings {
   String reportTimesMistaken(String mistake, int count) {
     return '$mistake · $count kez';
   }
+
+  @override
+  String get breakOutside =>
+      'Şu an dışarıdasın.\nDönünce oyunlar yine açılacak.';
+
+  @override
+  String get routeTitle => 'Yol tarifi';
+
+  @override
+  String get routeDrive => 'Arabayla';
+
+  @override
+  String get routeWalk => 'Yürüyerek';
+
+  @override
+  String routeSummary(String distance, String arrival) {
+    return '$distance · $arrival gibi varırsınız';
+  }
+
+  @override
+  String get routeNoAccess =>
+      'Yol tarifi için konumunuz gerekiyor. iPhone Ayarları\'nda Otizm Destek → Konum bölümünden \"Uygulamayı Kullanırken\"i seçin.';
+
+  @override
+  String get routeFailed =>
+      'Yol tarifi alınamadı. İnterneti kontrol edip tekrar deneyin.';
+
+  @override
+  String routeNear(String name) {
+    return '$name yakınınızda görünüyor.';
+  }
+
+  @override
+  String routeNoChild(String name) {
+    return '$name için konum henüz gelmedi.';
+  }
+
+  @override
+  String get routeVoice => 'Apple Haritalar\'da sesli yol tarifi';
+
+  @override
+  String routeChildSeen(String name, String ago) {
+    return '$name · konum $ago';
+  }
+
+  @override
+  String get tryAgain => 'Tekrar dene';
+
+  @override
+  String get openSettings => 'Ayarları aç';
+
+  @override
+  String get mapEnlarge => 'Haritayı büyüt';
+
+  @override
+  String atPlace(String place) {
+    return '$place bölgesinde';
+  }
+
+  @override
+  String get outsidePlaces => 'Kayıtlı yerlerin dışında';
+
+  @override
+  String get outsideLocked =>
+      'Kayıtlı yerin dışında · oyun, video ve sohbet kilitli';
+
+  @override
+  String get placesTitle => 'Kayıtlı yerler';
+
+  @override
+  String get placesEmpty =>
+      'Ev veya okul gibi yerleri kaydedin; çocuğunuz çıkınca haber alın, isterseniz dışarıdayken oyunları kilitleyin.';
+
+  @override
+  String get placesNeedLocation =>
+      'Çocuğun telefonundan konum gelmediği için haber ve kilit şu an çalışmıyor.';
+
+  @override
+  String get placeAdd => 'Yer ekle';
+
+  @override
+  String get placeEdit => 'Yeri düzenle';
+
+  @override
+  String get placeDelete => 'Yeri sil';
+
+  @override
+  String placeDeleteAsk(String name) {
+    return '\"$name\" silinsin mi?';
+  }
+
+  @override
+  String get placeDeleteDetail => 'Bu yerle ilgili haber ve kilit de kalkar.';
+
+  @override
+  String get delete => 'Sil';
+
+  @override
+  String get placeName => 'Yerin adı';
+
+  @override
+  String get placeNameHint => 'Ev, okul, anneanne…';
+
+  @override
+  String get placeSearch => 'Adres veya yer ara';
+
+  @override
+  String get placeNotFound => 'Bu ada veya adrese uyan yer bulunamadı.';
+
+  @override
+  String get placeTapMap => 'Yeri değiştirmek için haritaya dokunun.';
+
+  @override
+  String get placeChildHere => 'Çocuğun yeri';
+
+  @override
+  String get placeMeHere => 'Benim yerim';
+
+  @override
+  String placeRadius(int radius) {
+    return 'Alan: $radius m';
+  }
+
+  @override
+  String get placeRadiusHint =>
+      'Telefonun konumu şehirde 30–50 metre şaşabilir; küçük alan yanlış haber verebilir.';
+
+  @override
+  String get placeNotifyExit => 'Çıkınca haber ver';
+
+  @override
+  String get placeNotifyEnter => 'Girince haber ver';
+
+  @override
+  String get placeLock => 'Dışarıdayken uygulamayı kilitle';
+
+  @override
+  String get placeLockDetail =>
+      'Oyunlar, videolar ve Bulut ile sohbet kapanır; dönünce kendiliğinden açılır. Yardım, Telsiz, Kartlar, Günüm ve Sakinleş hep açık kalır.';
+
+  @override
+  String placeSaved(String name) {
+    return '$name kaydedildi';
+  }
+
+  @override
+  String placeInfoRadius(int radius) {
+    return '$radius m';
+  }
+
+  @override
+  String get placeInfoExit => 'çıkınca haber';
+
+  @override
+  String get placeInfoEnter => 'girince haber';
+
+  @override
+  String get placeInfoLock => 'dışarıdayken kilitli';
+
+  @override
+  String get movesTitle => 'Son hareketler';
+
+  @override
+  String get movesEmpty => 'Henüz bir hareket yok.';
+
+  @override
+  String get moveNotice => 'Hareket edince haber ver';
+
+  @override
+  String get moveNoticeDetail =>
+      'Kayıtlı yerlerin dışında 100 metreden fazla yer değiştirirse, en çok 10 dakikada bir. Uygulama ekrandayken gelmez.';
+
+  @override
+  String eventLeft(String place) {
+    return '$place bölgesinden çıktı';
+  }
+
+  @override
+  String eventEntered(String place) {
+    return '$place bölgesine girdi';
+  }
+
+  @override
+  String eventMoved(String distance) {
+    return '$distance yer değiştirdi';
+  }
+
+  @override
+  String eventTitle(String name, String event) {
+    return '$name, $event';
+  }
+
+  @override
+  String eventMovedTitle(String name) {
+    return '$name hareket ediyor';
+  }
+
+  @override
+  String get eventBody => 'Yerini Konum sekmesinde görebilirsiniz.';
+
+  @override
+  String get eventBodyLocked => 'Oyun, video ve sohbet dönene kadar kapandı.';
+
+  @override
+  String get seeLocation => 'Konuma bak';
+
+  @override
+  String get awayTitle => 'Siz yokken';
+
+  @override
+  String awayMore(int count) {
+    return 've $count hareket daha';
+  }
+
+  @override
+  String get ok => 'Tamam';
 }

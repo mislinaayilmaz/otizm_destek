@@ -196,7 +196,7 @@ void main() {
       );
       expect(
         title(status(LocationAccess.whileInUse, precise: true)),
-        'Uygulama açıkken · Kesin',
+        'Açık · Kesin',
       );
       expect(
         title(status(LocationAccess.whileInUse, precise: false)),
@@ -204,7 +204,7 @@ void main() {
       );
       expect(
         title(status(LocationAccess.always, precise: true)),
-        'Her zaman · Kesin',
+        'Açık · Kesin',
       );
       expect(
         title(status(LocationAccess.whileInUse, precise: true, shared: true)),

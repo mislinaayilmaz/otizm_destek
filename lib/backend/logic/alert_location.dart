@@ -1,5 +1,15 @@
 import 'package:otizm_destek/backend/models/models.dart';
 
+/// Çocuk cihazının gönderdiği son konum; hiç gelmediyse `null`.
+({double latitude, double longitude, DateTime at})? lastLocation(
+  ChildStatus? status,
+) {
+  final at = status?.locationUpdatedAt;
+  return status == null || !status.hasLocation || at == null
+      ? null
+      : (latitude: status.latitude!, longitude: status.longitude!, at: at);
+}
+
 /// Yardım çağrısında gösterilecek konum: çağrıya eklenen konum ile çocuk
 /// cihazının sonradan gönderdiği anlık konumdan daha yeni olanı.
 ///
@@ -16,10 +26,7 @@ import 'package:otizm_destek/backend/models/models.dart';
           at: alert.createdAt,
         )
       : null;
-  final statusAt = status?.locationUpdatedAt;
-  final fromStatus = status != null && status.hasLocation && statusAt != null
-      ? (latitude: status.latitude!, longitude: status.longitude!, at: statusAt)
-      : null;
+  final fromStatus = lastLocation(status);
   if (fromAlert == null) return fromStatus;
   if (fromStatus == null) return fromAlert;
   return fromStatus.at.isAfter(fromAlert.at) ? fromStatus : fromAlert;

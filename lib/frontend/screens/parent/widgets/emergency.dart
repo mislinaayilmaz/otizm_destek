@@ -10,7 +10,6 @@ import 'package:otizm_destek/backend/state/data_providers.dart';
 import 'package:otizm_destek/frontend/routes.dart';
 import 'package:otizm_destek/frontend/theme/app_colors.dart';
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
-import 'package:otizm_destek/frontend/utils/maps.dart';
 import 'package:otizm_destek/frontend/utils/time_format.dart';
 import 'package:otizm_destek/frontend/widgets/widgets.dart';
 
@@ -117,7 +116,8 @@ class _EmergencyDialogState extends ConsumerState<_EmergencyDialog> {
         if (place != null) ...[
           const SizedBox(height: AppSpacing.sm),
           OutlinedButton.icon(
-            onPressed: () => openDirections(place.latitude, place.longitude),
+            onPressed: () =>
+                GoRouter.of(context).push(Routes.childDirections(_child.id)),
             icon: const Icon(Icons.directions_rounded),
             label: const Text('Yol tarifi'),
           ),
@@ -133,15 +133,6 @@ class _EmergencyDialogState extends ConsumerState<_EmergencyDialog> {
           icon: const Icon(Icons.mic_none_rounded),
           label: const Text('Telsizle konuş'),
         ),
-        if (place != null) ...[
-          const SizedBox(height: AppSpacing.xs),
-          TextButton.icon(
-            onPressed: () =>
-                openInMaps(place.latitude, place.longitude, _child.name),
-            icon: const Icon(Icons.map_outlined),
-            label: const Text('Haritada aç'),
-          ),
-        ],
       ],
     );
   }

@@ -286,4 +286,221 @@ class AppStringsEn extends AppStrings {
   String reportTimesMistaken(String mistake, int count) {
     return '$mistake · $count times';
   }
+
+  @override
+  String get breakOutside =>
+      'You are out right now.\nGames will open again when you are back.';
+
+  @override
+  String get routeTitle => 'Directions';
+
+  @override
+  String get routeDrive => 'By car';
+
+  @override
+  String get routeWalk => 'On foot';
+
+  @override
+  String routeSummary(String distance, String arrival) {
+    return '$distance · arrive around $arrival';
+  }
+
+  @override
+  String get routeNoAccess =>
+      'Directions need your location. In iPhone Settings choose Otizm Destek → Location → \"While Using the App\".';
+
+  @override
+  String get routeFailed =>
+      'Could not get directions. Check your connection and try again.';
+
+  @override
+  String routeNear(String name) {
+    return '$name appears to be close to you.';
+  }
+
+  @override
+  String routeNoChild(String name) {
+    return 'No location from $name yet.';
+  }
+
+  @override
+  String get routeVoice => 'Voice directions in Apple Maps';
+
+  @override
+  String routeChildSeen(String name, String ago) {
+    return '$name · location $ago';
+  }
+
+  @override
+  String get tryAgain => 'Try again';
+
+  @override
+  String get openSettings => 'Open Settings';
+
+  @override
+  String get mapEnlarge => 'Enlarge map';
+
+  @override
+  String atPlace(String place) {
+    return 'In the $place area';
+  }
+
+  @override
+  String get outsidePlaces => 'Outside the saved places';
+
+  @override
+  String get outsideLocked =>
+      'Outside the saved place · games, videos and chat are locked';
+
+  @override
+  String get placesTitle => 'Saved places';
+
+  @override
+  String get placesEmpty =>
+      'Save places such as home or school to be told when your child leaves, or to lock games while they are away.';
+
+  @override
+  String get placesNeedLocation =>
+      'Alerts and the lock are not working because no location is coming from the child\'s phone.';
+
+  @override
+  String get placeAdd => 'Add place';
+
+  @override
+  String get placeEdit => 'Edit place';
+
+  @override
+  String get placeDelete => 'Delete place';
+
+  @override
+  String placeDeleteAsk(String name) {
+    return 'Delete \"$name\"?';
+  }
+
+  @override
+  String get placeDeleteDetail => 'Its alerts and lock will also be removed.';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get placeName => 'Place name';
+
+  @override
+  String get placeNameHint => 'Home, school, grandma…';
+
+  @override
+  String get placeSearch => 'Search an address or place';
+
+  @override
+  String get placeNotFound => 'No place matches this name or address.';
+
+  @override
+  String get placeTapMap => 'Tap the map to move the place.';
+
+  @override
+  String get placeChildHere => 'Child\'s location';
+
+  @override
+  String get placeMeHere => 'My location';
+
+  @override
+  String placeRadius(int radius) {
+    return 'Area: $radius m';
+  }
+
+  @override
+  String get placeRadiusHint =>
+      'Phone location can be off by 30–50 metres in the city; a small area may cause false alerts.';
+
+  @override
+  String get placeNotifyExit => 'Tell me when they leave';
+
+  @override
+  String get placeNotifyEnter => 'Tell me when they arrive';
+
+  @override
+  String get placeLock => 'Lock the app while outside';
+
+  @override
+  String get placeLockDetail =>
+      'Games, videos and chat with Bulut close and reopen when they return. Help, Walkie, Cards, My Day and Calm always stay open.';
+
+  @override
+  String placeSaved(String name) {
+    return '$name saved';
+  }
+
+  @override
+  String placeInfoRadius(int radius) {
+    return '$radius m';
+  }
+
+  @override
+  String get placeInfoExit => 'alert on leaving';
+
+  @override
+  String get placeInfoEnter => 'alert on arrival';
+
+  @override
+  String get placeInfoLock => 'locked while outside';
+
+  @override
+  String get movesTitle => 'Recent movements';
+
+  @override
+  String get movesEmpty => 'No movements yet.';
+
+  @override
+  String get moveNotice => 'Tell me when they move';
+
+  @override
+  String get moveNoticeDetail =>
+      'If they move more than 100 metres outside the saved places, at most every 10 minutes. Not while the app is on screen.';
+
+  @override
+  String eventLeft(String place) {
+    return 'Left the $place area';
+  }
+
+  @override
+  String eventEntered(String place) {
+    return 'Entered the $place area';
+  }
+
+  @override
+  String eventMoved(String distance) {
+    return 'Moved $distance';
+  }
+
+  @override
+  String eventTitle(String name, String event) {
+    return '$name: $event';
+  }
+
+  @override
+  String eventMovedTitle(String name) {
+    return '$name is on the move';
+  }
+
+  @override
+  String get eventBody => 'You can see where they are in the Location tab.';
+
+  @override
+  String get eventBodyLocked =>
+      'Games, videos and chat are closed until they return.';
+
+  @override
+  String get seeLocation => 'See location';
+
+  @override
+  String get awayTitle => 'While you were away';
+
+  @override
+  String awayMore(int count) {
+    return 'and $count more';
+  }
+
+  @override
+  String get ok => 'OK';
 }

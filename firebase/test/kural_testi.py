@@ -233,6 +233,23 @@ dene("program adımını bitti yapar", IZIN, yaz(cihaz, ("children/c1/schedule/s
 dene("program adımının adını değiştiremez", RET, yaz(cihaz, ("children/c1/schedule/s1", {"title": "x"}, ["title"])))
 dene("oturum kaydı ekler", IZIN, yaz(cihaz, ("children/c1/sessions/o1", OTURUM)))
 dene("bozuk oturum kaydı ekleyemez", RET, yaz(cihaz, ("children/c1/sessions/o2", {**OTURUM, "startedAt": "dün"})))
+dene("oyun ayrıntılı oturum kaydı ekler", IZIN, yaz(cihaz, ("children/c1/sessions/o3", {
+    **OTURUM, "item": "colors", "tries": 2, "completed": 1,
+    "mistakes": [{"question": "Mor olanı bul", "picked": "Mavi", "expected": "Mor"}]})))
+dene("31 yanlışlı oturum kaydı ekleyemez", RET, yaz(cihaz, ("children/c1/sessions/o4", {
+    **OTURUM, "mistakes": [{"question": "x"}] * 31})))
+CIKTI = {"kind": "left", "at": 1, "placeId": "ev", "placeName": "Ev"}
+dene("evden çıkışı yazar", IZIN,
+     yaz(cihaz, ("children/c1/live/status", {"placeEvents": [CIKTI] * 20}, ["placeEvents"])))
+dene("21 olay yazamaz", RET,
+     yaz(cihaz, ("children/c1/live/status", {"placeEvents": [CIKTI] * 21}, ["placeEvents"])))
+dene("olaylar yerine yazı yazamaz", RET,
+     yaz(cihaz, ("children/c1/live/status", {"placeEvents": "x"}, ["placeEvents"])))
+EV = {"id": "ev", "name": "Ev", "latitude": 41.0, "longitude": 29.0, "radiusM": 150, "lockOutside": True}
+dene("kayıtlı yerleri değiştiremez", RET, yaz(cihaz, ("children/c1", {"places": []}, ["places"])))
+dene("ebeveyn yer kaydeder", IZIN, yaz(anne, ("children/c1", {"places": [EV]}, ["places"])))
+dene("ebeveyn 11 yer kaydedemez", RET, yaz(anne, ("children/c1", {"places": [EV] * 11}, ["places"])))
+dene("yabancı kayıtlı yerleri göremez", RET, oku(yabanci, "children/c1"))
 dene("duygu kaydı ekler", IZIN, yaz(cihaz, ("children/c1/emotions/e1", {"childId": "c1", "emotion": "sad", "at": 1})))
 dene("500 KB'lık duygu kaydı ekleyemez", RET, yaz(cihaz, ("children/c1/emotions/e2", {"rastgele": "x" * 500000})))
 

@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:otizm_destek/backend/logic/alert_location.dart';
 import 'package:otizm_destek/backend/models/models.dart';
 import 'package:otizm_destek/backend/repositories/repository_providers.dart';
-import 'package:otizm_destek/backend/services/location_service.dart';
 
 import '../support/fake_services.dart';
 import 'test_app.dart';
@@ -157,7 +156,6 @@ void main() {
 
       expect(find.text('Deniz yardım istiyor'), findsWidgets);
       expect(find.text('Yol tarifi'), findsOneWidget);
-      expect(find.text('Haritada aç'), findsOneWidget);
       expect(find.textContaining('Konum: '), findsOneWidget);
     });
 
@@ -204,7 +202,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.textContaining('± 8 m'), findsOneWidget);
-      expect(find.text('40.99000, 29.03000'), findsOneWidget);
+      expect(find.text('Bağdat Cd. 12, Kadıköy'), findsOneWidget);
     });
   });
 }

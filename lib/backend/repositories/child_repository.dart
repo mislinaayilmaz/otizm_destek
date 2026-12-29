@@ -16,6 +16,9 @@ abstract class ChildRepository {
 
   Future<void> updateSettings(String childId, ChildSettings settings);
 
+  /// Haritada kaydedilen yerlerin tamamını yazar.
+  Future<void> updatePlaces(String childId, List<SavedPlace> places);
+
   /// İnternet yokken çocuğun arayacağı numara (E.164).
   Future<void> updateHelpPhone(String childId, String phone);
 
@@ -47,11 +50,13 @@ abstract class ChildRepository {
   Future<void> setCurrentActivity(String childId, ActivityType? activity);
 
   /// Çocuk cihazının ölçtüğü konum; [accuracyM] ölçümün kesinliği (metre).
+  /// Yeni bir olay varsa son olayların tamamı [placeEvents] ile gelir.
   Future<void> updateLocation(
     String childId,
     double latitude,
     double longitude, {
     double? accuracyM,
+    List<PlaceEvent>? placeEvents,
   });
 
   /// Çocuk cihazının konum izni durumu; ebeveyn Konum sekmesinde görür.

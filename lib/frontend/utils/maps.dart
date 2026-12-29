@@ -1,17 +1,13 @@
 import 'package:url_launcher/url_launcher.dart';
 
-/// Apple Haritalar'da bir konumu açar (API anahtarı gerektirmez).
-Future<void> openInMaps(double latitude, double longitude, String label) =>
-    launchUrl(
-      Uri.https('maps.apple.com', '/', {
-        'll': '$latitude,$longitude',
-        'q': label,
-      }),
-      mode: LaunchMode.externalApplication,
-    );
+import 'package:otizm_destek/backend/logic/geo.dart';
+import 'package:otizm_destek/backend/models/map_route.dart';
 
-/// Apple Haritalar'da bulunduğunuz yerden bir konuma yol tarifi açar.
-Future<void> openDirections(double latitude, double longitude) => launchUrl(
-  Uri.https('maps.apple.com', '/', {'daddr': '$latitude,$longitude'}),
+/// Sesli yol tarifi için Apple Haritalar'ı açar.
+Future<void> openVoiceDirections(GeoPoint to, TravelMode mode) => launchUrl(
+  Uri.https('maps.apple.com', '/', {
+    'daddr': '${to.lat},${to.lng}',
+    'dirflg': mode == TravelMode.walk ? 'w' : 'd',
+  }),
   mode: LaunchMode.externalApplication,
 );

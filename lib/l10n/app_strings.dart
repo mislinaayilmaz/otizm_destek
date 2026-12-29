@@ -583,6 +583,360 @@ abstract class AppStrings {
   /// In tr, this message translates to:
   /// **'{mistake} · {count} kez'**
   String reportTimesMistaken(String mistake, int count);
+
+  /// No description provided for @breakOutside.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şu an dışarıdasın.\nDönünce oyunlar yine açılacak.'**
+  String get breakOutside;
+
+  /// No description provided for @routeTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yol tarifi'**
+  String get routeTitle;
+
+  /// No description provided for @routeDrive.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arabayla'**
+  String get routeDrive;
+
+  /// No description provided for @routeWalk.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yürüyerek'**
+  String get routeWalk;
+
+  /// No description provided for @routeSummary.
+  ///
+  /// In tr, this message translates to:
+  /// **'{distance} · {arrival} gibi varırsınız'**
+  String routeSummary(String distance, String arrival);
+
+  /// No description provided for @routeNoAccess.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yol tarifi için konumunuz gerekiyor. iPhone Ayarları\'nda Otizm Destek → Konum bölümünden \"Uygulamayı Kullanırken\"i seçin.'**
+  String get routeNoAccess;
+
+  /// No description provided for @routeFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yol tarifi alınamadı. İnterneti kontrol edip tekrar deneyin.'**
+  String get routeFailed;
+
+  /// No description provided for @routeNear.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} yakınınızda görünüyor.'**
+  String routeNear(String name);
+
+  /// No description provided for @routeNoChild.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} için konum henüz gelmedi.'**
+  String routeNoChild(String name);
+
+  /// No description provided for @routeVoice.
+  ///
+  /// In tr, this message translates to:
+  /// **'Apple Haritalar\'da sesli yol tarifi'**
+  String get routeVoice;
+
+  /// No description provided for @routeChildSeen.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} · konum {ago}'**
+  String routeChildSeen(String name, String ago);
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tekrar dene'**
+  String get tryAgain;
+
+  /// No description provided for @openSettings.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayarları aç'**
+  String get openSettings;
+
+  /// No description provided for @mapEnlarge.
+  ///
+  /// In tr, this message translates to:
+  /// **'Haritayı büyüt'**
+  String get mapEnlarge;
+
+  /// No description provided for @atPlace.
+  ///
+  /// In tr, this message translates to:
+  /// **'{place} bölgesinde'**
+  String atPlace(String place);
+
+  /// No description provided for @outsidePlaces.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıtlı yerlerin dışında'**
+  String get outsidePlaces;
+
+  /// No description provided for @outsideLocked.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıtlı yerin dışında · oyun, video ve sohbet kilitli'**
+  String get outsideLocked;
+
+  /// No description provided for @placesTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıtlı yerler'**
+  String get placesTitle;
+
+  /// No description provided for @placesEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ev veya okul gibi yerleri kaydedin; çocuğunuz çıkınca haber alın, isterseniz dışarıdayken oyunları kilitleyin.'**
+  String get placesEmpty;
+
+  /// No description provided for @placesNeedLocation.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çocuğun telefonundan konum gelmediği için haber ve kilit şu an çalışmıyor.'**
+  String get placesNeedLocation;
+
+  /// No description provided for @placeAdd.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yer ekle'**
+  String get placeAdd;
+
+  /// No description provided for @placeEdit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeri düzenle'**
+  String get placeEdit;
+
+  /// No description provided for @placeDelete.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeri sil'**
+  String get placeDelete;
+
+  /// No description provided for @placeDeleteAsk.
+  ///
+  /// In tr, this message translates to:
+  /// **'\"{name}\" silinsin mi?'**
+  String placeDeleteAsk(String name);
+
+  /// No description provided for @placeDeleteDetail.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu yerle ilgili haber ve kilit de kalkar.'**
+  String get placeDeleteDetail;
+
+  /// No description provided for @delete.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sil'**
+  String get delete;
+
+  /// No description provided for @placeName.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yerin adı'**
+  String get placeName;
+
+  /// No description provided for @placeNameHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ev, okul, anneanne…'**
+  String get placeNameHint;
+
+  /// No description provided for @placeSearch.
+  ///
+  /// In tr, this message translates to:
+  /// **'Adres veya yer ara'**
+  String get placeSearch;
+
+  /// No description provided for @placeNotFound.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu ada veya adrese uyan yer bulunamadı.'**
+  String get placeNotFound;
+
+  /// No description provided for @placeTapMap.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeri değiştirmek için haritaya dokunun.'**
+  String get placeTapMap;
+
+  /// No description provided for @placeChildHere.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çocuğun yeri'**
+  String get placeChildHere;
+
+  /// No description provided for @placeMeHere.
+  ///
+  /// In tr, this message translates to:
+  /// **'Benim yerim'**
+  String get placeMeHere;
+
+  /// No description provided for @placeRadius.
+  ///
+  /// In tr, this message translates to:
+  /// **'Alan: {radius} m'**
+  String placeRadius(int radius);
+
+  /// No description provided for @placeRadiusHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonun konumu şehirde 30–50 metre şaşabilir; küçük alan yanlış haber verebilir.'**
+  String get placeRadiusHint;
+
+  /// No description provided for @placeNotifyExit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çıkınca haber ver'**
+  String get placeNotifyExit;
+
+  /// No description provided for @placeNotifyEnter.
+  ///
+  /// In tr, this message translates to:
+  /// **'Girince haber ver'**
+  String get placeNotifyEnter;
+
+  /// No description provided for @placeLock.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dışarıdayken uygulamayı kilitle'**
+  String get placeLock;
+
+  /// No description provided for @placeLockDetail.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyunlar, videolar ve Bulut ile sohbet kapanır; dönünce kendiliğinden açılır. Yardım, Telsiz, Kartlar, Günüm ve Sakinleş hep açık kalır.'**
+  String get placeLockDetail;
+
+  /// No description provided for @placeSaved.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} kaydedildi'**
+  String placeSaved(String name);
+
+  /// No description provided for @placeInfoRadius.
+  ///
+  /// In tr, this message translates to:
+  /// **'{radius} m'**
+  String placeInfoRadius(int radius);
+
+  /// No description provided for @placeInfoExit.
+  ///
+  /// In tr, this message translates to:
+  /// **'çıkınca haber'**
+  String get placeInfoExit;
+
+  /// No description provided for @placeInfoEnter.
+  ///
+  /// In tr, this message translates to:
+  /// **'girince haber'**
+  String get placeInfoEnter;
+
+  /// No description provided for @placeInfoLock.
+  ///
+  /// In tr, this message translates to:
+  /// **'dışarıdayken kilitli'**
+  String get placeInfoLock;
+
+  /// No description provided for @movesTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son hareketler'**
+  String get movesTitle;
+
+  /// No description provided for @movesEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz bir hareket yok.'**
+  String get movesEmpty;
+
+  /// No description provided for @moveNotice.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hareket edince haber ver'**
+  String get moveNotice;
+
+  /// No description provided for @moveNoticeDetail.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıtlı yerlerin dışında 100 metreden fazla yer değiştirirse, en çok 10 dakikada bir. Uygulama ekrandayken gelmez.'**
+  String get moveNoticeDetail;
+
+  /// No description provided for @eventLeft.
+  ///
+  /// In tr, this message translates to:
+  /// **'{place} bölgesinden çıktı'**
+  String eventLeft(String place);
+
+  /// No description provided for @eventEntered.
+  ///
+  /// In tr, this message translates to:
+  /// **'{place} bölgesine girdi'**
+  String eventEntered(String place);
+
+  /// No description provided for @eventMoved.
+  ///
+  /// In tr, this message translates to:
+  /// **'{distance} yer değiştirdi'**
+  String eventMoved(String distance);
+
+  /// No description provided for @eventTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name}, {event}'**
+  String eventTitle(String name, String event);
+
+  /// No description provided for @eventMovedTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} hareket ediyor'**
+  String eventMovedTitle(String name);
+
+  /// No description provided for @eventBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yerini Konum sekmesinde görebilirsiniz.'**
+  String get eventBody;
+
+  /// No description provided for @eventBodyLocked.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyun, video ve sohbet dönene kadar kapandı.'**
+  String get eventBodyLocked;
+
+  /// No description provided for @seeLocation.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konuma bak'**
+  String get seeLocation;
+
+  /// No description provided for @awayTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Siz yokken'**
+  String get awayTitle;
+
+  /// No description provided for @awayMore.
+  ///
+  /// In tr, this message translates to:
+  /// **'ve {count} hareket daha'**
+  String awayMore(int count);
+
+  /// No description provided for @ok.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tamam'**
+  String get ok;
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

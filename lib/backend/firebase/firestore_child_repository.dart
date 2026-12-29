@@ -64,6 +64,12 @@ class FirestoreChildRepository implements ChildRepository {
       _refs.child(childId).update({'settings': settings.toMap()});
 
   @override
+  Future<void> updatePlaces(String childId, List<SavedPlace> places) =>
+      _refs.child(childId).update({
+        'places': [for (final place in places) place.toMap()],
+      });
+
+  @override
   Future<void> updateHelpPhone(String childId, String phone) =>
       _refs.child(childId).update({'helpPhone': phone});
 
@@ -198,6 +204,7 @@ class FirestoreChildRepository implements ChildRepository {
     double latitude,
     double longitude, {
     double? accuracyM,
+    List<PlaceEvent>? placeEvents,
   }) {
     final now = _now();
     return _mergeStatus(childId, {
@@ -206,6 +213,8 @@ class FirestoreChildRepository implements ChildRepository {
       'locationAccuracyM': accuracyM,
       'locationUpdatedAt': now,
       'lastSeenAt': now,
+      if (placeEvents != null)
+        'placeEvents': [for (final event in placeEvents) event.toMap()],
     });
   }
 

@@ -20,6 +20,19 @@ extension ReadMap on Map<String, dynamic> {
     return value == null || value < min || value > max ? null : value;
   }
 
+  Map<String, dynamic>? readMap(String key) {
+    final value = read<Map<dynamic, dynamic>>(key);
+    return value == null
+        ? null
+        : {for (final entry in value.entries) '${entry.key}': entry.value};
+  }
+
+  /// Liste içindeki belgeler; belge olmayan öğeler atlanır.
+  List<Map<String, dynamic>> readMaps(String key) => [
+    for (final item in read<List<dynamic>>(key) ?? const [])
+      if (item is Map) Map<String, dynamic>.from(item),
+  ];
+
   List<String> readStrings(String key) => [
     ...?read<List<dynamic>>(key)?.whereType<String>(),
   ];

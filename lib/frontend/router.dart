@@ -30,7 +30,9 @@ import 'package:otizm_destek/frontend/screens/child/videos_screen.dart';
 import 'package:otizm_destek/frontend/screens/child/child_walkie_screen.dart';
 import 'package:otizm_destek/frontend/screens/entry/pairing_screen.dart';
 import 'package:otizm_destek/frontend/screens/parent/add_child_screen.dart';
+import 'package:otizm_destek/frontend/screens/parent/location/directions_screen.dart';
 import 'package:otizm_destek/frontend/screens/parent/location/location_screen.dart';
+import 'package:otizm_destek/frontend/screens/parent/location/place_editor_screen.dart';
 import 'package:otizm_destek/frontend/screens/parent/home/parent_home_screen.dart';
 import 'package:otizm_destek/frontend/screens/parent/parent_lock_screen.dart';
 import 'package:otizm_destek/frontend/screens/parent/settings/parent_settings_screen.dart';
@@ -99,6 +101,17 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/parent/child/:childId/reports',
         builder: (_, state) => ReportsScreen(childId: _childId(state)),
+      ),
+      GoRoute(
+        path: '/parent/child/:childId/directions',
+        builder: (_, state) => DirectionsScreen(childId: _childId(state)),
+      ),
+      GoRoute(
+        path: '/parent/child/:childId/place',
+        builder: (_, state) => PlaceEditorScreen(
+          childId: _childId(state),
+          placeId: state.uri.queryParameters['id'],
+        ),
       ),
 
       // --- Çocuk ---

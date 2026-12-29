@@ -8,6 +8,7 @@ import 'package:otizm_destek/backend/repositories/repository_providers.dart';
 import 'package:otizm_destek/backend/services/biometric_service.dart';
 import 'package:otizm_destek/backend/services/listening_service.dart';
 import 'package:otizm_destek/backend/services/location_service.dart';
+import 'package:otizm_destek/backend/services/map_service.dart';
 import 'package:otizm_destek/backend/services/notification_service.dart';
 import 'package:otizm_destek/backend/services/phone_call_service.dart';
 import 'package:otizm_destek/backend/services/secret_store.dart';
@@ -23,7 +24,7 @@ const testPin = '2580';
 
 /// Testlerde cihaza bağlı servislerin yerine geçen sahteler.
 class TestDevice {
-  TestDevice({LocationService? location, ListeningService? ears})
+  TestDevice({LocationService? location, ListeningService? ears, this.realMaps})
     : location = location ?? _istanbul(),
       ears = ears ?? UnavailableListeningService();
 
@@ -43,6 +44,10 @@ class TestDevice {
   final notifier = FakeAlertNotifier();
   final player = FakeVoicePlayer();
   final phone = FakePhoneCaller();
+  final maps = FakeMapService();
+
+  /// Simülatördeki ekran turunda gerçek Apple Haritalar kullanılır.
+  final MapService? realMaps;
 
   /// Demo ebeveyn ve çocuk cihazı için PIN önceden belirlenmiş olsun.
   final secrets = FakeSecretStore({
@@ -81,6 +86,7 @@ Future<(ProviderContainer, TestDevice)> pumpApp(
       alertNotifierProvider.overrideWithValue(fakes.notifier),
       locationServiceProvider.overrideWithValue(fakes.location),
       phoneCallerProvider.overrideWithValue(fakes.phone),
+      mapServiceProvider.overrideWithValue(fakes.realMaps ?? fakes.maps),
       secretStoreProvider.overrideWithValue(fakes.secrets),
       ...overrides,
     ],

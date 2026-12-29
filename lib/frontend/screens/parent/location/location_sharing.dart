@@ -12,20 +12,24 @@ class LocationSharing {
     required this.background,
     required this.title,
     this.detail,
+    this.needsAction = false,
   });
 
   const LocationSharing._ok(this.title, [this.detail])
-    : icon = Icons.check_circle_rounded,
+    : needsAction = false,
+      icon = Icons.check_circle_rounded,
       color = AppColors.success,
       background = AppColors.successSoft;
 
   const LocationSharing._warning(this.title, [this.detail])
-    : icon = Icons.info_rounded,
+    : needsAction = true,
+      icon = Icons.info_rounded,
       color = AppColors.warning,
       background = AppColors.warningSoft;
 
   const LocationSharing._off(this.title, [this.detail])
-    : icon = Icons.location_off_rounded,
+    : needsAction = true,
+      icon = Icons.location_off_rounded,
       color = AppColors.danger,
       background = AppColors.dangerSoft;
 
@@ -60,10 +64,11 @@ class LocationSharing {
       );
     }
     return switch (access) {
-      LocationAccess.always => const LocationSharing._ok('Her zaman · Kesin'),
+      LocationAccess.always ||
       LocationAccess.whileInUse => const LocationSharing._ok(
-        'Uygulama açıkken · Kesin',
-        'Çocuğun ekranı kilitliyken veya uygulama kapalıyken konum gelmez.',
+        'Açık · Kesin',
+        'Çocuk modu açıkken, ekran kilitlense de gelir. Çocuk uygulamayı '
+            'kaydırıp tamamen kapatırsa durur.',
       ),
       LocationAccess.notAsked => const LocationSharing._warning(
         'İzin henüz verilmedi',
@@ -88,4 +93,7 @@ class LocationSharing {
   final Color background;
   final String title;
   final String? detail;
+
+  /// Ebeveynin bir şey yapması gerekiyor; ekranda öne alınır.
+  final bool needsAction;
 }

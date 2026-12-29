@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:otizm_destek/backend/logic/place_tracker.dart';
 import 'package:otizm_destek/backend/models/app_language.dart';
 import 'package:otizm_destek/backend/models/child_settings.dart';
 
@@ -21,6 +22,9 @@ class LocalStorage {
   static const _notificationsExplainedKey = 'notifications_explained';
   static const _languageKey = 'language';
   static const _settingsPrefix = 'child_settings_';
+  static const _placeTrackPrefix = 'place_track_';
+  static const _placeNewsSeenPrefix = 'place_news_seen_';
+  static const _movementNoticeKey = 'movement_notice';
 
   /// Çocuk cihazının bağlı olduğu çocuk profili.
   String? get pairedChildId => _prefs.getString(_pairedChildKey);
@@ -76,17 +80,48 @@ class LocalStorage {
   /// Çocuğun bu telefonda son bilinen ayarları: internet yokken de kısıtlamalar
   /// geçerli kalsın.
   ChildSettings? lastSettings(String childId) {
-    final saved = _prefs.getString('$_settingsPrefix$childId');
-    if (saved == null) return null;
-    try {
-      return ChildSettings.fromMap(jsonDecode(saved) as Map<String, dynamic>);
-    } on Object {
-      return null; // Bozuk kayıt yok sayılır.
-    }
+    final saved = _readJson('$_settingsPrefix$childId');
+    return saved == null ? null : ChildSettings.fromMap(saved);
   }
 
   Future<void> setLastSettings(String childId, ChildSettings settings) => _prefs
       .setString('$_settingsPrefix$childId', jsonEncode(settings.toMap()));
+
+  /// Çocuğun kayıtlı yerlere göre son durumu: uygulama yeniden açılınca
+  /// yanlış "çıktı" haberi verilmesin, kilit de sürsün.
+  PlaceTrack? placeTrack(String childId) {
+    final saved = _readJson('$_placeTrackPrefix$childId');
+    return saved == null ? null : PlaceTrack.fromMap(saved);
+  }
+
+  Future<void> setPlaceTrack(String childId, PlaceTrack track) =>
+      _prefs.setString('$_placeTrackPrefix$childId', jsonEncode(track.toMap()));
+
+  /// Ebeveynin "Siz yokken" kartında gördüğü son olayın zamanı.
+  DateTime? placeNewsSeenAt(String childId) {
+    final at = _prefs.getInt('$_placeNewsSeenPrefix$childId');
+    return at == null ? null : DateTime.fromMillisecondsSinceEpoch(at);
+  }
+
+  Future<void> setPlaceNewsSeenAt(String childId, DateTime at) =>
+      _prefs.setInt('$_placeNewsSeenPrefix$childId', at.millisecondsSinceEpoch);
+
+  /// Çocuk yer değiştirince bu telefona haber gelsin mi?
+  bool get movementNotice => _prefs.getBool(_movementNoticeKey) ?? true;
+
+  Future<void> setMovementNotice(bool enabled) =>
+      _prefs.setBool(_movementNoticeKey, enabled);
+
+  /// Bozuk kayıt yok sayılır.
+  Map<String, dynamic>? _readJson(String key) {
+    final saved = _prefs.getString(key);
+    if (saved == null) return null;
+    try {
+      return jsonDecode(saved) as Map<String, dynamic>;
+    } on Object {
+      return null;
+    }
+  }
 
   /// O gün çocuğun sayılan ekran süresi, dakika (sınır için). Aynı telefonu
   /// kullanan kardeşlerin süresi ayrı tutulur.

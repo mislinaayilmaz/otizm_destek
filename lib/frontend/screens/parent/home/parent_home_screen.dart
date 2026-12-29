@@ -19,6 +19,7 @@ import 'package:otizm_destek/frontend/screens/parent/widgets/help_phone.dart';
 import 'package:otizm_destek/frontend/screens/parent/widgets/notification_reminder.dart';
 import 'package:otizm_destek/frontend/screens/parent/widgets/pairing_sheet.dart';
 
+import 'away_news_card.dart';
 import 'quick_action_tile.dart';
 
 /// Ebeveyn ana sayfası: seçili çocuğun canlı durumu ve en sık işlemler.
@@ -46,6 +47,7 @@ class ParentHomeScreen extends ConsumerWidget {
             _Greeting(name: firstName),
             const SizedBox(height: AppSpacing.lg),
             for (final child in list) EmergencyBanner(child: child),
+            for (final child in list) AwayNewsCard(child: child),
             if (list.isNotEmpty) const NotificationReminder(),
             if (list.isEmpty)
               const _NoChildYet()

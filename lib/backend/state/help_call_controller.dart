@@ -75,7 +75,7 @@ class HelpCallController {
           latitude: recent?.latitude,
           longitude: recent?.longitude,
         );
-    _ref.read(locationReporterProvider).sendPosition(childId).ignore();
+    _ref.read(locationReporterProvider.notifier).sendPosition(childId).ignore();
     return alert;
   }
 

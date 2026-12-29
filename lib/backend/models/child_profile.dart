@@ -1,6 +1,7 @@
 import 'package:otizm_destek/backend/utils/read_map.dart';
 
 import 'child_settings.dart';
+import 'saved_place.dart';
 
 class ChildProfile {
   const ChildProfile({
@@ -12,6 +13,7 @@ class ChildProfile {
     this.interests = const [],
     this.helpPhone,
     this.settings = const ChildSettings(),
+    this.places = const [],
   });
 
   final String id;
@@ -34,6 +36,9 @@ class ChildProfile {
 
   final ChildSettings settings;
 
+  /// Ebeveynin haritada kaydettiği yerler (ev, okul…).
+  final List<SavedPlace> places;
+
   ChildProfile copyWith({
     String? name,
     int? age,
@@ -41,6 +46,7 @@ class ChildProfile {
     List<String>? interests,
     String? helpPhone,
     ChildSettings? settings,
+    List<SavedPlace>? places,
   }) {
     return ChildProfile(
       id: id,
@@ -51,6 +57,7 @@ class ChildProfile {
       interests: interests ?? this.interests,
       helpPhone: helpPhone ?? this.helpPhone,
       settings: settings ?? this.settings,
+      places: places ?? this.places,
     );
   }
 
@@ -62,6 +69,7 @@ class ChildProfile {
     'interests': interests,
     'helpPhone': helpPhone,
     'settings': settings.toMap(),
+    'places': [for (final place in places) place.toMap()],
   };
 
   /// Adı veya ebeveyni okunamayan belge için `null`.
@@ -80,6 +88,10 @@ class ChildProfile {
       settings: ChildSettings.fromMap(
         Map<String, dynamic>.from(map.read<Map>('settings') ?? const {}),
       ),
+      places: [
+        for (final place in map.readMaps('places'))
+          ?SavedPlace.tryFromMap(place),
+      ],
     );
   }
 }

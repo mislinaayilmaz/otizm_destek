@@ -14,10 +14,12 @@ void main() {
     required int hour,
     int used = 0,
     ChildSettings s = settings,
+    bool lockedOutside = false,
   }) => ScreenTimePolicy.evaluate(
     settings: s,
     now: DateTime(2026, 11, 3, hour),
     usedMinutesToday: used,
+    lockedOutside: lockedOutside,
   );
 
   test('izinli saatte ve süre dolmadıysa kullanılabilir', () {
@@ -31,6 +33,18 @@ void main() {
   test('izinli saatlerin dışında mola', () {
     expect(evaluate(hour: 7), ScreenTimeStatus.outsideAllowedHours);
     expect(evaluate(hour: 20), ScreenTimeStatus.outsideAllowedHours);
+  });
+
+  test('kayıtlı yerin dışındayken kilitli; süre dolduysa o söylenir', () {
+    expect(
+      evaluate(hour: 10, lockedOutside: true),
+      ScreenTimeStatus.outsidePlaces,
+    );
+    // "Dönünce açılır" demek, süre bittiyse yanlış olurdu.
+    expect(
+      evaluate(hour: 10, used: 60, lockedOutside: true),
+      ScreenTimeStatus.limitReached,
+    );
   });
 
   test('süre sınırı yoksa yalnızca saat kontrol edilir', () {

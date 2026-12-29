@@ -87,21 +87,6 @@ class DeviceListeningService implements ListeningService {
   Future<void> stop() => _speech.stop();
 }
 
-/// Konuşma tanıma olmayan ortamlar (testler) için.
-class UnavailableListeningService implements ListeningService {
-  @override
-  Future<bool> initialize() async => false;
-
-  @override
-  Future<void> listen({
-    required void Function(String words, bool isFinal) onResult,
-    required void Function() onDone,
-  }) async => onDone();
-
-  @override
-  Future<void> stop() async {}
-}
-
 final listeningServiceProvider = Provider<ListeningService>(
   (ref) => DeviceListeningService(),
 );

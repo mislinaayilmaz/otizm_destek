@@ -10,9 +10,6 @@ enum Emotion {
 
   final String label;
   final String emoji;
-
-  /// Sakinleşme köşesinin önerileceği duygular.
-  bool get needsSupport => this == sad || this == angry || this == scared;
 }
 
 /// Duygu günlüğündeki bir kayıt ("Bugün nasıl hissediyorsun?").

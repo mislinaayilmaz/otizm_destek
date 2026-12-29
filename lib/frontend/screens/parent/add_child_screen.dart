@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:otizm_destek/backend/models/models.dart';
 import 'package:otizm_destek/backend/repositories/repository_providers.dart';
 import 'package:otizm_destek/backend/state/auth_controller.dart';
 import 'package:otizm_destek/backend/state/data_providers.dart';
@@ -17,7 +18,8 @@ class AddChildScreen extends ConsumerStatefulWidget {
   ConsumerState<AddChildScreen> createState() => _AddChildScreenState();
 }
 
-class _AddChildScreenState extends ConsumerState<AddChildScreen> {
+class _AddChildScreenState extends ConsumerState<AddChildScreen>
+    with FormSubmit {
   static const _avatars = ['🦊', '🐻', '🐼', '🐱', '🐶', '🐰', '🦁', '🐢'];
   static const _interestOptions = [
     'Hayvanlar',
@@ -34,8 +36,6 @@ class _AddChildScreenState extends ConsumerState<AddChildScreen> {
   int _age = 5;
   String _avatar = _avatars.first;
   final Set<String> _interests = {};
-  bool _saving = false;
-  String? _error;
 
   @override
   void dispose() {
@@ -47,33 +47,22 @@ class _AddChildScreenState extends ConsumerState<AddChildScreen> {
     final parent = ref.read(authControllerProvider);
     if (parent == null || _name.text.trim().isEmpty) return;
 
-    setState(() {
-      _saving = true;
-      _error = null;
+    final children = ref.read(childRepositoryProvider);
+    ChildProfile? added;
+    await save(() async {
+      added = await children.addChild(
+        parentId: parent.id,
+        name: _name.text,
+        age: _age,
+        avatar: _avatar,
+        interests: _interests.toList(),
+      );
     });
-    try {
-      final child = await ref
-          .read(childRepositoryProvider)
-          .addChild(
-            parentId: parent.id,
-            name: _name.text,
-            age: _age,
-            avatar: _avatar,
-            interests: _interests.toList(),
-          )
-          .timeout(const Duration(seconds: 15));
-      if (!mounted) return;
-      setState(() => _saving = false);
-      ref.read(selectedChildIdProvider.notifier).select(child.id);
-      await showPairingSheet(context, child);
-      if (mounted) context.pop();
-    } on Exception {
-      if (!mounted) return;
-      setState(() {
-        _saving = false;
-        _error = 'Profil kaydedilemedi. İnternet bağlantınızı kontrol edin.';
-      });
-    }
+    final child = added;
+    if (child == null || !mounted) return;
+    ref.read(selectedChildIdProvider.notifier).select(child.id);
+    await showPairingSheet(context, child);
+    if (mounted) context.pop();
   }
 
   @override
@@ -114,10 +103,7 @@ class _AddChildScreenState extends ConsumerState<AddChildScreen> {
             ],
           ),
           const SizedBox(height: 24),
-          Text(
-            'İlgi alanları (içerik buna göre kişiselleşir)',
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
+          Text('İlgi alanları', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -138,10 +124,10 @@ class _AddChildScreenState extends ConsumerState<AddChildScreen> {
           const SizedBox(height: 32),
           PrimaryButton(
             label: 'Kaydet ve eşleştirme kodu al',
-            loading: _saving,
+            loading: loading,
             onPressed: _name.text.trim().isEmpty ? null : _save,
           ),
-          ErrorText(_error),
+          ErrorText(error),
         ],
       ),
     );

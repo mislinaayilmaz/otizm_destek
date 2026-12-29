@@ -8,6 +8,7 @@ import 'package:otizm_destek/backend/repositories/repository_providers.dart';
 import 'package:otizm_destek/backend/services/location_service.dart';
 
 import 'data_providers.dart';
+import 'location_reporter.dart';
 import 'pairing_controller.dart';
 
 /// Çocuğun yardım çağrısını başlatır ve iptal eder.
@@ -74,7 +75,7 @@ class HelpCallController {
           latitude: recent?.latitude,
           longitude: recent?.longitude,
         );
-    _reportFreshLocation(childId).ignore();
+    _ref.read(locationReporterProvider).sendPosition(childId).ignore();
     return alert;
   }
 
@@ -83,18 +84,6 @@ class HelpCallController {
       .then<T?>((value) => value)
       .timeout(_lookupLimit, onTimeout: () => null)
       .catchError((Object _) => null);
-
-  Future<void> _reportFreshLocation(String childId) async {
-    final children = _ref.read(childRepositoryProvider);
-    final fix = await _ref.read(locationServiceProvider).current();
-    if (fix == null) return;
-    await children.updateLocation(
-      childId,
-      fix.latitude,
-      fix.longitude,
-      accuracyM: fix.accuracyM,
-    );
-  }
 }
 
 final helpCallControllerProvider = Provider<HelpCallController>(

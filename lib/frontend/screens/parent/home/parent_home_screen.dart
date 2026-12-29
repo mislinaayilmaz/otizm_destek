@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:otizm_destek/backend/models/models.dart';
 import 'package:otizm_destek/backend/state/auth_controller.dart';
 import 'package:otizm_destek/backend/state/data_providers.dart';
-import 'package:otizm_destek/backend/state/parent_lock_controller.dart';
+import 'package:otizm_destek/backend/state/mode_switcher.dart';
 
 import 'package:otizm_destek/frontend/routes.dart';
 import 'package:otizm_destek/frontend/theme/app_colors.dart';
@@ -13,12 +13,13 @@ import 'package:otizm_destek/frontend/theme/ui_constants.dart';
 import 'package:otizm_destek/frontend/utils/time_format.dart';
 import 'package:otizm_destek/frontend/widgets/widgets.dart';
 
-import 'widgets/child_status_line.dart';
-import 'widgets/emergency.dart';
-import 'widgets/help_phone.dart';
-import 'widgets/notification_reminder.dart';
-import 'widgets/pairing_sheet.dart';
-import 'widgets/quick_action_tile.dart';
+import 'package:otizm_destek/frontend/screens/parent/widgets/child_presence.dart';
+import 'package:otizm_destek/frontend/screens/parent/widgets/emergency.dart';
+import 'package:otizm_destek/frontend/screens/parent/widgets/help_phone.dart';
+import 'package:otizm_destek/frontend/screens/parent/widgets/notification_reminder.dart';
+import 'package:otizm_destek/frontend/screens/parent/widgets/pairing_sheet.dart';
+
+import 'quick_action_tile.dart';
 
 /// Ebeveyn ana sayfası: seçili çocuğun canlı durumu ve en sık işlemler.
 class ParentHomeScreen extends ConsumerWidget {
@@ -257,7 +258,7 @@ class _ChildModeSwitch extends ConsumerWidget {
               children: [
                 Text('Çocuk moduna geç', style: text.titleMedium),
                 Text(
-                  'Telefonu ${child.name}\'e verin. Geri dönmek için Face ID gerekir.',
+                  'Telefonu çocuğunuza verin. Geri dönmek için Face ID veya PIN gerekir.',
                   style: text.bodyMedium?.copyWith(fontSize: 13),
                 ),
               ],

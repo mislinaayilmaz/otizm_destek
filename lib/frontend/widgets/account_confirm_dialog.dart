@@ -4,8 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:otizm_destek/backend/state/auth_controller.dart';
 import 'package:otizm_destek/backend/state/parent_pin.dart';
 
-import 'package:otizm_destek/frontend/theme/app_colors.dart';
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
+
+import 'error_text.dart';
+import 'form_submit.dart';
 
 /// PIN olmadan ebeveyni doğrular: hesap açıksa şifresi, çocuğun kendi
 /// telefonunda e-posta ve şifre sorulur. Doğrulanırsa eski PIN silinir ve
@@ -26,12 +28,11 @@ class _AccountConfirmDialog extends ConsumerStatefulWidget {
       _AccountConfirmDialogState();
 }
 
-class _AccountConfirmDialogState extends ConsumerState<_AccountConfirmDialog> {
+class _AccountConfirmDialogState extends ConsumerState<_AccountConfirmDialog>
+    with FormSubmit {
   final _email = TextEditingController();
   final _password = TextEditingController();
   late final _signedIn = ref.read(authControllerProvider) != null;
-  bool _busy = false;
-  String? _error;
 
   @override
   void dispose() {
@@ -41,22 +42,16 @@ class _AccountConfirmDialogState extends ConsumerState<_AccountConfirmDialog> {
   }
 
   Future<void> _submit() async {
-    setState(() => _busy = true);
     final auth = ref.read(authControllerProvider.notifier);
     final pin = ref.read(parentPinProvider);
-    final error = _signedIn
-        ? await auth.attempt((repo) => repo.confirmPassword(_password.text))
-        : await auth.signIn(_email.text, _password.text);
-    if (error == null) await pin.clear();
-    if (!mounted) return;
-    if (error == null) {
-      Navigator.of(context).pop(true);
-    } else {
-      setState(() {
-        _busy = false;
-        _error = error;
-      });
-    }
+    final confirmed = await submit(() async {
+      final error = _signedIn
+          ? await auth.attempt((repo) => repo.confirmPassword(_password.text))
+          : await auth.signIn(_email.text, _password.text);
+      if (error == null) await pin.clear();
+      return error;
+    });
+    if (confirmed && mounted) Navigator.of(context).pop(true);
   }
 
   @override
@@ -82,12 +77,9 @@ class _AccountConfirmDialogState extends ConsumerState<_AccountConfirmDialog> {
             obscureText: true,
             autofillHints: const [AutofillHints.password],
             decoration: const InputDecoration(labelText: 'Hesap şifresi'),
-            onSubmitted: (_) => _busy ? null : _submit(),
+            onSubmitted: (_) => loading ? null : _submit(),
           ),
-          if (_error != null) ...[
-            const SizedBox(height: AppSpacing.sm),
-            Text(_error!, style: const TextStyle(color: AppColors.danger)),
-          ],
+          ErrorText(error),
         ],
       ),
       actions: [
@@ -97,7 +89,7 @@ class _AccountConfirmDialogState extends ConsumerState<_AccountConfirmDialog> {
         ),
         FilledButton(
           style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
-          onPressed: _busy ? null : _submit,
+          onPressed: loading ? null : _submit,
           child: const Text('Onayla'),
         ),
       ],

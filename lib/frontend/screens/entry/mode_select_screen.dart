@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:otizm_destek/backend/models/device_mode.dart';
 import 'package:otizm_destek/backend/state/device_mode_controller.dart';
 
-import 'package:otizm_destek/frontend/screens/child/widgets/bulut_character.dart';
+import 'package:otizm_destek/frontend/widgets/bulut_character.dart';
 import 'package:otizm_destek/frontend/theme/app_colors.dart';
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
 import 'package:otizm_destek/frontend/widgets/widgets.dart';

@@ -104,39 +104,6 @@ class DeviceVoicePlayer implements VoicePlayer {
   Stream<void> get onComplete => _player.onPlayerComplete;
 }
 
-/// Testler için: kayıt ve çalma yapılmış gibi davranır.
-class FakeVoiceRecorder implements VoiceRecorder {
-  @override
-  Future<bool> hasPermission() async => true;
-
-  @override
-  Future<void> start() async {}
-
-  @override
-  Future<RecordedClip?> stop() async =>
-      RecordedClip(Uint8List.fromList(const [1, 2, 3]), 1500);
-
-  @override
-  Future<void> cancel() async {}
-}
-
-class FakeVoicePlayer implements VoicePlayer {
-  final _complete = StreamController<void>.broadcast();
-  int plays = 0;
-
-  @override
-  Future<void> play(Uint8List audio) async {
-    plays++;
-    _complete.add(null);
-  }
-
-  @override
-  Future<void> stop() async {}
-
-  @override
-  Stream<void> get onComplete => _complete.stream;
-}
-
 final voiceRecorderProvider = Provider<VoiceRecorder>(
   (ref) => DeviceVoiceRecorder(),
 );

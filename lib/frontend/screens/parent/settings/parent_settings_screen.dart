@@ -6,15 +6,15 @@ import 'package:otizm_destek/backend/local/local_storage.dart';
 import 'package:otizm_destek/backend/services/biometric_service.dart';
 import 'package:otizm_destek/backend/state/auth_controller.dart';
 import 'package:otizm_destek/backend/state/data_providers.dart';
-import 'package:otizm_destek/backend/state/parent_lock_controller.dart';
+import 'package:otizm_destek/backend/state/mode_switcher.dart';
 
 import 'package:otizm_destek/frontend/routes.dart';
 import 'package:otizm_destek/frontend/theme/app_colors.dart';
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
 import 'package:otizm_destek/frontend/widgets/widgets.dart';
 
-import 'widgets/help_phone.dart';
-import 'widgets/parent_tab_header.dart';
+import 'package:otizm_destek/frontend/screens/parent/widgets/help_phone.dart';
+import 'package:otizm_destek/frontend/screens/parent/widgets/parent_tab_header.dart';
 
 class ParentSettingsScreen extends ConsumerStatefulWidget {
   const ParentSettingsScreen({super.key});
@@ -55,7 +55,7 @@ class _ParentSettingsScreenState extends ConsumerState<ParentSettingsScreen> {
     final text = Theme.of(context).textTheme;
     final parent = ref.watch(authControllerProvider);
     final child = ref.watch(selectedChildProvider);
-    final initial = (parent?.name.isNotEmpty ?? false) ? parent!.name[0] : '?';
+    final initial = parent?.name.characters.firstOrNull ?? '?';
 
     return SafeArea(
       child: ListView(
@@ -71,7 +71,7 @@ class _ParentSettingsScreenState extends ConsumerState<ParentSettingsScreen> {
                   radius: 28,
                   backgroundColor: AppColors.primarySoft,
                   child: Text(
-                    initial.toUpperCase(),
+                    initial,
                     style: text.titleLarge?.copyWith(color: AppColors.primary),
                   ),
                 ),

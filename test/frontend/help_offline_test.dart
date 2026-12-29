@@ -7,6 +7,7 @@ import 'package:otizm_destek/backend/models/models.dart';
 import 'package:otizm_destek/backend/repositories/repository_providers.dart';
 import 'package:otizm_destek/backend/services/location_service.dart';
 
+import '../support/fake_services.dart';
 import 'test_app.dart';
 
 const _childPrefs = {

@@ -7,10 +7,9 @@ import 'package:otizm_destek/backend/local/local_storage.dart';
 import 'package:otizm_destek/backend/logic/screen_time_policy.dart';
 import 'package:otizm_destek/backend/models/models.dart';
 import 'package:otizm_destek/backend/repositories/repository_providers.dart';
-import 'package:otizm_destek/backend/services/location_service.dart';
 import 'package:otizm_destek/backend/state/auth_controller.dart';
 import 'package:otizm_destek/backend/state/data_providers.dart';
-import 'package:otizm_destek/backend/state/location_setup_controller.dart';
+import 'package:otizm_destek/backend/state/location_reporter.dart';
 import 'package:otizm_destek/backend/state/pairing_controller.dart';
 
 import 'package:otizm_destek/frontend/routes.dart';
@@ -131,18 +130,9 @@ class _ChildShellState extends ConsumerState<ChildShell> {
   Future<void> _reportLocation() async {
     final childId = ref.read(pairedChildIdProvider);
     if (childId == null) return;
-    final children = ref.read(childRepositoryProvider);
-    final location = ref.read(locationServiceProvider);
-    // İzin durumu da yazılır: ebeveyn, konum gelmiyorsa nedenini görür.
-    await ref.read(locationStateReporterProvider).report(childId);
-    final fix = await location.current();
-    if (fix == null) return;
-    await children.updateLocation(
-      childId,
-      fix.latitude,
-      fix.longitude,
-      accuracyM: fix.accuracyM,
-    );
+    final reporter = ref.read(locationReporterProvider);
+    await reporter.sendAccess(childId);
+    await reporter.sendPosition(childId);
   }
 
   @override

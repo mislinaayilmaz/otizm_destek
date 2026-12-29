@@ -94,13 +94,13 @@ otizm_destek/
 ```
 backend/
 ├── config/          AppConfig: demo mu Firebase mi, PIN ve kod uzunlukları
-├── content/         Uygulamayla gelen içerik (eğitici video kataloğu)
+├── content/         Uygulamayla gelen içerik (eğitici videolar, iletişim kartları)
 ├── models/          ParentUser, ChildProfile, ChildStatus, VoiceMessage, EmergencyAlert, ...
 ├── repositories/    Soyut sözleşmeler + hangi uygulamanın kullanılacağı
 ├── mock/            Bellek içi demo uygulaması
 ├── firebase/        Firebase Auth + Firestore uygulaması
 ├── local/           Yalnızca bu cihaza ait ayarlar (mod, eşleşme, Face ID tercihi, süre)
-├── state/           Riverpod: oturum, ebeveyn kilidi, mod geçişi, canlı veri akışları
+├── state/           Riverpod: oturum, ebeveyn kilidi, mod geçişi, konum gönderme, canlı veri akışları
 ├── logic/           Saf kurallar (testli):
 │   ├── companion_brain.dart   Bulut'un sohbet kuralları ve nefes egzersizi
 │   ├── games/                 6 oyunun kuralları
@@ -117,24 +117,19 @@ backend/
 frontend/
 ├── app.dart, router.dart, routes.dart
 ├── theme/           Renkler, ebeveyn ve çocuk temaları, ölçüler
-├── widgets/         Ortak bileşenler (widgets.dart) + telsiz bileşenleri (live_walkie.dart, walkie.dart)
-├── utils/           Zaman biçimlendirme
+├── widgets/         İki modun ortak bileşenleri (widgets.dart hepsini dışa verir), telsiz ve sesli mesaj
+├── utils/           Zaman biçimlendirme, haritada açma ve yol tarifi
 └── screens/
-    ├── welcome/     "Bu cihazı kim kullanacak?"
-    ├── auth/        Ebeveyn giriş / kayıt
-    ├── pairing/     Çocuk cihazını profile bağlama
-    ├── parent/      Kabuk (alt menü) + Face ID kilidi, ana sayfa, konum, telsiz, ayarlar,
-    │                kısıtlamalar, program, raporlar; widgets/ (acil uyarı, dinleyiciler…)
-    └── child/
-        ├── child_home_screen.dart   Modunu seç + bölüm kartları
-        ├── shell/        Ortak kabuk: tema, süre, konum, Yardım çubuğu, aile haberleri şeridi, mola ekranı
+    ├── entry/       "Bu cihazı kim kullanacak?", giriş, kayıt, şifre sıfırlama, çocuk cihazını eşleştirme
+    ├── parent/      Kabuk (alt menü), kilit, telsiz, raporlar, kısıtlamalar, program, çocuk ekle
+    │   ├── home/         Ana sayfa
+    │   ├── location/     Konum sekmesi ve paylaşım durumunun anlatımı
+    │   ├── settings/     Ayarlar, Bilgilerimi güncelle ve formları
+    │   └── widgets/      Birden çok ekranın kullandığı parçalar (acil uyarı, dinleyiciler, eşleştirme…)
+    └── child/       Kabuk (tema, süre, Yardım çubuğu), ana ekran ve bölümlerin ekranları
         ├── companion/    Bulut ile sesli sohbet
         ├── games/        Oyun listesi ve 3 oyun görünümü (seçmeli, sırala, hafıza)
-        ├── videos/       Video listesi ve oynatıcı
-        ├── walkie/       Çocuk telsizi
-        ├── help/         Acil yardım
-        ├── activities/   Günüm, Kartlar, Sakinleş
-        └── widgets/      Çocuk arayüz kiti (Bulut karakteri, ChildPage, ChildDock…)
+        └── widgets/      Çocuk arayüz kiti (ChildPage, ChildDock, ChildButton…)
 
 tools/videos/        Eğitici videoları üreten betik
 integration_test/    Simülatörde ekran turu
@@ -155,7 +150,8 @@ Repository arayüzü (backend/repositories)
    └── backend/firebase   (--dart-define=BACKEND=firebase)
 ```
 
-Ekranlar hiçbir zaman doğrudan Firebase'e dokunmaz. Hangi veri katmanının kullanılacağına yalnızca
+Ekranlar hiçbir zaman doğrudan Firebase'e dokunmaz: canlı veriyi `backend/state` içindeki
+sağlayıcılardan okur, değişikliği repository arayüzüyle yazar. Hangi veri katmanının kullanılacağına yalnızca
 [repository_providers.dart](lib/backend/repositories/repository_providers.dart) karar verir;
 bu sayede testler ve demo Firebase olmadan çalışır.
 
@@ -197,6 +193,7 @@ altında aynı yerde Yardım düğmesi. Bulut, uygulamanın kodla çizilmiş sak
 | `EmptyState` | `widgets/` | Boş liste mesajı |
 | `PrimaryButton` | `widgets/` | Form butonu (yükleniyor göstergeli) |
 | `ErrorText` | `widgets/` | Form hata mesajı |
+| `FormSubmit` | `widgets/form_submit.dart` | Formların ortak davranışı: bekleme göstergesi, hata, zaman aşımı |
 | `SectionHeader` | `widgets/` | Bölüm başlığı |
 | `PinPad`, `showParentPinDialog` | `widgets/` | PIN girişi ve ebeveyn doğrulaması |
 | `AppCard`, `AvatarBadge`, `StatusPill` | `widgets/` | Kart yüzeyi, emoji avatar, durum etiketi |
@@ -204,10 +201,11 @@ altında aynı yerde Yardım düğmesi. Bulut, uygulamanın kodla çizilmiş sak
 | `PinEntry`, `NewPinEntry`, `confirmAccount` | `widgets/` | PIN sorma, yeni PIN belirleme, "PIN'imi unuttum" için hesap şifresiyle onay |
 | `verifyParent` | `widgets/` | Önce Face ID (yalnızca ebeveynin kendi telefonunda), olmazsa PIN |
 | `LiveWalkie`, `LiveTalkButton` | `widgets/live_walkie.dart` | Canlı telsiz bağlantısı ve bas-konuş düğmesi (ebeveyn ve çocuk ortak) |
-| `PushToTalkButton`, `VoiceMessageBubble` | `widgets/walkie.dart` | Sesli mesaj kaydı ve dinleme (Mesajlar bölümü için) |
-| `QuickActionTile`, `StatCard`, `ChildPresencePill` | `screens/parent/widgets/` | Hızlı işlem, rapor kartı, canlı durum |
+| `TalkButtonFace` | `widgets/talk_button.dart` | İki bas-konuş düğmesinin ortak görünümü |
+| `PushToTalkButton`, `VoiceMessageBubble` | `widgets/voice_message.dart` | Sesli mesaj kaydı ve dinleme (Mesajlar bölümü için) |
+| `StatCard`, `ChildPresencePill` | `screens/parent/widgets/` | Rapor kartı, canlı durum |
 | `ChildPage` | `screens/child/widgets/` | Her çocuk ekranının iskeleti (geri, başlık, izleme) |
-| `BulutCharacter` | `screens/child/widgets/` | Yüz ifadeli, nefes alabilen Bulut |
+| `BulutCharacter` | `widgets/` | Yüz ifadeli, nefes alabilen Bulut |
 | `ChildDock` | `screens/child/widgets/` | Alttaki Yardım çubuğu |
 | `BigCardButton`, `ChildButton`, `ChildMessage` | `screens/child/widgets/` | Büyük kart, geniş buton, durum ekranı |
 | `ParentSwitchButton` | `screens/child/widgets/` | Face ID ile ebeveyn moduna dönüş |

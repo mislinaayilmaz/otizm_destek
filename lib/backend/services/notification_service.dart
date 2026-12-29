@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
@@ -95,40 +94,6 @@ class DeviceAlertNotifier implements AlertNotifier {
         ),
       ),
     );
-  }
-}
-
-/// Testler için: gösterilen bildirimleri biriktirir.
-class FakeAlertNotifier implements AlertNotifier {
-  final shown = <String>[];
-
-  /// Bildirim izni şu an var mı; sorulursa ebeveyn kabul eder mi?
-  bool allowed = true;
-  bool willAllow = true;
-  int requests = 0;
-  int settingsOpened = 0;
-
-  @override
-  Future<bool> isAllowed() async => allowed;
-
-  @override
-  Future<bool> requestPermission() async {
-    requests++;
-    return allowed = allowed || willAllow;
-  }
-
-  @override
-  Future<void> openSettings() async => settingsOpened++;
-
-  @override
-  Future<void> notify({
-    required int id,
-    required String title,
-    required String body,
-    bool urgent = false,
-  }) async {
-    shown.add(title);
-    debugPrint('[Bildirim] $title — $body');
   }
 }
 

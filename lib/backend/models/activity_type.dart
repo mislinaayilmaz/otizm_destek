@@ -17,8 +17,8 @@ enum ActivityType {
   final String label;
   final String emoji;
 
-  /// Ana ekranda kart olarak gösterilenler; sakinleşme her ekranın altındaki
-  /// sabit çubukta durduğu için ayrıca kart olarak gösterilmez.
+  /// Ana ekranda kart olarak gösterilenler (en fazla 6). Sakinleş'e Yardım'dan,
+  /// Bulut'tan ve mola ekranından gidilir.
   static const homeTiles = [
     companion,
     games,

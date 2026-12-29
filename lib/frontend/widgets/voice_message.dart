@@ -9,6 +9,8 @@ import 'package:otizm_destek/backend/services/voice_audio_service.dart';
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
 import 'package:otizm_destek/frontend/utils/time_format.dart';
 
+import 'talk_button.dart';
+
 /// Telsizin bas-konuş düğmesi: basılı tutulduğu sürece kaydeder,
 /// bırakınca kaydı [onRecorded] ile verir.
 class PushToTalkButton extends ConsumerStatefulWidget {
@@ -144,55 +146,22 @@ class _PushToTalkButtonState extends ConsumerState<PushToTalkButton>
             onPointerDown: (_) => _down(),
             onPointerUp: (_) => _up(),
             onPointerCancel: (_) => _up(),
-            child: SizedBox.square(
-              dimension: widget.size * 1.5,
-              child: AnimatedBuilder(
-                animation: _pulse,
-                builder: (_, child) => Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    if (recording)
-                      Container(
-                        width: widget.size * (1 + 0.45 * _pulse.value),
-                        height: widget.size * (1 + 0.45 * _pulse.value),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: widget.activeColor.withValues(
-                            alpha: 0.35 * (1 - _pulse.value),
-                          ),
-                        ),
-                      ),
-                    child!,
-                  ],
-                ),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  width: recording ? widget.size * 1.08 : widget.size,
-                  height: recording ? widget.size * 1.08 : widget.size,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: recording ? widget.activeColor : widget.color,
-                    boxShadow: [
-                      BoxShadow(
-                        color: widget.activeColor.withValues(alpha: 0.3),
-                        blurRadius: 24,
-                        offset: const Offset(0, 10),
-                      ),
-                    ],
-                  ),
-                  child: _state == _PttState.sending
-                      ? const Center(
-                          child: CircularProgressIndicator(color: Colors.white),
-                        )
-                      : Icon(
-                          recording
-                              ? Icons.graphic_eq_rounded
-                              : Icons.mic_rounded,
-                          color: Colors.white,
-                          size: widget.size * 0.42,
-                        ),
-                ),
-              ),
+            child: TalkButtonFace(
+              pulse: _pulse,
+              size: widget.size,
+              color: recording ? widget.activeColor : widget.color,
+              shadowColor: widget.activeColor,
+              ringColor: recording ? widget.activeColor : null,
+              pressed: recording,
+              child: _state == _PttState.sending
+                  ? const Center(
+                      child: CircularProgressIndicator(color: Colors.white),
+                    )
+                  : Icon(
+                      recording ? Icons.graphic_eq_rounded : Icons.mic_rounded,
+                      color: Colors.white,
+                      size: widget.size * 0.42,
+                    ),
             ),
           ),
         ),

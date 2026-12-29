@@ -14,13 +14,12 @@ class RegisterScreen extends ConsumerStatefulWidget {
   ConsumerState<RegisterScreen> createState() => _RegisterScreenState();
 }
 
-class _RegisterScreenState extends ConsumerState<RegisterScreen> {
+class _RegisterScreenState extends ConsumerState<RegisterScreen>
+    with FormSubmit {
   final _name = TextEditingController();
   final _email = TextEditingController();
   final _password = TextEditingController();
   bool _consentGiven = false;
-  bool _loading = false;
-  String? _error;
 
   @override
   void dispose() {
@@ -32,22 +31,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
   Future<void> _submit() async {
     if (_name.text.trim().isEmpty) {
-      setState(() => _error = 'Lütfen adınızı yazın.');
-      return;
+      return showError('Lütfen adınızı yazın.');
     }
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    final error = await ref
-        .read(authControllerProvider.notifier)
-        .register(_name.text, _email.text, _password.text);
-    if (mounted) {
-      setState(() {
-        _loading = false;
-        _error = error;
-      });
-    }
+    await submit(
+      () => ref
+          .read(authControllerProvider.notifier)
+          .register(_name.text, _email.text, _password.text),
+    );
   }
 
   @override
@@ -90,11 +80,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               'işlenmesine onay veriyorum.',
             ),
           ),
-          ErrorText(_error),
+          ErrorText(error),
           const SizedBox(height: 24),
           PrimaryButton(
             label: 'Hesap oluştur',
-            loading: _loading,
+            loading: loading,
             // KVKK onayı verilmeden hesap açılamaz.
             onPressed: _consentGiven ? _submit : null,
           ),

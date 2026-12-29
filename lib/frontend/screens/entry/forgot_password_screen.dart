@@ -23,7 +23,8 @@ class ForgotPasswordScreen extends ConsumerStatefulWidget {
       _ForgotPasswordScreenState();
 }
 
-class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
+class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen>
+    with FormSubmit {
   final _destination = TextEditingController();
   final _link = TextEditingController();
   final _password = TextEditingController();
@@ -31,8 +32,6 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   CodeChannel _channel = CodeChannel.email;
   CodeChallenge? _challenge;
   String _code = '';
-  bool _loading = false;
-  String? _error;
   Timer? _ticker;
 
   @override
@@ -47,20 +46,17 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   AuthController get _auth => ref.read(authControllerProvider.notifier);
 
   Future<void> _send() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
     CodeChallenge? challenge;
-    final error = await _auth.attempt((repo) async {
-      challenge = await repo.requestPasswordReset(_channel, _destination.text);
-    });
-    if (!mounted) return;
-    setState(() {
-      _loading = false;
-      _error = error;
-      if (challenge != null) _challenge = challenge;
-    });
+    final sent = await submit(
+      () => _auth.attempt((repo) async {
+        challenge = await repo.requestPasswordReset(
+          _channel,
+          _destination.text,
+        );
+      }),
+    );
+    if (!sent || !mounted) return;
+    setState(() => _challenge = challenge);
     // Yeniden gönderme düğmesinin geri sayımı.
     _ticker?.cancel();
     _ticker = Timer.periodic(const Duration(seconds: 1), (t) {
@@ -76,30 +72,21 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         ? _link.text
         : _code;
     if (code.trim().isEmpty) {
-      setState(
-        () => _error = challenge.delivery == CodeDelivery.emailLink
+      return showError(
+        challenge.delivery == CodeDelivery.emailLink
             ? 'E-postadaki bağlantıyı yapıştırın.'
             : 'Size gönderilen 6 haneli kodu girin.',
       );
-      return;
     }
     if (_password.text != _repeat.text) {
-      setState(() => _error = 'Şifreler aynı değil.');
-      return;
+      return showError('Şifreler aynı değil.');
     }
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    final error = await _auth.attempt(
-      (repo) => repo.resetPassword(challenge, code, _password.text),
+    final changed = await submit(
+      () => _auth.attempt(
+        (repo) => repo.resetPassword(challenge, code, _password.text),
+      ),
     );
-    if (!mounted) return;
-    setState(() {
-      _loading = false;
-      _error = error;
-    });
-    if (error != null) return;
+    if (!changed || !mounted) return;
 
     await showDialog<void>(
       context: context,
@@ -152,11 +139,11 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
               ..._requestStep()
             else
               ..._verifyStep(challenge),
-            ErrorText(_error),
+            ErrorText(error),
             const SizedBox(height: AppSpacing.lg),
             PrimaryButton(
               label: challenge == null ? 'Kod gönder' : 'Şifreyi değiştir',
-              loading: _loading,
+              loading: loading,
               onPressed: challenge == null ? _send : _reset,
             ),
             if (challenge != null) ...[
@@ -164,7 +151,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
               TextButton(
                 onPressed: () => setState(() {
                   _challenge = null;
-                  _error = null;
+                  error = null;
                 }),
                 child: const Text('Başka bir yöntem dene'),
               ),
@@ -195,7 +182,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         onSelectionChanged: (v) => setState(() {
           _channel = v.first;
           _destination.clear();
-          _error = null;
+          error = null;
         }),
       ),
       const SizedBox(height: AppSpacing.lg),
@@ -276,7 +263,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       Align(
         alignment: Alignment.centerRight,
         child: TextButton(
-          onPressed: canResend && !_loading ? _send : null,
+          onPressed: canResend && !loading ? _send : null,
           child: Text(
             canResend
                 ? 'Kodu tekrar gönder'

@@ -32,10 +32,9 @@ class _DeviceApprovalDialog extends ConsumerStatefulWidget {
       _DeviceApprovalDialogState();
 }
 
-class _DeviceApprovalDialogState extends ConsumerState<_DeviceApprovalDialog> {
-  bool _saving = false;
+class _DeviceApprovalDialogState extends ConsumerState<_DeviceApprovalDialog>
+    with FormSubmit {
   bool _closed = false;
-  String? _error;
 
   @override
   void initState() {
@@ -60,24 +59,13 @@ class _DeviceApprovalDialogState extends ConsumerState<_DeviceApprovalDialog> {
     closeDialog(context);
   }
 
-  Future<void> _answer({required bool approve}) async {
-    setState(() {
-      _saving = true;
-      _error = null;
-    });
+  void _answer({required bool approve}) {
     final children = ref.read(childRepositoryProvider);
-    try {
-      await (approve
-              ? children.approveDevice(widget.child.id, widget.device.id)
-              : children.removeDevice(widget.child.id, widget.device.id))
-          .timeout(const Duration(seconds: 10));
-    } on Exception {
-      if (!mounted) return;
-      setState(() {
-        _saving = false;
-        _error = 'Kaydedilemedi. İnternet bağlantınızı kontrol edin.';
-      });
-    }
+    save(
+      () => approve
+          ? children.approveDevice(widget.child.id, widget.device.id)
+          : children.removeDevice(widget.child.id, widget.device.id),
+    );
   }
 
   @override
@@ -96,17 +84,17 @@ class _DeviceApprovalDialogState extends ConsumerState<_DeviceApprovalDialog> {
           BigCode(widget.device.checkNumber ?? ''),
           const SizedBox(height: AppSpacing.md),
           const Text('Kodu siz girmediyseniz reddedin.'),
-          ErrorText(_error),
+          ErrorText(error),
         ],
       ),
       actions: [
         TextButton(
-          onPressed: _saving ? null : () => _answer(approve: false),
+          onPressed: loading ? null : () => _answer(approve: false),
           child: const Text('Farklı, reddet'),
         ),
         FilledButton(
           style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
-          onPressed: _saving ? null : () => _answer(approve: true),
+          onPressed: loading ? null : () => _answer(approve: true),
           child: const Text('Aynı, onayla'),
         ),
       ],

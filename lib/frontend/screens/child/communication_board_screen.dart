@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:otizm_destek/backend/content/communication_cards.dart';
 import 'package:otizm_destek/backend/models/activity_type.dart';
 import 'package:otizm_destek/backend/services/speech_service.dart';
 
 import 'package:otizm_destek/frontend/screens/child/widgets/child_widgets.dart';
 import 'package:otizm_destek/frontend/theme/app_colors.dart';
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
-
-import 'communication_cards.dart';
 
 /// Konuşma kartları: dokunulan kart sesli okunur ve cümle şeridine eklenir.
 class CommunicationBoardScreen extends ConsumerStatefulWidget {

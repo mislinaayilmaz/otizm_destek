@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:url_launcher/url_launcher.dart';
 
+import 'package:otizm_destek/backend/logic/alert_location.dart';
 import 'package:otizm_destek/backend/models/models.dart';
 import 'package:otizm_destek/backend/repositories/repository_providers.dart';
 import 'package:otizm_destek/backend/state/data_providers.dart';
@@ -10,49 +10,9 @@ import 'package:otizm_destek/backend/state/data_providers.dart';
 import 'package:otizm_destek/frontend/routes.dart';
 import 'package:otizm_destek/frontend/theme/app_colors.dart';
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
+import 'package:otizm_destek/frontend/utils/maps.dart';
 import 'package:otizm_destek/frontend/utils/time_format.dart';
 import 'package:otizm_destek/frontend/widgets/widgets.dart';
-
-/// Apple Haritalar'da bir konumu açar (API anahtarı gerektirmez).
-Future<void> openInMaps(double latitude, double longitude, String label) =>
-    launchUrl(
-      Uri.https('maps.apple.com', '/', {
-        'll': '$latitude,$longitude',
-        'q': label,
-      }),
-      mode: LaunchMode.externalApplication,
-    );
-
-/// Apple Haritalar'da bulunduğunuz yerden bir konuma yol tarifi açar.
-Future<void> openDirections(double latitude, double longitude) => launchUrl(
-  Uri.https('maps.apple.com', '/', {'daddr': '$latitude,$longitude'}),
-  mode: LaunchMode.externalApplication,
-);
-
-/// Yardım çağrısında gösterilecek konum: çağrıya eklenen konum ile çocuk
-/// cihazının sonradan gönderdiği anlık konumdan daha yeni olanı.
-///
-/// Çağrı konum ölçümünü beklemeden gider; taze ölçüm birkaç saniye sonra
-/// anlık duruma yazılır.
-({double latitude, double longitude, DateTime at})? alertLocation(
-  EmergencyAlert alert,
-  ChildStatus? status,
-) {
-  final fromAlert = alert.hasLocation
-      ? (
-          latitude: alert.latitude!,
-          longitude: alert.longitude!,
-          at: alert.createdAt,
-        )
-      : null;
-  final statusAt = status?.locationUpdatedAt;
-  final fromStatus = status != null && status.hasLocation && statusAt != null
-      ? (latitude: status.latitude!, longitude: status.longitude!, at: statusAt)
-      : null;
-  if (fromAlert == null) return fromStatus;
-  if (fromStatus == null) return fromAlert;
-  return fromStatus.at.isAfter(fromAlert.at) ? fromStatus : fromAlert;
-}
 
 /// Çocuğun açık çağrılarının hepsini [status] yapar. Çocuk cevap gelmeyince
 /// Yardım'a yeniden basmış olabilir; ebeveynin tek cevabı hepsine yeter.
@@ -221,7 +181,7 @@ class EmergencyBanner extends ConsumerWidget {
                   Text(
                     active
                         ? '${child.name} yardım istiyor'
-                        : '${child.name}\'e geliyorsunuz',
+                        : '${child.name} için yola çıktınız',
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   Text(

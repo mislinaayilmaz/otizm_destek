@@ -3,7 +3,9 @@
 export 'activity_scope.dart';
 export 'activity_style.dart';
 export 'big_card_button.dart';
-export 'bulut_character.dart';
+
+export 'package:otizm_destek/frontend/widgets/bulut_character.dart';
+
 export 'child_button.dart';
 export 'child_dock.dart';
 export 'child_message.dart';

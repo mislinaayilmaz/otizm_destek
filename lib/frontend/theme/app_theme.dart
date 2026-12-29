@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'package:otizm_destek/frontend/theme/app_colors.dart';
-import 'package:otizm_destek/frontend/theme/ui_constants.dart';
+import 'app_colors.dart';
+import 'ui_constants.dart';
 
 /// Ebeveyn ve çocuk modları için iki ayrı tema.
 ///

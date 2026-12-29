@@ -16,6 +16,8 @@ import 'package:otizm_destek/backend/services/voice_audio_service.dart';
 import 'package:otizm_destek/frontend/app.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../support/fake_services.dart';
+
 /// Testlerde ebeveynin önceden belirlediği PIN.
 const testPin = '2580';
 

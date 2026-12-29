@@ -18,11 +18,9 @@ class LoginScreen extends ConsumerStatefulWidget {
   ConsumerState<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends ConsumerState<LoginScreen> {
+class _LoginScreenState extends ConsumerState<LoginScreen> with FormSubmit {
   final _email = TextEditingController();
   final _password = TextEditingController();
-  bool _loading = false;
-  String? _error;
 
   @override
   void dispose() {
@@ -32,20 +30,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   Future<void> _submit() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    final error = await ref
-        .read(authControllerProvider.notifier)
-        .signIn(_email.text, _password.text);
     // Başarılı girişte router ebeveyn ana sayfasına yönlendirir.
-    if (mounted) {
-      setState(() {
-        _loading = false;
-        _error = error;
-      });
-    }
+    await submit(
+      () => ref
+          .read(authControllerProvider.notifier)
+          .signIn(_email.text, _password.text),
+    );
   }
 
   @override
@@ -111,11 +101,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 child: const Text('Şifremi unuttum'),
               ),
             ),
-            ErrorText(_error),
+            ErrorText(error),
             const SizedBox(height: AppSpacing.lg),
             PrimaryButton(
               label: 'Giriş yap',
-              loading: _loading,
+              loading: loading,
               onPressed: _submit,
             ),
             const SizedBox(height: AppSpacing.sm),

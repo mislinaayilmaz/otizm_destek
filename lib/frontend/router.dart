@@ -10,36 +10,37 @@ import 'package:otizm_destek/backend/state/location_setup_controller.dart';
 import 'package:otizm_destek/backend/state/pairing_controller.dart';
 import 'package:otizm_destek/backend/state/parent_lock_controller.dart';
 
-import 'package:otizm_destek/frontend/routes.dart';
-import 'package:otizm_destek/frontend/screens/auth/forgot_password_screen.dart';
-import 'package:otizm_destek/frontend/screens/auth/login_screen.dart';
-import 'package:otizm_destek/frontend/screens/auth/register_screen.dart';
-import 'package:otizm_destek/frontend/screens/child/activities/calm_corner_screen.dart';
-import 'package:otizm_destek/frontend/screens/child/activities/communication_board_screen.dart';
-import 'package:otizm_destek/frontend/screens/child/activities/visual_schedule_screen.dart';
+import 'routes.dart';
+
+import 'package:otizm_destek/frontend/screens/entry/forgot_password_screen.dart';
+import 'package:otizm_destek/frontend/screens/entry/login_screen.dart';
+import 'package:otizm_destek/frontend/screens/entry/register_screen.dart';
+import 'package:otizm_destek/frontend/screens/child/calm_corner_screen.dart';
+import 'package:otizm_destek/frontend/screens/child/communication_board_screen.dart';
+import 'package:otizm_destek/frontend/screens/child/visual_schedule_screen.dart';
 import 'package:otizm_destek/frontend/screens/child/child_home_screen.dart';
 import 'package:otizm_destek/frontend/screens/child/companion/companion_screen.dart';
 import 'package:otizm_destek/frontend/screens/child/games/game_screen.dart';
 import 'package:otizm_destek/frontend/screens/child/games/games_hub_screen.dart';
-import 'package:otizm_destek/frontend/screens/child/help/help_screen.dart';
-import 'package:otizm_destek/frontend/screens/child/setup/location_setup_screen.dart';
-import 'package:otizm_destek/frontend/screens/child/shell/child_shell.dart';
-import 'package:otizm_destek/frontend/screens/child/videos/video_player_screen.dart';
-import 'package:otizm_destek/frontend/screens/child/videos/videos_screen.dart';
-import 'package:otizm_destek/frontend/screens/child/walkie/child_walkie_screen.dart';
-import 'package:otizm_destek/frontend/screens/pairing/pairing_screen.dart';
+import 'package:otizm_destek/frontend/screens/child/help_screen.dart';
+import 'package:otizm_destek/frontend/screens/child/location_setup_screen.dart';
+import 'package:otizm_destek/frontend/screens/child/child_shell.dart';
+import 'package:otizm_destek/frontend/screens/child/video_player_screen.dart';
+import 'package:otizm_destek/frontend/screens/child/videos_screen.dart';
+import 'package:otizm_destek/frontend/screens/child/child_walkie_screen.dart';
+import 'package:otizm_destek/frontend/screens/entry/pairing_screen.dart';
 import 'package:otizm_destek/frontend/screens/parent/add_child_screen.dart';
-import 'package:otizm_destek/frontend/screens/parent/location_screen.dart';
-import 'package:otizm_destek/frontend/screens/parent/parent_home_screen.dart';
+import 'package:otizm_destek/frontend/screens/parent/location/location_screen.dart';
+import 'package:otizm_destek/frontend/screens/parent/home/parent_home_screen.dart';
 import 'package:otizm_destek/frontend/screens/parent/parent_lock_screen.dart';
-import 'package:otizm_destek/frontend/screens/parent/parent_settings_screen.dart';
+import 'package:otizm_destek/frontend/screens/parent/settings/parent_settings_screen.dart';
 import 'package:otizm_destek/frontend/screens/parent/parent_shell.dart';
 import 'package:otizm_destek/frontend/screens/parent/parent_walkie_screen.dart';
-import 'package:otizm_destek/frontend/screens/parent/profile_screen.dart';
+import 'package:otizm_destek/frontend/screens/parent/settings/profile_screen.dart';
 import 'package:otizm_destek/frontend/screens/parent/reports_screen.dart';
 import 'package:otizm_destek/frontend/screens/parent/restrictions_screen.dart';
 import 'package:otizm_destek/frontend/screens/parent/schedule_editor_screen.dart';
-import 'package:otizm_destek/frontend/screens/welcome/mode_select_screen.dart';
+import 'package:otizm_destek/frontend/screens/entry/mode_select_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   // Mod, oturum, kilit veya eşleşme değişince yönlendirme kuralları yeniden çalışır.

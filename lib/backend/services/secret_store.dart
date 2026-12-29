@@ -25,18 +25,4 @@ class DeviceSecretStore implements SecretStore {
       _storage.write(key: key, value: value);
 }
 
-/// Testler için: bellekte tutar.
-class FakeSecretStore implements SecretStore {
-  FakeSecretStore([Map<String, String>? values]) : values = {...?values};
-
-  final Map<String, String> values;
-
-  @override
-  Future<String?> read(String key) async => values[key];
-
-  @override
-  Future<void> write(String key, String? value) async =>
-      value == null ? values.remove(key) : values[key] = value;
-}
-
 final secretStoreProvider = Provider<SecretStore>((ref) => DeviceSecretStore());

@@ -9,6 +9,7 @@ import 'package:otizm_destek/backend/services/location_service.dart';
 import 'package:otizm_destek/frontend/router.dart';
 import 'package:otizm_destek/frontend/routes.dart';
 
+import '../test/support/fake_services.dart';
 import '../test/frontend/test_app.dart';
 
 /// Simülatörde uygulamanın tüm ana ekranlarını gezip ekran görüntüsü alır.
@@ -300,7 +301,9 @@ void main() {
           ),
         );
     await settle(tester);
-    container.read(routerProvider).go(Routes.childActivity(ActivityType.communication));
+    container
+        .read(routerProvider)
+        .go(Routes.childActivity(ActivityType.communication));
     await settle(tester);
     await shot(tester, '27e_kapali_bolum');
   });

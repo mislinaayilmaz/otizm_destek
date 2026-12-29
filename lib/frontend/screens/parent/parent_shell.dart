@@ -11,7 +11,8 @@ import 'widgets/parent_watchers.dart';
 /// Ebeveyn alanının alt menülü kabuğu.
 ///
 /// - Dört sekme: Ana Sayfa, Konum, Telsiz, Ayarlar
-/// - Yardım çağrıları ve telsiz mesajları için arka plan dinleyicileri
+/// - Yardım çağrısını, telsizi ve bağlanmak isteyen telefonu dinler
+///   (bkz. [ParentWatchers])
 /// - Uygulama arka planda [_autoLockAfter] süreden uzun kalırsa yeniden kilitlenir
 class ParentShell extends ConsumerStatefulWidget {
   const ParentShell({super.key, required this.location, required this.child});

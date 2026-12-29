@@ -38,24 +38,6 @@ class DeviceBiometricAuth implements BiometricAuth {
   }
 }
 
-/// Testler için ayarlanabilir sahte doğrulama.
-class FakeBiometricAuth implements BiometricAuth {
-  FakeBiometricAuth({this.available = true, this.succeeds = true});
-
-  bool available;
-  bool succeeds;
-  int attempts = 0;
-
-  @override
-  Future<bool> isAvailable() async => available;
-
-  @override
-  Future<bool> authenticate(String reason) async {
-    attempts++;
-    return available && succeeds;
-  }
-}
-
 final biometricAuthProvider = Provider<BiometricAuth>(
   (ref) => DeviceBiometricAuth(),
 );

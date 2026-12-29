@@ -19,16 +19,4 @@ class DevicePhoneCaller implements PhoneCaller {
   }
 }
 
-/// Testler için: aranan numaraları biriktirir.
-class FakePhoneCaller implements PhoneCaller {
-  final called = <String>[];
-  bool succeeds = true;
-
-  @override
-  Future<bool> call(String number) async {
-    if (succeeds) called.add(number);
-    return succeeds;
-  }
-}
-
 final phoneCallerProvider = Provider<PhoneCaller>((ref) => DevicePhoneCaller());

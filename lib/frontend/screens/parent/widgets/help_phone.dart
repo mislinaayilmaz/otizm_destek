@@ -96,7 +96,8 @@ class _HelpPhoneDialog extends ConsumerStatefulWidget {
   ConsumerState<_HelpPhoneDialog> createState() => _HelpPhoneDialogState();
 }
 
-class _HelpPhoneDialogState extends ConsumerState<_HelpPhoneDialog> {
+class _HelpPhoneDialogState extends ConsumerState<_HelpPhoneDialog>
+    with FormSubmit {
   /// "0555 123 45 67" biçimindeki rakamlar.
   static const _digits = 11;
 
@@ -105,8 +106,6 @@ class _HelpPhoneDialogState extends ConsumerState<_HelpPhoneDialog> {
       widget.child.helpPhone ?? ref.read(authControllerProvider)?.phone,
     ),
   );
-  bool _saving = false;
-  String? _error;
 
   static String _local(String? e164) => e164?.replaceFirst('+90', '0') ?? '';
 
@@ -123,23 +122,11 @@ class _HelpPhoneDialogState extends ConsumerState<_HelpPhoneDialog> {
   }
 
   Future<void> _save(String phone) async {
-    setState(() {
-      _saving = true;
-      _error = null;
-    });
-    try {
-      await ref
-          .read(childRepositoryProvider)
-          .updateHelpPhone(widget.child.id, phone)
-          .timeout(const Duration(seconds: 10));
-      if (mounted) Navigator.of(context).pop();
-    } on Exception {
-      if (!mounted) return;
-      setState(() {
-        _saving = false;
-        _error = 'Kaydedilemedi. İnternet bağlantınızı kontrol edin.';
-      });
-    }
+    final children = ref.read(childRepositoryProvider);
+    final saved = await save(
+      () => children.updateHelpPhone(widget.child.id, phone),
+    );
+    if (saved && mounted) Navigator.of(context).pop();
   }
 
   @override
@@ -169,10 +156,10 @@ class _HelpPhoneDialogState extends ConsumerState<_HelpPhoneDialog> {
             decoration: InputDecoration(
               labelText: 'Cep telefonu',
               hintText: '05XX XXX XX XX',
-              errorText: _error,
+              errorText: error,
               errorMaxLines: 2,
             ),
-            onChanged: (_) => setState(() => _error = null),
+            onChanged: (_) => setState(() => error = null),
           ),
         ],
       ),
@@ -182,7 +169,7 @@ class _HelpPhoneDialogState extends ConsumerState<_HelpPhoneDialog> {
           child: const Text('Vazgeç'),
         ),
         FilledButton(
-          onPressed: _saving || changed == null ? null : () => _save(changed),
+          onPressed: loading || changed == null ? null : () => _save(changed),
           child: const Text('Kaydet'),
         ),
       ],

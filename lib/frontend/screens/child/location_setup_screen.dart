@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:otizm_destek/backend/models/models.dart';
 import 'package:otizm_destek/backend/services/location_service.dart';
+import 'package:otizm_destek/backend/state/location_reporter.dart';
 import 'package:otizm_destek/backend/state/location_setup_controller.dart';
 import 'package:otizm_destek/backend/state/pairing_controller.dart';
 import 'package:otizm_destek/backend/state/parent_pin.dart';
@@ -97,7 +98,7 @@ class _LocationSetupScreenState extends ConsumerState<LocationSetupScreen>
   Future<void> _finish() async {
     final childId = ref.read(pairedChildIdProvider);
     if (childId != null) {
-      await ref.read(locationStateReporterProvider).report(childId);
+      await ref.read(locationReporterProvider).sendAccess(childId);
     }
     await ref.read(locationSetupNeededProvider.notifier).complete();
     if (mounted) context.go(Routes.childHome);

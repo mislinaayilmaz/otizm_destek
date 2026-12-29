@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
-import '../models/emergency_alert.dart';
-import '../models/voice_message.dart';
+import 'package:otizm_destek/backend/models/emergency_alert.dart';
+import 'package:otizm_destek/backend/models/voice_message.dart';
 
 /// Ebeveyn ile çocuk arasındaki anlık iletişim: telsiz ve acil yardım çağrısı.
 abstract class CommunicationRepository {

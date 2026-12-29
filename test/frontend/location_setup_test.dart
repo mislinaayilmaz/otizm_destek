@@ -3,9 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:otizm_destek/backend/local/local_storage.dart';
 import 'package:otizm_destek/backend/models/models.dart';
 import 'package:otizm_destek/backend/repositories/repository_providers.dart';
-import 'package:otizm_destek/backend/services/location_service.dart';
-import 'package:otizm_destek/frontend/screens/parent/location_screen.dart';
+import 'package:otizm_destek/frontend/screens/parent/location/location_sharing.dart';
 
+import '../support/fake_services.dart';
 import 'test_app.dart';
 
 /// Eşleşmiş ama konum kurulumu yapılmamış çocuk cihazı.
@@ -175,7 +175,7 @@ void main() {
       locationPrecise: precise,
       sharedPhone: shared,
     );
-    String title(ChildStatus? s) => describeLocationSharing(s).$4;
+    String title(ChildStatus? s) => LocationSharing.of(s).title;
 
     test('her durum için başlık', () {
       expect(title(null), 'Bilinmiyor');

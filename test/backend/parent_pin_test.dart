@@ -6,6 +6,8 @@ import 'package:otizm_destek/backend/state/auth_controller.dart';
 import 'package:otizm_destek/backend/state/parent_pin.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../support/fake_services.dart';
+
 /// Ebeveyn PIN'i: hesap başına ayrı, sınırlı denemeli.
 void main() {
   late ProviderContainer container;

@@ -8,6 +8,8 @@ import 'package:otizm_destek/backend/models/walkie.dart';
 import 'package:otizm_destek/backend/repositories/repository_providers.dart';
 import 'package:otizm_destek/backend/services/walkie_service.dart';
 
+import 'talk_button.dart';
+
 /// Telsiz ekranı açık olduğu sürece kanalda kalır: açılınca katılır,
 /// kapanınca ayrılır. Çocuk değişirse `key: ValueKey(childId)` verin.
 class LiveWalkie extends ConsumerStatefulWidget {
@@ -214,7 +216,6 @@ class _LiveTalkButtonState extends State<LiveTalkButton>
     final talking = s.talking;
     final listening = s.peerTalking;
     final enabled = s.canTalk || talking;
-    final ringColor = listening ? widget.color : widget.activeColor;
     final hint = _hint;
 
     return Column(
@@ -229,57 +230,29 @@ class _LiveTalkButtonState extends State<LiveTalkButton>
             onPointerDown: (_) => _down(),
             onPointerUp: (_) => _up(),
             onPointerCancel: (_) => _up(),
-            child: SizedBox.square(
-              dimension: widget.size * 1.5,
-              child: AnimatedBuilder(
-                animation: _pulse,
-                builder: (_, child) => Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    if (talking || listening)
-                      Container(
-                        width: widget.size * (1 + 0.45 * _pulse.value),
-                        height: widget.size * (1 + 0.45 * _pulse.value),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: ringColor.withValues(
-                            alpha: 0.35 * (1 - _pulse.value),
-                          ),
-                        ),
-                      ),
-                    child!,
-                  ],
-                ),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  width: talking ? widget.size * 1.08 : widget.size,
-                  height: talking ? widget.size * 1.08 : widget.size,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: talking
-                        ? widget.activeColor
-                        : enabled || listening
-                        ? widget.color
-                        : widget.color.withValues(alpha: 0.4),
-                    boxShadow: [
-                      if (enabled)
-                        BoxShadow(
-                          color: widget.activeColor.withValues(alpha: 0.3),
-                          blurRadius: 24,
-                          offset: const Offset(0, 10),
-                        ),
-                    ],
-                  ),
-                  child: Icon(
-                    talking
-                        ? Icons.graphic_eq_rounded
-                        : listening
-                        ? Icons.volume_up_rounded
-                        : Icons.mic_rounded,
-                    color: Colors.white,
-                    size: widget.size * 0.42,
-                  ),
-                ),
+            child: TalkButtonFace(
+              pulse: _pulse,
+              size: widget.size,
+              color: talking
+                  ? widget.activeColor
+                  : enabled || listening
+                  ? widget.color
+                  : widget.color.withValues(alpha: 0.4),
+              shadowColor: enabled ? widget.activeColor : null,
+              ringColor: talking
+                  ? widget.activeColor
+                  : listening
+                  ? widget.color
+                  : null,
+              pressed: talking,
+              child: Icon(
+                talking
+                    ? Icons.graphic_eq_rounded
+                    : listening
+                    ? Icons.volume_up_rounded
+                    : Icons.mic_rounded,
+                color: Colors.white,
+                size: widget.size * 0.42,
               ),
             ),
           ),

@@ -1,0 +1,220 @@
+// Telefonun donanımına bağlı servislerin testlerdeki sahteleri.
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:otizm_destek/backend/models/models.dart';
+import 'package:otizm_destek/backend/services/biometric_service.dart';
+import 'package:otizm_destek/backend/services/listening_service.dart';
+import 'package:otizm_destek/backend/services/location_service.dart';
+import 'package:otizm_destek/backend/services/notification_service.dart';
+import 'package:otizm_destek/backend/services/phone_call_service.dart';
+import 'package:otizm_destek/backend/services/secret_store.dart';
+import 'package:otizm_destek/backend/services/voice_audio_service.dart';
+
+/// Testler için ayarlanabilir sahte doğrulama.
+class FakeBiometricAuth implements BiometricAuth {
+  FakeBiometricAuth({this.available = true, this.succeeds = true});
+
+  bool available;
+  bool succeeds;
+  int attempts = 0;
+
+  @override
+  Future<bool> isAvailable() async => available;
+
+  @override
+  Future<bool> authenticate(String reason) async {
+    attempts++;
+    return available && succeeds;
+  }
+}
+
+/// Konuşma tanıma olmayan ortamlar (testler) için.
+class UnavailableListeningService implements ListeningService {
+  @override
+  Future<bool> initialize() async => false;
+
+  @override
+  Future<void> listen({
+    required void Function(String words, bool isFinal) onResult,
+    required void Function() onDone,
+  }) async => onDone();
+
+  @override
+  Future<void> stop() async {}
+}
+
+/// Testlerde kullanılan, ne döneceği ve ne kadar bekleyeceği ayarlanabilen sahte.
+class FakeLocationService implements LocationService {
+  FakeLocationService({
+    this.last,
+    this.fresh,
+    this.delay = Duration.zero,
+    this.state = LocationAccess.whileInUse,
+    this.precise = true,
+    this.answer = LocationAccess.whileInUse,
+    this.preciseAnswer = true,
+  });
+
+  /// Şu anki izin durumu.
+  LocationAccess state;
+
+  /// "Kesin Konum" açık mı?
+  bool precise;
+
+  /// İzin penceresi açılırsa kullanıcının vereceği cevap.
+  LocationAccess answer;
+
+  /// Geçici kesin konum istenirse verilecek cevap.
+  bool preciseAnswer;
+
+  int whenInUseRequests = 0;
+  int preciseRequests = 0;
+  int settingsOpened = 0;
+
+  @override
+  Future<LocationAccess> access() async => state;
+
+  @override
+  Future<bool?> isPrecise() async => state.granted ? precise : null;
+
+  @override
+  Future<LocationAccess> requestWhenInUse() async {
+    whenInUseRequests++;
+    // iPhone gibi: pencere yalnızca ilk kez açılır.
+    if (state == LocationAccess.notAsked) state = answer;
+    return state;
+  }
+
+  @override
+  Future<bool> requestPrecise() async {
+    preciseRequests++;
+    precise = preciseAnswer;
+    return precise;
+  }
+
+  @override
+  Future<void> openSettings() async => settingsOpened++;
+
+  /// [lastKnown]'un döneceği konum.
+  LocationFix? last;
+
+  /// [current]'ın döneceği konum.
+  LocationFix? fresh;
+
+  /// [current]'ın ölçüm süresi (gerçek GPS birkaç saniye sürebilir).
+  Duration delay;
+
+  int currentCalls = 0;
+
+  @override
+  Future<LocationFix?> lastKnown() async => state.granted ? last : null;
+
+  @override
+  Future<LocationFix?> current({
+    Duration timeout = const Duration(seconds: 10),
+  }) async {
+    currentCalls++;
+    if (!state.granted) return null;
+    if (delay > timeout) {
+      await Future<void>.delayed(timeout);
+      return null;
+    }
+    await Future<void>.delayed(delay);
+    if (fresh != null) last = fresh;
+    return fresh;
+  }
+}
+
+/// Testler için: gösterilen bildirimleri biriktirir.
+class FakeAlertNotifier implements AlertNotifier {
+  final shown = <String>[];
+
+  /// Bildirim izni şu an var mı; sorulursa ebeveyn kabul eder mi?
+  bool allowed = true;
+  bool willAllow = true;
+  int requests = 0;
+  int settingsOpened = 0;
+
+  @override
+  Future<bool> isAllowed() async => allowed;
+
+  @override
+  Future<bool> requestPermission() async {
+    requests++;
+    return allowed = allowed || willAllow;
+  }
+
+  @override
+  Future<void> openSettings() async => settingsOpened++;
+
+  @override
+  Future<void> notify({
+    required int id,
+    required String title,
+    required String body,
+    bool urgent = false,
+  }) async {
+    shown.add(title);
+    debugPrint('[Bildirim] $title — $body');
+  }
+}
+
+/// Testler için: aranan numaraları biriktirir.
+class FakePhoneCaller implements PhoneCaller {
+  final called = <String>[];
+  bool succeeds = true;
+
+  @override
+  Future<bool> call(String number) async {
+    if (succeeds) called.add(number);
+    return succeeds;
+  }
+}
+
+/// Testler için: bellekte tutar.
+class FakeSecretStore implements SecretStore {
+  FakeSecretStore([Map<String, String>? values]) : values = {...?values};
+
+  final Map<String, String> values;
+
+  @override
+  Future<String?> read(String key) async => values[key];
+
+  @override
+  Future<void> write(String key, String? value) async =>
+      value == null ? values.remove(key) : values[key] = value;
+}
+
+/// Testler için: kayıt ve çalma yapılmış gibi davranır.
+class FakeVoiceRecorder implements VoiceRecorder {
+  @override
+  Future<bool> hasPermission() async => true;
+
+  @override
+  Future<void> start() async {}
+
+  @override
+  Future<RecordedClip?> stop() async =>
+      RecordedClip(Uint8List.fromList(const [1, 2, 3]), 1500);
+
+  @override
+  Future<void> cancel() async {}
+}
+
+class FakeVoicePlayer implements VoicePlayer {
+  final _complete = StreamController<void>.broadcast();
+  int plays = 0;
+
+  @override
+  Future<void> play(Uint8List audio) async {
+    plays++;
+    _complete.add(null);
+  }
+
+  @override
+  Future<void> stop() async {}
+
+  @override
+  Stream<void> get onComplete => _complete.stream;
+}

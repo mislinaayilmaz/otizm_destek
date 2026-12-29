@@ -139,5 +139,16 @@
   "seeLocation": "See location",
   "awayTitle": "While you were away",
   "awayMore": "and {count} more",
-  "ok": "OK"
+  "ok": "OK",
+  "calmSpeaking": "Bulut is talking",
+  "calmListening": "I am listening",
+  "calmHeard": "You: {words}",
+  "calmTouchPicture": "You can tap a picture",
+  "calmTapToTalk": "Tap to talk",
+  "calmReplay": "Listen again",
+  "calmHintQuiet": "Tap to make Bulut quiet",
+  "calmHintWake": "Tap to make Bulut talk",
+  "calmBreatheIn": "Breathe in through your nose",
+  "calmBreatheOut": "Breathe out slowly through your mouth",
+  "calmBreatheStill": "Breathe in and out slowly"
 }

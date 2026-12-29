@@ -6,8 +6,10 @@ import 'package:otizm_destek/backend/mock/mock_database.dart';
 import 'package:otizm_destek/backend/models/models.dart';
 import 'package:otizm_destek/backend/repositories/repository_providers.dart';
 import 'package:otizm_destek/backend/services/location_service.dart';
+import 'package:otizm_destek/backend/services/map_service.dart';
 import 'package:otizm_destek/frontend/router.dart';
 import 'package:otizm_destek/frontend/routes.dart';
+import 'package:otizm_destek/frontend/screens/child/calm/bulut_orb.dart';
 
 import '../test/support/fake_services.dart';
 import '../test/frontend/test_app.dart';
@@ -57,13 +59,34 @@ void main() {
 
   testWidgets('ekran turu', (tester) async {
     // Konum gerçek servisten gelir: simülatöre verilen konum çocuk modunda yazılır.
-    final device = TestDevice(location: DeviceLocationService())
-      ..biometric.available = false
-      ..notifier.allowed = false;
+    // Harita, adres ve yol da gerçek Apple Haritalar'dan gelir.
+    final device =
+        TestDevice(
+            location: DeviceLocationService(),
+            realMaps: AppleMapService(),
+          )
+          ..biometric.available = false
+          ..notifier.allowed = false;
     final (container, _) = await pumpApp(
       tester,
       device: device,
       phoneSize: false,
+    );
+    // Çocuk evde, okul biraz ileride.
+    final children = container.read(childRepositoryProvider);
+    const home = SavedPlace(
+      id: 'ev',
+      name: 'Ev',
+      latitude: 40.9900,
+      longitude: 29.0300,
+      lockOutside: true,
+    );
+    await children.updatePlaces('child_demo', const [home]);
+    await children.updateLocation(
+      'child_demo',
+      40.9850,
+      29.0262,
+      accuracyM: 20,
     );
     // Ebeveynin veya çocuğun başka telefondan verdiği cevap.
     Future<void> answerCall(AlertStatus status) => container
@@ -129,8 +152,19 @@ void main() {
     await tester.drag(find.byType(Scrollable).first, const Offset(0, 1500));
     await settle(tester, 600);
 
-    await tapText(tester, 'Konum');
+    await tapText(tester, 'Konum', ms: 4000);
     await shot(tester, '06_konum');
+    await tapText(tester, 'Yol tarifi', ms: 5000);
+    await shot(tester, '06a_yol_tarifi');
+    await tester.tap(find.byType(BackButton));
+    await settle(tester);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -500));
+    await settle(tester);
+    await shot(tester, '06b_konum_alt');
+    await tapText(tester, 'Ev', ms: 3000);
+    await shot(tester, '06c_yer_duzenle');
+    await tester.tap(find.byType(BackButton));
+    await settle(tester);
     await tapText(tester, 'Telsiz');
     await shot(tester, '07_ebeveyn_telsiz');
     await tapText(tester, 'Ayarlar');
@@ -156,6 +190,11 @@ void main() {
     await settle(tester);
     await tapText(tester, 'Raporlar');
     await shot(tester, '09_raporlar');
+    for (final name in ['09a_raporlar_orta', '09b_raporlar_alt']) {
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -650));
+      await settle(tester);
+      await shot(tester, name);
+    }
     await tester.tap(find.byType(BackButton));
     await settle(tester);
     await tapText(tester, 'Kısıtlamalar');
@@ -218,6 +257,13 @@ void main() {
     // Sakinleşme ekranına yardım ekranındaki öneriden gidilir.
     await tapText(tester, 'Birlikte nefes alalım', ms: 2500);
     await shot(tester, '27_sakinles');
+    await tapText(tester, 'Masal anlat', ms: 1500);
+    await tapText(tester, 'Kaplumbağa', ms: 1500);
+    await shot(tester, '27f_sakinles_masal');
+    await tester.tap(find.byType(BulutOrb));
+    await settle(tester, 3500);
+    await shot(tester, '27g_sakinles_sessiz');
+    await tapText(tester, 'Konuşalım', ms: 1500);
     // Ebeveyn cevap verince haber her çocuk ekranında görünür.
     await answerCall(AlertStatus.acknowledged);
     await settle(tester);
@@ -229,6 +275,15 @@ void main() {
     await childBack(tester);
     await answerCall(AlertStatus.cancelled);
     await settle(tester);
+
+    // Kayıtlı yer uzaktaysa çocuk "dışarıda" sayılır, oyunlar kapanır.
+    await children.updatePlaces('child_demo', [
+      home.copyWith(latitude: 41.0100, longitude: 29.0600),
+    ]);
+    await settle(tester, 3000);
+    await shot(tester, '27h_disarida');
+    await children.updatePlaces('child_demo', const []);
+    await settle(tester, 2000);
 
     // Süre dolunca mola ekranı; Yardım yine çağrı gönderir.
     await container

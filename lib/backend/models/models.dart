@@ -1,9 +1,11 @@
 // Tüm modelleri tek satırla içe aktarmak için.
 export 'activity_session.dart';
 export 'activity_type.dart';
+export 'calm_scene.dart';
 export 'child_profile.dart';
 export 'child_settings.dart';
 export 'child_status.dart';
+export 'companion_action.dart';
 export 'device_mode.dart';
 export 'educational_video.dart';
 export 'emergency_alert.dart';

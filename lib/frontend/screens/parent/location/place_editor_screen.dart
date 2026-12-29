@@ -269,7 +269,7 @@ class _PlaceEditorScreenState extends ConsumerState<PlaceEditorScreen>
             ClipRRect(
               borderRadius: BorderRadius.circular(AppRadius.lg),
               child: SizedBox(
-                height: 280,
+                height: 200,
                 child: AppMap(
                   places: [?place],
                   fit: place == null
@@ -299,6 +299,33 @@ class _PlaceEditorScreenState extends ConsumerState<PlaceEditorScreen>
               ],
             ),
             if (place != null) ...[
+              const SizedBox(height: AppSpacing.sm),
+              AppCard(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                child: Column(
+                  children: [
+                    SwitchListTile(
+                      title: Text(strings.placeNotifyExit),
+                      value: place.notifyExit,
+                      onChanged: (on) =>
+                          _change((p) => p.copyWith(notifyExit: on)),
+                    ),
+                    SwitchListTile(
+                      title: Text(strings.placeLock),
+                      subtitle: Text(strings.placeLockDetail),
+                      value: place.lockOutside,
+                      onChanged: (on) =>
+                          _change((p) => p.copyWith(lockOutside: on)),
+                    ),
+                    SwitchListTile(
+                      title: Text(strings.placeNotifyEnter),
+                      value: place.notifyEnter,
+                      onChanged: (on) =>
+                          _change((p) => p.copyWith(notifyEnter: on)),
+                    ),
+                  ],
+                ),
+              ),
               const SizedBox(height: AppSpacing.md),
               Text(strings.placeRadius(place.radiusM), style: text.titleMedium),
               Slider(
@@ -312,33 +339,6 @@ class _PlaceEditorScreenState extends ConsumerState<PlaceEditorScreen>
                     _change((p) => p.copyWith(radiusM: radius.round())),
               ),
               Text(strings.placeRadiusHint, style: text.bodyMedium),
-              const SizedBox(height: AppSpacing.md),
-              AppCard(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-                child: Column(
-                  children: [
-                    SwitchListTile(
-                      title: Text(strings.placeNotifyExit),
-                      value: place.notifyExit,
-                      onChanged: (on) =>
-                          _change((p) => p.copyWith(notifyExit: on)),
-                    ),
-                    SwitchListTile(
-                      title: Text(strings.placeNotifyEnter),
-                      value: place.notifyEnter,
-                      onChanged: (on) =>
-                          _change((p) => p.copyWith(notifyEnter: on)),
-                    ),
-                    SwitchListTile(
-                      title: Text(strings.placeLock),
-                      subtitle: Text(strings.placeLockDetail),
-                      value: place.lockOutside,
-                      onChanged: (on) =>
-                          _change((p) => p.copyWith(lockOutside: on)),
-                    ),
-                  ],
-                ),
-              ),
             ],
           ],
         ),

@@ -44,6 +44,39 @@ void main() {
       expect(find.text('Ailene haber verdim.'), findsOneWidget);
     });
 
+    testWidgets('mola saatinde eşleşen telefonda da kurulum açılır', (
+      tester,
+    ) async {
+      final (container, _) = await pumpApp(
+        tester,
+        prefs: _newChildDevice,
+        device: TestDevice(
+          location: FakeLocationService(state: LocationAccess.notAsked),
+        ),
+      );
+      await container
+          .read(childRepositoryProvider)
+          .updateSettings(
+            'child_demo',
+            const ChildSettings(
+              allowedFromHour: 0,
+              allowedToHour: 24,
+              dailyLimitMinutes: 15,
+            ),
+          );
+      await container
+          .read(localStorageProvider)
+          .setUsedMinutesOn('child_demo', DateTime.now(), 15);
+      await choose(tester, 'Çocuk');
+      expect(_setupTitle, findsOneWidget);
+
+      await tester.ensureVisible(find.text('Şimdi değil'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Şimdi değil'));
+      await tester.pumpAndSettle();
+      expect(find.text('Mola zamanı'), findsOneWidget);
+    });
+
     testWidgets(
       'İzinleri ver: izin ve kesin konum istenir, ekran bir daha gelmez',
       (tester) async {

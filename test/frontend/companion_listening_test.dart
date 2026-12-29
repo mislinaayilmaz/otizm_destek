@@ -9,12 +9,17 @@ class _UnsupportedEars implements ListeningService {
   bool _available = true;
 
   @override
+  Future<bool> isAllowed() async => true;
+
+  @override
   Future<bool> initialize() async => _available;
 
   @override
   Future<void> listen({
     required void Function(String words, bool isFinal) onResult,
     required void Function() onDone,
+    void Function(double level)? onLevel,
+    Duration? patience,
   }) async {
     _available = false;
     onDone();

@@ -15,7 +15,7 @@ import 'routes.dart';
 import 'package:otizm_destek/frontend/screens/entry/chooser_screen.dart';
 import 'package:otizm_destek/frontend/screens/entry/login_screen.dart';
 import 'package:otizm_destek/frontend/screens/entry/register_screen.dart';
-import 'package:otizm_destek/frontend/screens/child/calm_corner_screen.dart';
+import 'package:otizm_destek/frontend/screens/child/calm/calm_corner_screen.dart';
 import 'package:otizm_destek/frontend/screens/child/communication_board_screen.dart';
 import 'package:otizm_destek/frontend/screens/child/visual_schedule_screen.dart';
 import 'package:otizm_destek/frontend/screens/child/child_home_screen.dart';

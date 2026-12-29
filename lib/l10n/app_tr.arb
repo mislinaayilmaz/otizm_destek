@@ -352,5 +352,23 @@
       }
     }
   },
-  "ok": "Tamam"
+  "ok": "Tamam",
+  "calmSpeaking": "Bulut konuşuyor",
+  "calmListening": "Seni dinliyorum",
+  "calmHeard": "Sen: {words}",
+  "@calmHeard": {
+    "placeholders": {
+      "words": {
+        "type": "String"
+      }
+    }
+  },
+  "calmTouchPicture": "Bir resme dokunabilirsin",
+  "calmTapToTalk": "Konuşmak için dokun",
+  "calmReplay": "Tekrar dinle",
+  "calmHintQuiet": "Susması için dokun",
+  "calmHintWake": "Konuşması için dokun",
+  "calmBreatheIn": "Burnundan nefes al",
+  "calmBreatheOut": "Ağzından yavaşça ver",
+  "calmBreatheStill": "Yavaşça nefes al ve ver"
 }

@@ -38,6 +38,9 @@ class _ChildBannersState extends ConsumerState<ChildBanners> {
   bool get _onWalkie =>
       widget.location == Routes.childActivity(ActivityType.walkie);
 
+  bool get _onCalm =>
+      widget.location == Routes.childActivity(ActivityType.calm);
+
   @override
   void initState() {
     super.initState();
@@ -65,9 +68,11 @@ class _ChildBannersState extends ConsumerState<ChildBanners> {
       AlertStatus.acknowledged;
 
   /// Haber, çocuk hangi ekranda olursa olsun bir kez söylenir. Telsizde
-  /// söylenmez: canlı konuşmanın sesine karışır, şerit yeter.
+  /// söylenmez: canlı konuşmanın sesine karışır, şerit yeter. Sakinleş'te
+  /// Bulut kendi sohbetinin içinde söyler.
   void _announceComing(List<EmergencyAlert> open) {
-    if (!_isComing(open) || !_announced.add(open.first.id) || _onWalkie) return;
+    if (!_isComing(open) || !_announced.add(open.first.id)) return;
+    if (_onWalkie || _onCalm) return;
     ref
         .read(guideSpeechProvider)
         .speak('Ailen geliyor! Haberini gördüler ve yanına geliyorlar.');

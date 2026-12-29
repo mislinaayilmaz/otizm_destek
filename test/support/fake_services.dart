@@ -35,16 +35,68 @@ class FakeBiometricAuth implements BiometricAuth {
 /// Konuşma tanıma olmayan ortamlar (testler) için.
 class UnavailableListeningService implements ListeningService {
   @override
+  Future<bool> isAllowed() async => false;
+
+  @override
   Future<bool> initialize() async => false;
 
   @override
   Future<void> listen({
     required void Function(String words, bool isFinal) onResult,
     required void Function() onDone,
+    void Function(double level)? onLevel,
+    Duration? patience,
   }) async => onDone();
 
   @override
   Future<void> stop() async {}
+}
+
+/// Çocuğun ne zaman ne söyleyeceği testten ayarlanır.
+class FakeListeningService implements ListeningService {
+  FakeListeningService({this.allowed = true});
+
+  /// Mikrofon izni önceden verilmiş mi?
+  bool allowed;
+
+  /// İzin penceresi kaç kez açıldı?
+  int asked = 0;
+
+  void Function(String words, bool isFinal)? _onResult;
+  void Function()? _onDone;
+
+  bool get isListening => _onDone != null;
+
+  /// Çocuk konuşur ve susar.
+  void say(String words) {
+    final done = _onDone;
+    _onDone = null;
+    _onResult?.call(words, true);
+    done?.call();
+  }
+
+  @override
+  Future<bool> isAllowed() async => allowed;
+
+  @override
+  Future<bool> initialize() async {
+    if (!allowed) asked++;
+    return allowed = true;
+  }
+
+  @override
+  Future<void> listen({
+    required void Function(String words, bool isFinal) onResult,
+    required void Function() onDone,
+    void Function(double level)? onLevel,
+    Duration? patience,
+  }) async {
+    _onResult = onResult;
+    _onDone = onDone;
+  }
+
+  @override
+  Future<void> stop() async => _onDone = null;
 }
 
 /// Testlerde kullanılan, ne döneceği ve ne kadar bekleyeceği ayarlanabilen sahte.

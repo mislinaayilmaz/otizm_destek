@@ -503,4 +503,39 @@ class AppStringsEn extends AppStrings {
 
   @override
   String get ok => 'OK';
+
+  @override
+  String get calmSpeaking => 'Bulut is talking';
+
+  @override
+  String get calmListening => 'I am listening';
+
+  @override
+  String calmHeard(String words) {
+    return 'You: $words';
+  }
+
+  @override
+  String get calmTouchPicture => 'You can tap a picture';
+
+  @override
+  String get calmTapToTalk => 'Tap to talk';
+
+  @override
+  String get calmReplay => 'Listen again';
+
+  @override
+  String get calmHintQuiet => 'Tap to make Bulut quiet';
+
+  @override
+  String get calmHintWake => 'Tap to make Bulut talk';
+
+  @override
+  String get calmBreatheIn => 'Breathe in through your nose';
+
+  @override
+  String get calmBreatheOut => 'Breathe out slowly through your mouth';
+
+  @override
+  String get calmBreatheStill => 'Breathe in and out slowly';
 }

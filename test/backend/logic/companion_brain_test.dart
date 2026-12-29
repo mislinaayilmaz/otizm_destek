@@ -1,7 +1,9 @@
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:otizm_destek/backend/logic/child_words.dart';
 import 'package:otizm_destek/backend/logic/companion_brain.dart';
+import 'package:otizm_destek/backend/models/companion_action.dart';
 import 'package:otizm_destek/backend/models/emotion.dart';
 
 void main() {
@@ -9,7 +11,7 @@ void main() {
       CompanionBrain(childName: 'Deniz', random: Random(1));
 
   test('Türkçe büyük harf ve noktalama normalize edilir', () {
-    expect(CompanionBrain.normalize('İYİYİM!  Işık çok.'), 'iyiyim ışık çok');
+    expect(ChildWords.normalize('İYİYİM!  Işık çok.'), 'iyiyim ışık çok');
   });
 
   test('her duygu için selamlama o duyguya uygun ve adını içerir', () {
@@ -117,6 +119,12 @@ void main() {
     final b = brain();
     expect(b.respond('kolum acıyor').startNow, isNull);
     expect(b.respond('evet').startNow, CompanionAction.askForHelp);
+  });
+
+  test('sözcüğün ortasındaki benzerlik ihtiyaç sanılmaz', () {
+    // "saçım" içinde "açım" geçer.
+    expect(brain().respond('Saçım uzun').actions, isEmpty);
+    expect(brain().respond('Açım').actions, [CompanionAction.talkToParent]);
   });
 
   test('anlaşılmayan sözlere nazik bir cevap verilir', () {

@@ -30,6 +30,7 @@ Tek uygulama iki modda çalışır; aynı telefonda iki mod arasında geçilebil
 | Oyunlar | Aynısını Bul, Renkler, Duygular, Sayalım, Sırala, Hafıza — yanlışta ceza yok |
 | Videolar | 5 eğitici video: el yıkama, diş fırçalama, duygular, nefes, selamlaşma |
 | Günüm, Kartlar, Telsiz | Görsel program, konuşma kartları (AAC), ailesiyle canlı bas-konuş |
+| Sakinleş (Bulut) | Bulut kendisi konuşmaya başlar, çocuğu dinler ve cevabına göre sürdürür: nefes, seçimlerine göre değişen üç masal, renk bulma, hayvanlar, sayma. Çevresindeki ışık konuşurken dalgalanır, dinlerken çocuğun sesiyle büyür. Çocuk susarsa masal anlatır, sonra sessizce nefes alır; Bulut'a dokununca hemen susar. Yardımdan gelindiyse "Ailen gelene kadar" oyalar |
 | Kapalı bölüm | Ebeveynin kapattığı bölümü Bulut önermez, adresle de açılmaz. Telsiz kapalıyken bile aile çağırınca ve Yardım'dan açılır |
 | Mola ekranı | Süre dolunca veya saat dışında çıkar; Günüm, Kartlar, Telsiz, Sakinleş ve Yardım burada da açıktır |
 | Yardım | Çağrı internet yokken telefonda bekler, bağlantı gelince kendiliğinden gider. 5 dakika içinde tekrar girmek ikinci alarm göndermez |
@@ -102,7 +103,9 @@ backend/
 ├── local/           Yalnızca bu cihaza ait ayarlar (eşleşme, Face ID tercihi, süre, dil)
 ├── state/           Riverpod: oturum, ebeveyn kilidi, mod geçişi, konum gönderme, canlı veri akışları
 ├── logic/           Saf kurallar (testli):
-│   ├── companion_brain.dart   Bulut'un sohbet kuralları ve nefes egzersizi
+│   ├── companion_brain.dart   Konuşalım: Bulut'un sohbet kuralları ve nefes egzersizi
+│   ├── calm_guide.dart        Sakinleş: hazır sahneler arasında cevaba göre ilerleme
+│   ├── child_words.dart       İkisinin ortak sözcük tanıma kuralları
 │   ├── games/                 6 oyunun kuralları
 │   ├── screen_time_policy.dart, help_call_policy.dart, report_summary.dart
 ├── services/        Cihaz servisleri (arayüz + cihaz uygulaması + test sahtesi):
@@ -127,6 +130,7 @@ frontend/
     │   ├── settings/     Ayarlar, Bilgilerimi güncelle ve formları
     │   └── widgets/      Birden çok ekranın kullandığı parçalar (acil uyarı, dinleyiciler, eşleştirme…)
     └── child/       Kabuk (tema, süre, Yardım çubuğu), ana ekran ve bölümlerin ekranları
+        ├── calm/         Sakinleş: konuşan, dinleyen Bulut ve ışığı
         ├── companion/    Bulut ile sesli sohbet
         ├── games/        Oyun listesi ve 3 oyun görünümü (seçmeli, sırala, hafıza)
         └── widgets/      Çocuk arayüz kiti (ChildPage, ChildDock, ChildButton…)
@@ -330,6 +334,7 @@ boyutu da denetlenir; okunamayan bir kayıt uygulamayı kilitlemez, atlanır.
 | Uygulama kapalıyken bildirim | Yardım çağrısı ve telsiz bildirimleri ebeveyn uygulaması açıkken / arka plandayken gelir | FCM + Cloud Functions (Firebase Blaze planı) ve Apple Developer hesabı ile APNs |
 | "Aileni ara" | Simülatörde arama yapılamaz: düğme numarayı ekrana yazar. Gerçek iPhone'da henüz denenmedi. Yalnızca Türkiye cep numaraları kabul edilir | Gerçek iPhone'da deneme |
 | Konum | Çocuk modu açıkken konum sürekli izlenir ve 10 m hareketle, en sık 5 saniyede bir gönderilir (`LocationReporter`). Çocuğun kendi telefonunda arka planda da sürer; iPhone mavi konum işaretini gösterir ve pil daha çok harcanır. Uygulama kaydırılıp kapatılırsa konum durur. Yerden çıkış, giriş ve 100 m hareket `PlaceTracker` ile çocuğun telefonunda hesaplanır, `live/status` içindeki `placeEvents` ile ebeveyne gider. Ebeveyn uygulaması tamamen kapalıyken bildirim gelmez (ücretsiz plan); açılınca "Siz yokken" kartında görünür. Harita, adres, arama ve yol Swift tarafında MapKit'ten gelir (`ios/Runner/NativeMap.swift`), anahtar ve ücret gerekmez. Gerçek iPhone'da henüz denenmedi | Gerçek iPhone'da uzun süreli deneme |
+| Sakinleş'teki Bulut | Hazır içeriklidir: her cümle `backend/content/calm_scenes.dart` içinde yazar, yeni masal oraya eklenir. Mikrofon izni ekran açılınca değil, çocuk "Konuşmak için dokun"a basınca istenir; izin bir kez verilince Bulut kendiliğinden dinler. Simülatör konuşmayı telefonda çeviremediği için orada resimlere dokunulur. İçerik şimdilik yalnızca Türkçe; gerçek iPhone'da sesle denenmedi | Yeni masallar, İngilizce sahneler |
 | Bulut'un sohbeti | Kural tabanlı; anahtar sözcüklerle anlar. Ses yalnızca telefonda yazıya çevrilir; bunu desteklemeyen telefonda mikrofon kalkar, çocuk resimlerle konuşur | İleride serbest sohbet, sunucu üzerinden (çocuk verisi gizliliği değerlendirilerek) |
 | Canlı telsiz | Yalnızca iki taraf da Telsiz ekranındayken bağlanır (iOS ses oturumu başka bölümlerle çakışmasın diye); aynı telefon modunda kullanılamaz. Yalnızca STUN var, TURN sunucusu yok: bazı kısıtlı ağlarda (ör. kurumsal Wi-Fi) bağlantı kurulamayabilir | Kendi TURN sunucusu (ör. coturn) veya ücretli bir TURN hizmeti |
 

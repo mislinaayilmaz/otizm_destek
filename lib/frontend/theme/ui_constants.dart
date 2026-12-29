@@ -41,6 +41,13 @@ abstract final class ChildUi {
   /// Sakinleşme köşesindeki bir nefes döngüsünün yarısı (al veya ver).
   static const Duration breathHalfCycle = Duration(seconds: 4);
 
+  /// Bulut'un, çocuğun cevabını beklediği süre. Otizmli çocuklar soruyu
+  /// işlemek için uzun zamana ihtiyaç duyabilir.
+  static const Duration answerPatience = Duration(seconds: 12);
+
+  /// Bulut'un cevap beklemediği iki sözü arasındaki ara.
+  static const Duration pauseBetweenLines = Duration(milliseconds: 1500);
+
   /// Doğru cevaptan sonra yeni tura geçmeden önceki sakin bekleme.
   static const Duration pauseAfterCorrect = Duration(milliseconds: 1500);
 }

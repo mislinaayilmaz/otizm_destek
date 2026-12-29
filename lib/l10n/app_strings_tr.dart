@@ -503,4 +503,39 @@ class AppStringsTr extends AppStrings {
 
   @override
   String get ok => 'Tamam';
+
+  @override
+  String get calmSpeaking => 'Bulut konuşuyor';
+
+  @override
+  String get calmListening => 'Seni dinliyorum';
+
+  @override
+  String calmHeard(String words) {
+    return 'Sen: $words';
+  }
+
+  @override
+  String get calmTouchPicture => 'Bir resme dokunabilirsin';
+
+  @override
+  String get calmTapToTalk => 'Konuşmak için dokun';
+
+  @override
+  String get calmReplay => 'Tekrar dinle';
+
+  @override
+  String get calmHintQuiet => 'Susması için dokun';
+
+  @override
+  String get calmHintWake => 'Konuşması için dokun';
+
+  @override
+  String get calmBreatheIn => 'Burnundan nefes al';
+
+  @override
+  String get calmBreatheOut => 'Ağzından yavaşça ver';
+
+  @override
+  String get calmBreatheStill => 'Yavaşça nefes al ve ver';
 }

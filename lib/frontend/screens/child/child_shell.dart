@@ -132,6 +132,8 @@ class _ChildShellState extends ConsumerState<ChildShell> {
     final isOpen =
         status == ScreenTimeStatus.allowed ||
         onHelp ||
+        // Kurulumu ebeveyn yapar; mola saatinde eşleştirince de önce o gelir.
+        location == Routes.childLocationSetup ||
         ScreenTimePolicy.alwaysOpen.any(
           (section) => location == Routes.childActivity(section),
         );

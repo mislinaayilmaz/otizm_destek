@@ -937,6 +937,72 @@ abstract class AppStrings {
   /// In tr, this message translates to:
   /// **'Tamam'**
   String get ok;
+
+  /// No description provided for @calmSpeaking.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bulut konuşuyor'**
+  String get calmSpeaking;
+
+  /// No description provided for @calmListening.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seni dinliyorum'**
+  String get calmListening;
+
+  /// No description provided for @calmHeard.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sen: {words}'**
+  String calmHeard(String words);
+
+  /// No description provided for @calmTouchPicture.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir resme dokunabilirsin'**
+  String get calmTouchPicture;
+
+  /// No description provided for @calmTapToTalk.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konuşmak için dokun'**
+  String get calmTapToTalk;
+
+  /// No description provided for @calmReplay.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tekrar dinle'**
+  String get calmReplay;
+
+  /// No description provided for @calmHintQuiet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Susması için dokun'**
+  String get calmHintQuiet;
+
+  /// No description provided for @calmHintWake.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konuşması için dokun'**
+  String get calmHintWake;
+
+  /// No description provided for @calmBreatheIn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Burnundan nefes al'**
+  String get calmBreatheIn;
+
+  /// No description provided for @calmBreatheOut.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ağzından yavaşça ver'**
+  String get calmBreatheOut;
+
+  /// No description provided for @calmBreatheStill.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yavaşça nefes al ve ver'**
+  String get calmBreatheStill;
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

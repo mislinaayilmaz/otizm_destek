@@ -258,7 +258,8 @@ void main() {
       await _goTo(tester, container, Routes.childActivity(ActivityType.calm));
       await _parentAnswers(container);
       await _advance(tester);
-      final visible = find.textContaining('Ailen geliyor').evaluate().length;
+      // Şerit; Bulut da aynı haberi kendi sözüyle verir.
+      final visible = find.text('Ailen geliyor').evaluate().length;
 
       await _goTo(tester, container, Routes.childHome);
       await _goTo(tester, container, Routes.childHelp);

@@ -1,24 +1,9 @@
 import 'dart:math';
 
-import 'package:otizm_destek/backend/models/activity_type.dart';
+import 'package:otizm_destek/backend/models/companion_action.dart';
 import 'package:otizm_destek/backend/models/emotion.dart';
 
-/// Bulut'un sohbet sonunda önerebileceği eylemler (ekranda büyük düğme olur).
-enum CompanionAction {
-  breathe('Birlikte nefes alalım', '🫧'),
-  games('Oyun oynayalım', '🧩', ActivityType.games),
-  videos('Video izleyelim', '🎬', ActivityType.videos),
-  talkToParent('Ailemle konuşayım', '📻', ActivityType.walkie),
-  askForHelp('Yardım iste', '🆘');
-
-  const CompanionAction(this.label, this.emoji, [this.section]);
-
-  final String label;
-  final String emoji;
-
-  /// Eylemin açtığı bölüm; sohbetin içinde kalan eylemlerde `null`.
-  final ActivityType? section;
-}
+import 'child_words.dart';
 
 class CompanionReply {
   const CompanionReply(
@@ -199,7 +184,7 @@ class CompanionBrain {
   }
 
   CompanionReply respond(String utterance) =>
-      _remember(_reply(normalize(utterance)));
+      _remember(_reply(ChildWords.normalize(utterance)));
 
   static const _breathTogether = 'İstersen birlikte yavaşça nefes alalım.';
 
@@ -267,33 +252,6 @@ class CompanionBrain {
     );
   }
 
-  /// "mutlu değilim", "korkmuyorum" gibi olumsuz sözleri cümleden ayırır:
-  /// geri kalan sözler ve olumsuz olanlar.
-  ///
-  /// Yardımcı sözcükten ("değilim", "istemiyorum", "hissetmiyorum") önceki
-  /// sözcük de olumsuzdur; ama o kendi başına bir cümleyse ("üzgünüm
-  /// istemiyorum") yerinde kalır.
-  static (String, String) splitNegated(String said) {
-    final rest = <String>[];
-    final negated = <String>[];
-    for (final word in said.split(' ')) {
-      final helper = _negativeHelper.hasMatch(word);
-      if (!helper && !_negativeVerb.hasMatch(word)) {
-        rest.add(word);
-        continue;
-      }
-      if (helper && rest.isNotEmpty && !_fullSentence.hasMatch(rest.last)) {
-        negated.add(rest.removeLast());
-      }
-      negated.add(word);
-    }
-    return (rest.join(' '), negated.join(' '));
-  }
-
-  static final _negativeHelper = RegExp('^(değil|istemi|isteme|hissetm)');
-  static final _negativeVerb = RegExp('.(m[ıiuü]yor|m[ae]d[ıi])');
-  static final _fullSentence = RegExp(r'[ıiuü]m$');
-
   CompanionReply _negatedReply(String negated) {
     if (negated.contains('istem')) return _refused;
     final feelsBad = const [
@@ -317,12 +275,10 @@ class CompanionBrain {
 
   CompanionReply _reply(String sentence) {
     // Güvenlik sözleri cümlenin tamamında aranır: şüphedeyken yardım önerilir.
-    final (rest, negated) = splitNegated(sentence);
-    var said = sentence;
-    bool has(List<String> words) => words.any(said.contains);
+    final (rest, negated) = ChildWords.splitNegated(sentence);
     final name = childName;
 
-    if (said.isEmpty) {
+    if (sentence.isEmpty) {
       return CompanionReply(
         _vary('empty', [
           'Seni dinliyorum. Hazır olduğunda konuşabilirsin.',
@@ -332,17 +288,7 @@ class CompanionBrain {
     }
 
     // Güvenlik her şeyden önce.
-    if (has(const [
-      'acıyor',
-      'ağrı',
-      'yardım',
-      'imdat',
-      'düştüm',
-      'kanıyor',
-      'yaralan',
-      'canım yanıyor',
-      'kayboldum',
-    ])) {
+    if (ChildWords.needsHelp(sentence)) {
       return const CompanionReply(
         'Bunu bana söylediğin için teşekkür ederim. Ailene hemen haber '
         'verebiliriz. Yardım düğmesine basabilirsin.',
@@ -351,17 +297,9 @@ class CompanionBrain {
       );
     }
 
-    said = rest;
-    if (has(const [
-      'gürültü',
-      'ses çok',
-      'çok ses',
-      'kulağım',
-      'çok parlak',
-      'ışık çok',
-      'kalabalık',
-      'bunaldım',
-    ])) {
+    bool has(List<String> words) => ChildWords.says(rest, words);
+    final feeling = ChildWords.feeling(rest);
+    if (ChildWords.isOverwhelmed(rest)) {
       return const CompanionReply(
         'Etraf sana çok fazla gelmiş olabilir. Bu çok normal. Sessiz bir yere '
         'geçebilir ya da kulaklarını kapatabilirsin. İstersen birlikte nefes alalım.',
@@ -371,15 +309,7 @@ class CompanionBrain {
     }
 
     // Duygular.
-    if (has(const [
-      'üzgün',
-      'üzüldüm',
-      'ağlıyorum',
-      'ağladım',
-      'mutsuz',
-      'kötüyüm',
-      'kötü hissed',
-    ])) {
+    if (feeling == Emotion.sad) {
       return CompanionReply(
         _vary('sad', [
           'Üzgün hissettiğini anlıyorum. Üzgün olmak normaldir. Ben buradayım, seni dinliyorum.',
@@ -390,7 +320,7 @@ class CompanionBrain {
         autoStart: CompanionAction.breathe,
       );
     }
-    if (has(const ['kork', 'endişe', 'kabus', 'ürktüm'])) {
+    if (feeling == Emotion.scared) {
       return CompanionReply(
         'Korktuğunu söyledin. Şu an güvendesin. Ben buradayım. '
         '$_familyOrBreath',
@@ -399,7 +329,7 @@ class CompanionBrain {
         autoStart: CompanionAction.talkToParent,
       );
     }
-    if (has(const ['kızgın', 'kızdım', 'sinir', 'öfke', 'bağırmak'])) {
+    if (feeling == Emotion.angry) {
       return const CompanionReply(
         'Kızgın hissediyorsun. Kızmak da bir duygudur, sorun değil. Hadi '
         'birlikte yavaşça nefes alalım. Ellerini sıkıp bırakmak da iyi gelebilir.',
@@ -408,7 +338,7 @@ class CompanionBrain {
         autoStart: CompanionAction.breathe,
       );
     }
-    if (has(const ['yorgun', 'yoruldum', 'uykum', 'uyumak', 'uykulu'])) {
+    if (feeling == Emotion.tired) {
       return CompanionReply(
         'Yorulmuşsun. Biraz dinlenmek çok iyi gelir. '
         '${_isOpen(CompanionAction.videos) ? 'Sakin bir video izleyebilir ya da gözlerini biraz kapatabilirsin.' : 'Gözlerini biraz kapatabilirsin.'}',
@@ -419,13 +349,13 @@ class CompanionBrain {
     }
 
     // İhtiyaçlar: aileye ulaşmayı kolaylaştır.
-    if (has(const ['acıktım', 'açım', 'yemek', 'karnım'])) {
+    if (ChildWords.isHungry(rest)) {
       return _tellFamily('Karnın acıkmış olabilir.');
     }
-    if (has(const ['susadım', 'su iste', 'su içmek'])) {
+    if (ChildWords.isThirsty(rest)) {
       return _tellFamily('Susamışsın. Su içmek iyi gelir.');
     }
-    if (has(const ['tuvalet', 'çişim', 'kakam'])) {
+    if (ChildWords.needsToilet(rest)) {
       return _tellFamily('Tuvalete gitmen gerekiyor.');
     }
     if (has(const ['sarıl'])) {
@@ -435,7 +365,7 @@ class CompanionBrain {
         actions: [CompanionAction.talkToParent],
       );
     }
-    if (has(const ['anne', 'baba', 'ailem'])) {
+    if (ChildWords.wantsFamily(rest)) {
       return _tellFamily('Aileni özlemiş olabilirsin.');
     }
 
@@ -466,15 +396,7 @@ class CompanionBrain {
         autoStart: CompanionAction.breathe,
       );
     }
-    if (has(const [
-      'mutlu',
-      'iyiyim',
-      'güzel',
-      'harika',
-      'sevindim',
-      'neşeli',
-      'eğlen',
-    ])) {
+    if (feeling == Emotion.happy) {
       return CompanionReply(
         _vary('happy', [
           'Bunu duyduğuma çok sevindim! Mutlu olduğunda ben de mutlu oluyorum. Bugün en çok neyi sevdin?',
@@ -501,7 +423,7 @@ class CompanionBrain {
     if (has(const ['hoşça kal', 'görüşürüz', 'bay bay', 'güle güle'])) {
       return CompanionReply('Hoşça kal $name. Ne zaman istersen buradayım.');
     }
-    if (has(const ['evet', 'olur', 'tamam'])) {
+    if (ChildWords.saysYes(rest)) {
       if (_lastActions.isNotEmpty) {
         return CompanionReply(
           'Harika. Hadi başlayalım.',
@@ -511,7 +433,7 @@ class CompanionBrain {
       }
       return const CompanionReply('Tamam. Başka ne anlatmak istersin?');
     }
-    if (has(const ['hayır', 'istemiyorum', 'yok'])) {
+    if (ChildWords.saysNo(rest)) {
       return _refused;
     }
     if (negated.isNotEmpty) return _negatedReply(negated);
@@ -534,13 +456,4 @@ class CompanionBrain {
     _lastVariant[key] = index;
     return options[index];
   }
-
-  /// Türkçe büyük/küçük harf dönüşümü ve noktalama temizliği.
-  static String normalize(String text) => text
-      .replaceAll('İ', 'i')
-      .replaceAll('I', 'ı')
-      .toLowerCase()
-      .replaceAll(RegExp(r'[^\p{L}\p{N}\s]', unicode: true), ' ')
-      .replaceAll(RegExp(r'\s+'), ' ')
-      .trim();
 }

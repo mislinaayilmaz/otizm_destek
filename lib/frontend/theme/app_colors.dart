@@ -39,6 +39,14 @@ abstract final class AppColors {
   static const aqua = Color(0xFFC9ECE7);
   static const rose = Color(0xFFF7D3DC);
 
+  /// Bulut'un konuşurken çevresinde dalgalanan ışık.
+  static const glow = [
+    Color(0xFFB5A6F0),
+    Color(0xFF8FC3F7),
+    Color(0xFF8FDCD2),
+    Color(0xFFD8B4F0),
+  ];
+
   /// Çocuğun "Yardım" düğmesi: fark edilir ama korkutmayan yumuşak mercan.
   static const help = Color(0xFFF5B7AB);
 

@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:otizm_destek/backend/models/app_language.dart';
 import 'package:otizm_destek/backend/services/listening_service.dart';
+import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
 /// Çocuğun sesi yazıya çevrilmek için telefondan çıkmamalı.
@@ -9,7 +10,21 @@ class _FakeSpeech extends Fake implements SpeechToText {
 
   final bool onDeviceSupported;
   SpeechListenOptions? options;
+  SpeechResultListener? onResult;
+  SpeechSoundLevelChange? onLevel;
+  Duration? pause;
   bool cancelled = false;
+  bool permitted = false;
+  int asked = 0;
+
+  @override
+  Future<bool> get hasPermission async => permitted;
+
+  @override
+  bool get isListening => true;
+
+  @override
+  void changePauseFor(Duration pauseFor) => pause = pauseFor;
 
   @override
   Future<bool> initialize({
@@ -18,7 +33,10 @@ class _FakeSpeech extends Fake implements SpeechToText {
     dynamic debugLogging = false,
     Duration finalTimeout = SpeechToText.defaultFinalTimeout,
     List<SpeechConfigOption>? options,
-  }) async => true;
+  }) async {
+    asked++;
+    return true;
+  }
 
   @override
   Future<dynamic> listen({
@@ -35,6 +53,9 @@ class _FakeSpeech extends Fake implements SpeechToText {
     SpeechListenOptions? listenOptions,
   }) async {
     options = listenOptions;
+    pause = listenOptions?.pauseFor;
+    this.onResult = onResult;
+    onLevel = onSoundLevelChange;
     if (!onDeviceSupported) {
       throw ListenFailedException('on device recognition is not supported');
     }
@@ -77,5 +98,46 @@ void main() {
     // Paket hatayı bildirir ama dinlemeyi kendisi bitirmez.
     expect(speech.cancelled, isTrue);
     expect(await ears.initialize(), isFalse);
+  });
+
+  test(
+    'ilk söz için sabırla beklenir, konuşma başlayınca süre kısalır',
+    () async {
+      final speech = _FakeSpeech(onDeviceSupported: true);
+      await DeviceListeningService(speech: speech).listen(
+        patience: const Duration(seconds: 20),
+        onResult: (_, _) {},
+        onDone: () {},
+      );
+      expect(speech.pause, const Duration(seconds: 20));
+      speech.onResult!(
+        SpeechRecognitionResult([
+          const SpeechRecognitionWords('masal', null, 1),
+        ], ResultType.partial.value),
+      );
+      expect(speech.pause, const Duration(seconds: 3));
+    },
+  );
+
+  test('ses seviyesi 0 ile 1 arasında verilir', () async {
+    final speech = _FakeSpeech(onDeviceSupported: true);
+    final levels = <double>[];
+    await DeviceListeningService(speech: speech)
+        .listen(onResult: (_, _) {}, onDone: () {}, onLevel: levels.add);
+    for (final decibel in [double.negativeInfinity, -50.0, -30.0, 0.0]) {
+      speech.onLevel!(decibel);
+    }
+    expect(levels.first, 0);
+    expect(levels[2], inExclusiveRange(0, 1));
+    expect(levels.last, 1);
+  });
+
+  test('izin olup olmadığı pencere açılmadan öğrenilir', () async {
+    final speech = _FakeSpeech(onDeviceSupported: true);
+    final ears = DeviceListeningService(speech: speech);
+    expect(await ears.isAllowed(), isFalse);
+    speech.permitted = true;
+    expect(await ears.isAllowed(), isTrue);
+    expect(speech.asked, 0);
   });
 }

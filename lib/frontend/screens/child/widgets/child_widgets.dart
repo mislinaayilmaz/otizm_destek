@@ -2,6 +2,7 @@
 //   import 'package:otizm_destek/frontend/screens/child/widgets/child_widgets.dart';
 export 'activity_scope.dart';
 export 'activity_style.dart';
+export 'answer_card.dart';
 export 'big_card_button.dart';
 
 export 'package:otizm_destek/frontend/widgets/bulut_character.dart';

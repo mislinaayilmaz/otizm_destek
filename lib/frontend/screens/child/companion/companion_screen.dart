@@ -317,9 +317,13 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen>
                       const SizedBox(width: AppSpacing.sm),
                   itemBuilder: (_, i) {
                     final quick = quickReplies[i];
-                    return _QuickReplyCard(
-                      quick: quick,
-                      onTap: () => _answer(quick.text),
+                    return SizedBox(
+                      width: 104,
+                      child: AnswerCard(
+                        emoji: quick.emoji,
+                        text: quick.text,
+                        onTap: () => _answer(quick.text),
+                      ),
                     );
                   },
                 ),
@@ -393,54 +397,6 @@ class _ActionPill extends StatelessWidget {
               fontSize: 18,
               fontWeight: FontWeight.w700,
               color: AppColors.childText,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _QuickReplyCard extends StatelessWidget {
-  const _QuickReplyCard({required this.quick, required this.onTap});
-
-  final QuickReply quick;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: quick.text,
-      child: Material(
-        color: AppColors.childSurface,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-          onTap: onTap,
-          child: SizedBox(
-            width: 104,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                ExcludeSemantics(
-                  child: Text(
-                    quick.emoji,
-                    style: const TextStyle(fontSize: 32),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  quick.text,
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.childText,
-                  ),
-                ),
-              ],
             ),
           ),
         ),

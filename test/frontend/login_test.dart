@@ -60,6 +60,24 @@ void main() {
     expect(account, findsOneWidget);
   });
 
+  testWidgets('eskiden çocuk modunda kullanılmış telefonda da kod istenir', (
+    tester,
+  ) async {
+    // Oturum kapalı; kod sorulmazsa Yardım'ı çalışmayan çocuk modu açılır.
+    await pumpApp(
+      tester,
+      prefs: {
+        'device_mode': 'parent',
+        'paired_child_id': 'child_demo',
+        'shared_phone': true,
+        'location_setup': 'done',
+      },
+    );
+    await tap(tester, childPhone);
+    expect(find.text('Bugün nasıl hissediyorsun?'), findsNothing);
+    expect(find.text('Eşleştir'), findsOneWidget);
+  });
+
   group('oturum açık ama bu telefonda PIN yok', () {
     Future<ProviderContainer> reopen(WidgetTester tester) async {
       final device = TestDevice()..biometric.available = false;

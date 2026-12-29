@@ -4,10 +4,9 @@ import 'package:go_router/go_router.dart';
 
 import 'package:otizm_destek/backend/logic/credential_rules.dart';
 import 'package:otizm_destek/backend/logic/verification_code.dart';
-import 'package:otizm_destek/backend/models/device_mode.dart';
 import 'package:otizm_destek/backend/models/verification.dart';
 import 'package:otizm_destek/backend/state/auth_controller.dart';
-import 'package:otizm_destek/backend/state/device_mode_controller.dart';
+import 'package:otizm_destek/backend/state/mode_switcher.dart';
 
 import 'package:otizm_destek/frontend/routes.dart';
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
@@ -149,8 +148,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with FormSubmit {
       const Divider(),
       const SizedBox(height: AppSpacing.md),
       OutlinedButton.icon(
-        onPressed: () =>
-            ref.read(deviceModeProvider.notifier).select(DeviceMode.child),
+        onPressed: () => ref.read(modeSwitcherProvider).makeChildPhone(),
         icon: const Icon(Icons.child_care_rounded),
         label: Text(strings.childWillUsePhone),
       ),

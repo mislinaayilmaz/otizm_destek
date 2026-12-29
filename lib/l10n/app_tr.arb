@@ -1,0 +1,11 @@
+{
+  "@@locale": "tr",
+  "cancel": "Vazgeç",
+  "copy": "Kopyala",
+  "copied": "Kopyalandı",
+  "password": "Şifre",
+  "showPassword": "Şifreyi göster",
+  "hidePassword": "Şifreyi gizle",
+  "saveFailed": "Kaydedilemedi. İnternet bağlantınızı kontrol edin.",
+  "loadFailed": "Bilgiler alınamadı. İnternet bağlantınızı kontrol edin."
+}

@@ -2,6 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
+import 'package:otizm_destek/backend/local/language.dart';
+import 'package:otizm_destek/backend/models/app_language.dart';
+
 /// Çocuğun söylediklerini yazıya çevirir (Bulut ile sohbet).
 ///
 /// Konuşmalar yalnızca telefonda yazıya çevrilir: ses internete gitmez ve
@@ -24,9 +27,12 @@ abstract class ListeningService {
 }
 
 class DeviceListeningService implements ListeningService {
-  DeviceListeningService([SpeechToText? speech])
-    : _speech = speech ?? SpeechToText();
+  DeviceListeningService({
+    SpeechToText? speech,
+    this._language = AppLanguage.turkish,
+  }) : _speech = speech ?? SpeechToText();
 
+  final AppLanguage _language;
   final SpeechToText _speech;
   bool? _available;
   void Function()? _onDone;
@@ -65,7 +71,7 @@ class DeviceListeningService implements ListeningService {
         onResult: (result) =>
             onResult(result.recognizedWords, result.finalResult),
         listenOptions: SpeechListenOptions(
-          localeId: 'tr_TR',
+          localeId: _language.hearing,
           listenFor: const Duration(seconds: 20),
           // Çocuklar cümle arasında uzun duraklayabilir; hemen kesmeyelim.
           pauseFor: const Duration(seconds: 3),
@@ -88,5 +94,5 @@ class DeviceListeningService implements ListeningService {
 }
 
 final listeningServiceProvider = Provider<ListeningService>(
-  (ref) => DeviceListeningService(),
+  (ref) => DeviceListeningService(language: ref.watch(languageProvider)),
 );

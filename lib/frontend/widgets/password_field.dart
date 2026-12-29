@@ -1,18 +1,22 @@
 import 'package:flutter/material.dart';
 
+import 'package:otizm_destek/frontend/utils/strings.dart';
+
 /// Şifre alanı: her zaman gizli başlar, göz simgesiyle geçici olarak gösterilir.
 class PasswordField extends StatefulWidget {
   const PasswordField({
     super.key,
     required this.controller,
-    this.label = 'Şifre',
+    this.label,
     this.helper,
     this.newPassword = false,
     this.onSubmitted,
   });
 
   final TextEditingController controller;
-  final String label;
+
+  /// Verilmezse "Şifre".
+  final String? label;
   final String? helper;
 
   /// Yeni şifre mi (iOS güçlü şifre önerisi) yoksa mevcut şifre mi.
@@ -38,12 +42,14 @@ class _PasswordFieldState extends State<PasswordField> {
       ],
       onSubmitted: widget.onSubmitted,
       decoration: InputDecoration(
-        labelText: widget.label,
+        labelText: widget.label ?? context.strings.password,
         helperText: widget.helper,
         helperMaxLines: 2,
         prefixIcon: const Icon(Icons.lock_outline_rounded),
         suffixIcon: IconButton(
-          tooltip: _visible ? 'Şifreyi gizle' : 'Şifreyi göster',
+          tooltip: _visible
+              ? context.strings.hidePassword
+              : context.strings.showPassword,
           onPressed: () => setState(() => _visible = !_visible),
           icon: Icon(
             _visible

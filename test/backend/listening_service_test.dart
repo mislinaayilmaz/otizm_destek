@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:otizm_destek/backend/models/app_language.dart';
 import 'package:otizm_destek/backend/services/listening_service.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
@@ -44,16 +45,30 @@ class _FakeSpeech extends Fake implements SpeechToText {
 }
 
 void main() {
+  test('çocuk uygulamanın dilinde dinlenir', () async {
+    for (final (language, locale) in [
+      (AppLanguage.turkish, 'tr_TR'),
+      (AppLanguage.english, 'en_US'),
+    ]) {
+      final speech = _FakeSpeech(onDeviceSupported: true);
+      await DeviceListeningService(
+        speech: speech,
+        language: language,
+      ).listen(onResult: (_, _) {}, onDone: () {});
+      expect(speech.options?.localeId, locale);
+    }
+  });
+
   test('ses yalnızca telefonda yazıya çevrilir', () async {
     final speech = _FakeSpeech(onDeviceSupported: true);
-    await DeviceListeningService(speech)
+    await DeviceListeningService(speech: speech)
         .listen(onResult: (_, _) {}, onDone: () => fail('dinleme sürüyor'));
     expect(speech.options!.onDevice, isTrue);
   });
 
   test('telefon desteklemiyorsa dinleme durur ve mikrofon kapanır', () async {
     final speech = _FakeSpeech(onDeviceSupported: false);
-    final ears = DeviceListeningService(speech);
+    final ears = DeviceListeningService(speech: speech);
     expect(await ears.initialize(), isTrue);
 
     var done = 0;

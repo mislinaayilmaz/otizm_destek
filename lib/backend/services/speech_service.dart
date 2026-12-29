@@ -2,6 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
+import 'package:otizm_destek/backend/local/language.dart';
+import 'package:otizm_destek/backend/models/app_language.dart';
+
 /// Metni sesli okur (Bulut'un konuşması, kartlar, yönergeler).
 abstract class SpeechService {
   /// Konuşma bitince tamamlanır. Yeni bir [speak] öncekini keser.
@@ -15,8 +18,6 @@ abstract class SpeechService {
 /// olabildiğinden konuşma normalden yavaş, perde hafif düşük tutulur ve
 /// cümleler arasında kısa nefes payları bırakılır.
 abstract final class SoothingVoice {
-  static const language = 'tr-TR';
-
   /// iOS'ta 0.5 normal hızdır.
   static const rate = 0.42;
   static const pitch = 0.95;
@@ -36,6 +37,9 @@ abstract final class SoothingVoice {
 }
 
 class TtsSpeechService implements SpeechService {
+  TtsSpeechService(this._language);
+
+  final AppLanguage _language;
   final _tts = FlutterTts();
   Future<void>? _ready;
 
@@ -51,21 +55,23 @@ class TtsSpeechService implements SpeechService {
       IosTextToSpeechAudioCategoryOptions.allowBluetooth,
       IosTextToSpeechAudioCategoryOptions.mixWithOthers,
     ], IosTextToSpeechAudioMode.spokenAudio);
-    await _tts.setLanguage(SoothingVoice.language);
+    await _tts.setLanguage(_language.voice);
     await _tts.setSpeechRate(SoothingVoice.rate);
     await _tts.setPitch(SoothingVoice.pitch);
     await _tts.setVolume(SoothingVoice.volume);
     await _tts.awaitSpeakCompletion(true);
 
-    final voice = await _bestTurkishVoice();
+    final voice = await _bestVoice();
     if (voice != null) await _tts.setVoice(voice);
   }
 
-  Future<Map<String, String>?> _bestTurkishVoice() async {
+  Future<Map<String, String>?> _bestVoice() async {
     final voices = (await _tts.getVoices as List? ?? const [])
         .cast<Map>()
         .map((v) => v.map((k, val) => MapEntry('$k', '$val')))
-        .where((v) => (v['locale'] ?? '').toLowerCase().startsWith('tr'))
+        .where(
+          (v) => (v['locale'] ?? '').toLowerCase().startsWith(_language.code),
+        )
         .toList();
     if (voices.isEmpty) return null;
     int rank(Map<String, String> v) {
@@ -125,5 +131,5 @@ class DebugSpeechService implements SpeechService {
 /// Her zaman konuşan ses. Yalnızca Kartlar doğrudan kullanır: kart, çocuğun
 /// kendi sözüdür. Uygulamanın sözleri için `guideSpeechProvider` kullanın.
 final speechServiceProvider = Provider<SpeechService>(
-  (ref) => TtsSpeechService(),
+  (ref) => TtsSpeechService(ref.watch(languageProvider)),
 );

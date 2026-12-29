@@ -84,7 +84,7 @@ void main() {
     FocusManager.instance.primaryFocus?.unfocus();
     await tapText(tester, 'Kod gönder');
     await shot(tester, '02b_sifre_kodu');
-    await tester.pageBack();
+    await tester.tap(find.byType(BackButton));
     await settle(tester);
     await tester.enterText(find.byType(TextField).at(0), 'demo@otizm.app');
     await tester.enterText(find.byType(TextField).at(1), '123456');
@@ -136,7 +136,7 @@ void main() {
     await shot(tester, '08b_telefon_ekle');
     await tester.tapAt(const Offset(20, 80));
     await settle(tester);
-    await tester.pageBack();
+    await tester.tap(find.byType(BackButton));
     await settle(tester);
     await tester.scrollUntilVisible(
       find.text('Çıkış yap'),
@@ -151,11 +151,11 @@ void main() {
     await settle(tester);
     await tapText(tester, 'Raporlar');
     await shot(tester, '09_raporlar');
-    await tester.pageBack();
+    await tester.tap(find.byType(BackButton));
     await settle(tester);
     await tapText(tester, 'Kısıtlamalar');
     await shot(tester, '10_kisitlamalar');
-    await tester.pageBack();
+    await tester.tap(find.byType(BackButton));
     await settle(tester);
 
     // --- Aynı telefonda çocuk moduna geçiş ---

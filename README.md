@@ -99,7 +99,7 @@ backend/
 ├── repositories/    Soyut sözleşmeler + hangi uygulamanın kullanılacağı
 ├── mock/            Bellek içi demo uygulaması
 ├── firebase/        Firebase Auth + Firestore uygulaması
-├── local/           Yalnızca bu cihaza ait ayarlar (mod, eşleşme, Face ID tercihi, süre)
+├── local/           Yalnızca bu cihaza ait ayarlar (mod, eşleşme, Face ID tercihi, süre, dil)
 ├── state/           Riverpod: oturum, ebeveyn kilidi, mod geçişi, konum gönderme, canlı veri akışları
 ├── logic/           Saf kurallar (testli):
 │   ├── companion_brain.dart   Bulut'un sohbet kuralları ve nefes egzersizi
@@ -154,6 +154,17 @@ Ekranlar hiçbir zaman doğrudan Firebase'e dokunmaz: canlı veriyi `backend/sta
 sağlayıcılardan okur, değişikliği repository arayüzüyle yazar. Hangi veri katmanının kullanılacağına yalnızca
 [repository_providers.dart](lib/backend/repositories/repository_providers.dart) karar verir;
 bu sayede testler ve demo Firebase olmadan çalışır.
+
+### Metinler ve dil
+
+Yeni metinler baştan iki dilde yazılır: [app_tr.arb](lib/l10n/app_tr.arb) (asıl) ve
+[app_en.arb](lib/l10n/app_en.arb). Metin ekledikten sonra `flutter gen-l10n` çalıştırın.
+
+- Ekranlarda `context.strings.cancel`, ekranı olmayan yerlerde `ref.read(stringsProvider).cancel`
+- Dil [language.dart](lib/backend/local/language.dart) içindeki `languageProvider`'dadır; Bulut'un sesi ve dinlemesi de ona uyar
+- `language_test.dart` her metnin iki dilde de bulunduğunu denetler
+
+Eski ekranların metinleri henüz yalnızca Türkçe olduğu için dil seçimi Ayarlar'da gösterilmiyor.
 
 ### Yönlendirme
 

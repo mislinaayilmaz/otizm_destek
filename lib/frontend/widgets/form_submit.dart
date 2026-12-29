@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:otizm_destek/frontend/utils/strings.dart';
+
 /// Formların ortak davranışı: işlem sürerken [loading], olmazsa [error].
 mixin FormSubmit<T extends StatefulWidget> on State<T> {
   /// Veritabanı yazması internet yokken hiç bitmez; bu kadar beklenir.
@@ -26,16 +28,16 @@ mixin FormSubmit<T extends StatefulWidget> on State<T> {
   }
 
   /// Veritabanına yazar; yazılamazsa [failure] gösterilir.
-  Future<bool> save(
-    Future<void> Function() action, {
-    String failure = 'Kaydedilemedi. İnternet bağlantınızı kontrol edin.',
-  }) => submit(() async {
-    try {
-      await action().timeout(_patience);
-      return null;
-    } on Exception catch (e) {
-      debugPrint('Kaydedilemedi: $e');
-      return failure;
-    }
-  });
+  Future<bool> save(Future<void> Function() action, {String? failure}) {
+    final message = failure ?? context.strings.saveFailed;
+    return submit(() async {
+      try {
+        await action().timeout(_patience);
+        return null;
+      } on Exception catch (e) {
+        debugPrint('Kaydedilemedi: $e');
+        return message;
+      }
+    });
+  }
 }

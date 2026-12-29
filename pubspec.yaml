@@ -49,6 +49,9 @@ dependencies:
   flutter_webrtc: ^1.6.3
   geolocator: ^14.0.1
   flutter_secure_storage: ^11.2.0
+  flutter_localizations:
+    sdk: flutter
+  intl: ^0.20.3
 
 dev_dependencies:
   flutter_test:
@@ -72,6 +75,8 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
+  # Çeviriler lib/l10n/*.arb dosyalarından üretilir (l10n.yaml).
+  generate: true
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in

@@ -1,0 +1,11 @@
+{
+  "@@locale": "en",
+  "cancel": "Cancel",
+  "copy": "Copy",
+  "copied": "Copied",
+  "password": "Password",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "saveFailed": "Could not save. Check your internet connection.",
+  "loadFailed": "Could not load. Check your internet connection."
+}

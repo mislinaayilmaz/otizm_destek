@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:otizm_destek/backend/models/app_language.dart';
 import 'package:otizm_destek/backend/models/device_mode.dart';
 
 /// Yalnızca bu cihaza ait ayarlar (buluta gönderilmez).
@@ -17,6 +18,7 @@ class LocalStorage {
   static const _locationSetupKey = 'location_setup';
   static const _sharedPhoneKey = 'shared_phone';
   static const _notificationsExplainedKey = 'notifications_explained';
+  static const _languageKey = 'language';
 
   DeviceMode get deviceMode {
     final name = _prefs.getString(_deviceModeKey);
@@ -53,6 +55,12 @@ class LocalStorage {
 
   Future<void> setNotificationsExplained() =>
       _prefs.setBool(_notificationsExplainedKey, true);
+
+  AppLanguage get language =>
+      AppLanguage.fromCode(_prefs.getString(_languageKey));
+
+  Future<void> setLanguage(AppLanguage language) =>
+      _prefs.setString(_languageKey, language.code);
 
   /// Eski sürümün burada düz metin sakladığı PIN; artık `ParentPin` şifreli
   /// bölmeye taşır ve bu kaydı siler.

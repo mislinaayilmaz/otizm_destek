@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:otizm_destek/frontend/theme/app_colors.dart';
+import 'package:otizm_destek/frontend/utils/strings.dart';
 
 /// "Emin misiniz?" onayı; kullanıcı onaylarsa `true`.
 ///
@@ -11,7 +12,7 @@ Future<bool> showConfirmDialog(
   required String title,
   required String message,
   required String confirmLabel,
-  String cancelLabel = 'Vazgeç',
+  String? cancelLabel,
   bool destructive = false,
 }) async {
   final result = await showDialog<bool>(
@@ -22,7 +23,7 @@ Future<bool> showConfirmDialog(
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: Text(cancelLabel),
+          child: Text(cancelLabel ?? context.strings.cancel),
         ),
         FilledButton(
           style: FilledButton.styleFrom(

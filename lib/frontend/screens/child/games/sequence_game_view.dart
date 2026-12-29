@@ -51,14 +51,15 @@ class _SequenceGameViewState extends ConsumerState<SequenceGameView>
     if (_waiting) return;
     switch (_round.tap(step)) {
       case SequenceTapResult.wrong:
-        record(correct: false);
+        tracker?.recordWrong(_round.mistake(step));
         setState(() => _feedback = 'Tekrar deneyelim');
         speak('Tekrar deneyelim');
       case SequenceTapResult.correct:
         setState(() => _feedback = null);
         speak(step.label);
       case SequenceTapResult.completed:
-        record(correct: true);
+        recordCorrect();
+        if (_roundNumber == _rounds) tracker?.recordCompleted();
         speak('${step.label}. Harika! Doğru sırayla yaptın.');
         setState(() {
           _stars++;

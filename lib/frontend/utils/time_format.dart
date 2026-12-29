@@ -21,6 +21,18 @@ abstract final class TimeFormat {
     return minutes == 0 ? '$hours sa' : '$hours sa $minutes dk';
   }
 
+  /// Kısa oturumlar için saniyeli süre: "16 sn", "1 dk 20 sn", "12 dk"
+  static String precise(Duration d) {
+    if (d.inMinutes >= 10) return duration(d);
+    final seconds = d.inSeconds % 60;
+    if (d.inMinutes == 0) return '$seconds sn';
+    return seconds == 0 ? '${d.inMinutes} dk' : '${d.inMinutes} dk $seconds sn';
+  }
+
+  /// "08:05:09"
+  static String hourMinuteSecond(DateTime time) =>
+      '${hourMinute(time)}:${_two(time.second)}';
+
   /// Video ve ses süreleri: "0:07", "1:42"
   static String clock(Duration d) => '${d.inMinutes}:${_two(d.inSeconds % 60)}';
 

@@ -79,6 +79,7 @@ class _VideoPlayerScreenState extends ConsumerState<VideoPlayerScreen> {
       title: video?.title ?? ActivityType.videos.label,
       emoji: video?.emoji ?? ActivityType.videos.emoji,
       trackAs: ActivityType.videos,
+      trackItem: video?.id,
       body: video == null
           ? const ChildMessage(emoji: '🎬', title: 'Video bulunamadı')
           : ListView(

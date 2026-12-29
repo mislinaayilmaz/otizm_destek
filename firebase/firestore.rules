@@ -220,13 +220,19 @@ service cloud.firestore {
         allow read: if canAccess(childId);
         allow create: if canAccess(childId)
           && request.resource.data.keys().hasOnly(['childId', 'activity',
-              'startedAt', 'endedAt', 'correct', 'wrong'])
+              'startedAt', 'endedAt', 'correct', 'wrong',
+              'item', 'tries', 'completed', 'mistakes'])
           && request.resource.data.childId == childId
           && text(request.resource.data, 'activity', 30)
           && request.resource.data.startedAt is int
           && request.resource.data.endedAt is int
           && number(request.resource.data, 'correct', 0, 100000)
-          && number(request.resource.data, 'wrong', 0, 100000);
+          && number(request.resource.data, 'wrong', 0, 100000)
+          && text(request.resource.data, 'item', 60)
+          && number(request.resource.data, 'tries', 0, 100000)
+          && number(request.resource.data, 'completed', 0, 1000)
+          && request.resource.data.get('mistakes', []) is list
+          && request.resource.data.get('mistakes', []).size() <= 30;
       }
       match /emotions/{entryId} {
         allow read: if canAccess(childId);

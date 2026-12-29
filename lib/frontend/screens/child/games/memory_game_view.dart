@@ -51,7 +51,9 @@ class _MemoryGameViewState extends ConsumerState<MemoryGameView>
       case FlipResult.first:
         setState(() => _feedback = null);
       case FlipResult.match:
-        record(correct: true);
+        tracker?.recordTry();
+        recordCorrect();
+        if (_board.isComplete) tracker?.recordCompleted();
         setState(() {
           _stars++;
           _feedback = 'Eşini buldun! 🌟';
@@ -64,7 +66,8 @@ class _MemoryGameViewState extends ConsumerState<MemoryGameView>
           });
         }
       case FlipResult.mismatch:
-        record(correct: false);
+        // Kartları açıp bakmak oyunun kendisidir; yanlış sayılmaz.
+        tracker?.recordTry();
         setState(() => _feedback = 'Tekrar deneyelim');
         _hide = Timer(_hideDelay, () {
           if (mounted) setState(_board.hideUnmatched);

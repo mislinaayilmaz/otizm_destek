@@ -487,6 +487,102 @@ abstract class AppStrings {
   /// In tr, this message translates to:
   /// **'Klavyenizden bir emoji yazın ya da aşağıdan seçin.'**
   String get emojiHint;
+
+  /// No description provided for @reportGames.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyunlar tek tek'**
+  String get reportGames;
+
+  /// No description provided for @reportNoGames.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu hafta kaydedilen oyun yok.'**
+  String get reportNoGames;
+
+  /// No description provided for @reportTimeline.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ne zaman ne yaptı?'**
+  String get reportTimeline;
+
+  /// No description provided for @reportPlays.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} kez oynadı'**
+  String reportPlays(int count);
+
+  /// No description provided for @reportCompleted.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} kez bitirdi'**
+  String reportCompleted(int count);
+
+  /// No description provided for @reportAnswers.
+  ///
+  /// In tr, this message translates to:
+  /// **'{correct} doğru, {wrong} yanlış'**
+  String reportAnswers(int correct, int wrong);
+
+  /// No description provided for @reportPairs.
+  ///
+  /// In tr, this message translates to:
+  /// **'{pairs} eş, {tries} denemede'**
+  String reportPairs(int pairs, int tries);
+
+  /// No description provided for @reportFinished.
+  ///
+  /// In tr, this message translates to:
+  /// **'sonuna kadar oynadı'**
+  String get reportFinished;
+
+  /// No description provided for @reportLeft.
+  ///
+  /// In tr, this message translates to:
+  /// **'yarıda bıraktı'**
+  String get reportLeft;
+
+  /// No description provided for @reportStarted.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başladı: {time}'**
+  String reportStarted(String time);
+
+  /// No description provided for @reportEnded.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çıktı: {time}'**
+  String reportEnded(String time);
+
+  /// No description provided for @reportMistakes.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yanlış yaptığı sorular'**
+  String get reportMistakes;
+
+  /// No description provided for @reportMistake.
+  ///
+  /// In tr, this message translates to:
+  /// **'{question} → {picked} seçti (doğrusu: {expected})'**
+  String reportMistake(String question, String picked, String expected);
+
+  /// No description provided for @reportNoMistakes.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hiç yanlış yapmadı'**
+  String get reportNoMistakes;
+
+  /// No description provided for @reportOldRecord.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eski kayıt: hangi oyun olduğu yazmıyor'**
+  String get reportOldRecord;
+
+  /// No description provided for @reportTimesMistaken.
+  ///
+  /// In tr, this message translates to:
+  /// **'{mistake} · {count} kez'**
+  String reportTimesMistaken(String mistake, int count);
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

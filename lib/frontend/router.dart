@@ -37,7 +37,7 @@ import 'package:otizm_destek/frontend/screens/parent/settings/parent_settings_sc
 import 'package:otizm_destek/frontend/screens/parent/parent_shell.dart';
 import 'package:otizm_destek/frontend/screens/parent/parent_walkie_screen.dart';
 import 'package:otizm_destek/frontend/screens/parent/settings/profile_screen.dart';
-import 'package:otizm_destek/frontend/screens/parent/reports_screen.dart';
+import 'package:otizm_destek/frontend/screens/parent/reports/reports_screen.dart';
 import 'package:otizm_destek/frontend/screens/parent/restrictions_screen.dart';
 import 'package:otizm_destek/frontend/screens/parent/schedule_editor_screen.dart';
 

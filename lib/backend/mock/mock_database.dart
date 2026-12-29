@@ -157,10 +157,16 @@ class MockDatabase {
         id: 'a1',
         childId: childId,
         activity: ActivityType.games,
+        item: 'colors',
         startedAt: now.subtract(const Duration(days: 1, minutes: 10)),
         endedAt: now.subtract(const Duration(days: 1, minutes: 2)),
-        correct: 8,
+        correct: 10,
         wrong: 2,
+        completed: 2,
+        mistakes: const [
+          Mistake(question: 'Mor olanı bul', picked: 'Mavi', expected: 'Mor'),
+          Mistake(question: 'Mor olanı bul', picked: 'Mavi', expected: 'Mor'),
+        ],
       ),
       ActivitySession(
         id: 'a2',

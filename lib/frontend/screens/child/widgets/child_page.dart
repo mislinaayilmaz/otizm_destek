@@ -21,6 +21,7 @@ class ChildPage extends StatelessWidget {
     required this.emoji,
     required this.body,
     this.trackAs,
+    this.trackItem,
     this.trailing,
     this.showBack = true,
   });
@@ -34,12 +35,16 @@ class ChildPage extends StatelessWidget {
   }) : title = activity.label,
        emoji = activity.emoji,
        trackAs = activity,
+       trackItem = null,
        showBack = true;
 
   final String title;
   final String emoji;
   final Widget body;
   final ActivityType? trackAs;
+
+  /// Bölümün içinde açılan oyun veya videonun kimliği (rapor için).
+  final String? trackItem;
   final Widget? trailing;
 
   /// Kurulum gibi geri dönülecek bir yeri olmayan ekranlarda kapatılır.
@@ -94,7 +99,7 @@ class ChildPage extends StatelessWidget {
     final activity = trackAs;
     return activity == null
         ? page
-        : ActivityScope(activity: activity, child: page);
+        : ActivityScope(activity: activity, item: trackItem, child: page);
   }
 }
 

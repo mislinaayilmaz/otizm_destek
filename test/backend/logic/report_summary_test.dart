@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:otizm_destek/backend/logic/games/game_kind.dart';
 import 'package:otizm_destek/backend/logic/report_summary.dart';
 import 'package:otizm_destek/backend/models/models.dart';
 
@@ -12,6 +13,9 @@ void main() {
     int minutes = 10,
     int correct = 0,
     int wrong = 0,
+    String? item,
+    List<Mistake> mistakes = const [],
+    int completed = 0,
   }) {
     final start = now.subtract(Duration(days: daysAgo));
     return ActivitySession(
@@ -22,14 +26,29 @@ void main() {
       endedAt: start.add(Duration(minutes: minutes)),
       correct: correct,
       wrong: wrong,
+      item: item,
+      mistakes: mistakes,
+      completed: completed,
     );
   }
 
   test('son 7 gün toplanır, eskiler dışarıda kalır', () {
     final report = ReportSummary.fromRecords(
       sessions: [
-        session(ActivityType.games, daysAgo: 1, correct: 8, wrong: 2),
-        session(ActivityType.games, daysAgo: 2, correct: 2, wrong: 8),
+        session(
+          ActivityType.games,
+          daysAgo: 1,
+          correct: 8,
+          wrong: 2,
+          item: 'colors',
+        ),
+        session(
+          ActivityType.games,
+          daysAgo: 2,
+          correct: 2,
+          wrong: 8,
+          item: 'match',
+        ),
         session(ActivityType.calm, daysAgo: 3, minutes: 5),
         session(ActivityType.calm, daysAgo: 10),
       ],
@@ -118,5 +137,65 @@ void main() {
       );
       expect(v2.enabledActivities, {ActivityType.games});
     });
+  });
+
+  test('her oyunun kendi toplamı ve yanlışları vardır', () {
+    const mistake = Mistake(
+      question: 'Kırmızı olanı bul',
+      picked: 'Mavi',
+      expected: 'Kırmızı',
+    );
+    final report = ReportSummary.fromRecords(
+      sessions: [
+        session(
+          ActivityType.games,
+          daysAgo: 0,
+          correct: 5,
+          wrong: 1,
+          item: 'colors',
+          mistakes: const [mistake],
+          completed: 1,
+        ),
+        session(ActivityType.games, daysAgo: 1, correct: 5, item: 'colors'),
+        session(ActivityType.games, daysAgo: 1, correct: 4, item: 'memory'),
+      ],
+      emotions: const [],
+      now: now,
+    );
+    final colors = report.games[GameKind.colors]!;
+    expect(colors.plays, 2);
+    expect(colors.completed, 1);
+    expect(colors.correct, 10);
+    expect(colors.wrong, 1);
+    expect(colors.mistakes, [mistake]);
+    expect(report.games.keys, [GameKind.colors, GameKind.memory]);
+  });
+
+  test('hangi oyun olduğu yazmayan eski kayıt doğru oranını etkilemez', () {
+    // Eski sürüm Hafıza'da eşi olmayan kartları "yanlış" sayıyordu.
+    final report = ReportSummary.fromRecords(
+      sessions: [
+        session(ActivityType.games, daysAgo: 0, correct: 4, wrong: 4),
+        session(ActivityType.games, daysAgo: 0, correct: 5, item: 'match'),
+      ],
+      emotions: const [],
+      now: now,
+    );
+    expect(report.successRate, 1);
+  });
+
+  test('zaman çizelgesi güne göre, en yeni kayıt başta', () {
+    final report = ReportSummary.fromRecords(
+      sessions: [
+        session(ActivityType.calm, daysAgo: 1),
+        session(ActivityType.games, daysAgo: 0, item: 'match'),
+        session(ActivityType.videos, daysAgo: 1, minutes: 3),
+      ],
+      emotions: const [],
+      now: now,
+    );
+    expect(report.timeline.map((d) => d.day.day), [3, 2]);
+    expect(report.timeline.first.sessions.single.item, 'match');
+    expect(report.timeline.last.sessions, hasLength(2));
   });
 }

@@ -222,4 +222,68 @@ class AppStringsEn extends AppStrings {
 
   @override
   String get emojiHint => 'Type an emoji on your keyboard or pick one below.';
+
+  @override
+  String get reportGames => 'Game by game';
+
+  @override
+  String get reportNoGames => 'No games recorded this week.';
+
+  @override
+  String get reportTimeline => 'What and when?';
+
+  @override
+  String reportPlays(int count) {
+    return 'Played $count times';
+  }
+
+  @override
+  String reportCompleted(int count) {
+    return 'finished $count times';
+  }
+
+  @override
+  String reportAnswers(int correct, int wrong) {
+    return '$correct correct, $wrong wrong';
+  }
+
+  @override
+  String reportPairs(int pairs, int tries) {
+    return '$pairs pairs in $tries tries';
+  }
+
+  @override
+  String get reportFinished => 'played to the end';
+
+  @override
+  String get reportLeft => 'left before the end';
+
+  @override
+  String reportStarted(String time) {
+    return 'Started: $time';
+  }
+
+  @override
+  String reportEnded(String time) {
+    return 'Left: $time';
+  }
+
+  @override
+  String get reportMistakes => 'Questions answered wrong';
+
+  @override
+  String reportMistake(String question, String picked, String expected) {
+    return '$question → picked $picked (correct: $expected)';
+  }
+
+  @override
+  String get reportNoMistakes => 'No mistakes';
+
+  @override
+  String get reportOldRecord => 'Older record: the game\'s name was not saved';
+
+  @override
+  String reportTimesMistaken(String mistake, int count) {
+    return '$mistake · $count times';
+  }
 }

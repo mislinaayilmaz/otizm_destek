@@ -223,4 +223,68 @@ class AppStringsTr extends AppStrings {
 
   @override
   String get emojiHint => 'Klavyenizden bir emoji yazın ya da aşağıdan seçin.';
+
+  @override
+  String get reportGames => 'Oyunlar tek tek';
+
+  @override
+  String get reportNoGames => 'Bu hafta kaydedilen oyun yok.';
+
+  @override
+  String get reportTimeline => 'Ne zaman ne yaptı?';
+
+  @override
+  String reportPlays(int count) {
+    return '$count kez oynadı';
+  }
+
+  @override
+  String reportCompleted(int count) {
+    return '$count kez bitirdi';
+  }
+
+  @override
+  String reportAnswers(int correct, int wrong) {
+    return '$correct doğru, $wrong yanlış';
+  }
+
+  @override
+  String reportPairs(int pairs, int tries) {
+    return '$pairs eş, $tries denemede';
+  }
+
+  @override
+  String get reportFinished => 'sonuna kadar oynadı';
+
+  @override
+  String get reportLeft => 'yarıda bıraktı';
+
+  @override
+  String reportStarted(String time) {
+    return 'Başladı: $time';
+  }
+
+  @override
+  String reportEnded(String time) {
+    return 'Çıktı: $time';
+  }
+
+  @override
+  String get reportMistakes => 'Yanlış yaptığı sorular';
+
+  @override
+  String reportMistake(String question, String picked, String expected) {
+    return '$question → $picked seçti (doğrusu: $expected)';
+  }
+
+  @override
+  String get reportNoMistakes => 'Hiç yanlış yapmadı';
+
+  @override
+  String get reportOldRecord => 'Eski kayıt: hangi oyun olduğu yazmıyor';
+
+  @override
+  String reportTimesMistaken(String mistake, int count) {
+    return '$mistake · $count kez';
+  }
 }

@@ -92,5 +92,92 @@
   "clearTime": "Saati kaldır",
   "timeOptional": "Saat (isteğe bağlı)",
   "emoji": "Emoji",
-  "emojiHint": "Klavyenizden bir emoji yazın ya da aşağıdan seçin."
+  "emojiHint": "Klavyenizden bir emoji yazın ya da aşağıdan seçin.",
+  "reportGames": "Oyunlar tek tek",
+  "reportNoGames": "Bu hafta kaydedilen oyun yok.",
+  "reportTimeline": "Ne zaman ne yaptı?",
+  "reportPlays": "{count} kez oynadı",
+  "@reportPlays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reportCompleted": "{count} kez bitirdi",
+  "@reportCompleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reportAnswers": "{correct} doğru, {wrong} yanlış",
+  "@reportAnswers": {
+    "placeholders": {
+      "correct": {
+        "type": "int"
+      },
+      "wrong": {
+        "type": "int"
+      }
+    }
+  },
+  "reportPairs": "{pairs} eş, {tries} denemede",
+  "@reportPairs": {
+    "placeholders": {
+      "pairs": {
+        "type": "int"
+      },
+      "tries": {
+        "type": "int"
+      }
+    }
+  },
+  "reportFinished": "sonuna kadar oynadı",
+  "reportLeft": "yarıda bıraktı",
+  "reportStarted": "Başladı: {time}",
+  "@reportStarted": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reportEnded": "Çıktı: {time}",
+  "@reportEnded": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reportMistakes": "Yanlış yaptığı sorular",
+  "reportMistake": "{question} → {picked} seçti (doğrusu: {expected})",
+  "@reportMistake": {
+    "placeholders": {
+      "question": {
+        "type": "String"
+      },
+      "picked": {
+        "type": "String"
+      },
+      "expected": {
+        "type": "String"
+      }
+    }
+  },
+  "reportNoMistakes": "Hiç yanlış yapmadı",
+  "reportOldRecord": "Eski kayıt: hangi oyun olduğu yazmıyor",
+  "reportTimesMistaken": "{mistake} · {count} kez",
+  "@reportTimesMistaken": {
+    "placeholders": {
+      "mistake": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

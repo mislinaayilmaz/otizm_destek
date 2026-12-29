@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import 'package:otizm_destek/backend/models/mistake.dart';
+
 class SequenceStep {
   const SequenceStep(this.emoji, this.label);
 
@@ -93,6 +95,13 @@ class SequenceRound {
 
   bool get isComplete => placed == ordered.length;
   SequenceStep? get next => isComplete ? null : ordered[placed];
+
+  /// Sırası gelmeden dokunulan [step] için rapor satırı.
+  Mistake mistake(SequenceStep step) => Mistake(
+    question: '$title: ${placed + 1}. adım',
+    picked: step.label,
+    expected: next?.label ?? '',
+  );
 
   bool isPlaced(SequenceStep step) =>
       ordered.indexWhere((s) => identical(s, step)) < placed;

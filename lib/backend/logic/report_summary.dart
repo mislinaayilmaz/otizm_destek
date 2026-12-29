@@ -1,5 +1,7 @@
 import 'package:otizm_destek/backend/models/models.dart';
 
+import 'games/game_kind.dart';
+
 /// Bir etkinlik türü için toplamlar.
 class ActivityTotals {
   const ActivityTotals({
@@ -21,7 +23,35 @@ class ActivityTotals {
   }
 }
 
-/// Ebeveyn raporu: son [days] gündeki oturum ve duygu kayıtlarının özeti.
+/// Bir oyunun toplamları ve yanlış yapılan sorular (en yenisi başta).
+class GameTotals {
+  int plays = 0;
+  int completed = 0;
+  Duration time = Duration.zero;
+  int correct = 0;
+  int wrong = 0;
+  int tries = 0;
+  final mistakes = <Mistake>[];
+
+  void _add(ActivitySession session) {
+    plays++;
+    completed += session.completed;
+    time += session.duration;
+    correct += session.correct;
+    wrong += session.wrong;
+    tries += session.tries;
+    mistakes.addAll(session.mistakes);
+  }
+}
+
+/// Bir günde yapılanlar, en yenisi başta (zaman çizelgesi).
+class DayLog {
+  const DayLog(this.day, this.sessions);
+
+  final DateTime day;
+  final List<ActivitySession> sessions;
+}
+
 /// Bir günün toplam kullanımı (grafik için).
 class DailyUsage {
   const DailyUsage(this.day, this.time);
@@ -39,6 +69,8 @@ class ReportSummary {
     required this.emotionCounts,
     required this.daily,
     required this.recentEmotions,
+    required this.games,
+    required this.timeline,
   });
 
   factory ReportSummary.fromRecords({
@@ -49,26 +81,39 @@ class ReportSummary {
   }) {
     final today = DateTime(now.year, now.month, now.day);
     final since = DateTime(today.year, today.month, today.day - (days - 1));
-    final recent = sessions.where((s) => !s.startedAt.isBefore(since));
+    final recent = [
+      for (final s in sessions)
+        if (!s.startedAt.isBefore(since)) s,
+    ]..sort((a, b) => b.startedAt.compareTo(a.startedAt));
 
     final byActivity = <ActivityType, ActivityTotals>{};
     final perDay = List.filled(days, Duration.zero);
+    final games = <GameKind, GameTotals>{};
+    final timeline = <DayLog>[];
     var totalTime = Duration.zero;
     for (final s in recent) {
+      final at = s.startedAt;
+      final day = DateTime(at.year, at.month, at.day);
+      if (timeline.isEmpty || timeline.last.day != day) {
+        timeline.add(DayLog(day, []));
+      }
+      timeline.last.sessions.add(s);
+      final kind = s.activity == ActivityType.games
+          ? GameKind.tryParse(s.item)
+          : null;
+      if (kind != null) (games[kind] ??= GameTotals())._add(s);
+      // Eski sürüm Hafıza'da eşi olmayan kartları yanlış sayıyor ve hangi
+      // oyun olduğunu yazmıyordu; o kayıtların cevapları orana katılmaz.
+      final rated = kind != null;
       final prev = byActivity[s.activity];
       byActivity[s.activity] = ActivityTotals(
         sessions: (prev?.sessions ?? 0) + 1,
         time: (prev?.time ?? Duration.zero) + s.duration,
-        correct: (prev?.correct ?? 0) + s.correct,
-        wrong: (prev?.wrong ?? 0) + s.wrong,
+        correct: (prev?.correct ?? 0) + (rated ? s.correct : 0),
+        wrong: (prev?.wrong ?? 0) + (rated ? s.wrong : 0),
       );
       totalTime += s.duration;
-      final started = s.startedAt;
-      final dayIndex = DateTime(
-        started.year,
-        started.month,
-        started.day,
-      ).difference(since).inDays;
+      final dayIndex = day.difference(since).inDays;
       if (dayIndex >= 0 && dayIndex < days) perDay[dayIndex] += s.duration;
     }
 
@@ -97,6 +142,11 @@ class ReportSummary {
           ),
       ],
       recentEmotions: weekEmotions,
+      games: Map.fromEntries(
+        games.entries.toList()
+          ..sort((a, b) => b.value.plays.compareTo(a.value.plays)),
+      ),
+      timeline: timeline,
     );
   }
 
@@ -109,6 +159,12 @@ class ReportSummary {
 
   /// Dönemdeki duygu kayıtları, en yenisi başta.
   final List<EmotionEntry> recentEmotions;
+
+  /// Oyun oyun toplamlar, en çok oynanan başta.
+  final Map<GameKind, GameTotals> games;
+
+  /// Gün gün bütün oturumlar; en yeni gün ve en yeni oturum başta.
+  final List<DayLog> timeline;
 
   int get totalSessions =>
       byActivity.values.fold(0, (sum, totals) => sum + totals.sessions);

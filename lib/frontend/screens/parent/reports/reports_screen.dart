@@ -9,8 +9,12 @@ import 'package:otizm_destek/frontend/screens/parent/widgets/stat_card.dart';
 import 'package:otizm_destek/frontend/screens/parent/widgets/weekly_usage_chart.dart';
 import 'package:otizm_destek/frontend/theme/app_colors.dart';
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
+import 'package:otizm_destek/frontend/utils/strings.dart';
 import 'package:otizm_destek/frontend/utils/time_format.dart';
 import 'package:otizm_destek/frontend/widgets/widgets.dart';
+
+import 'report_games.dart';
+import 'report_timeline.dart';
 
 /// Son 7 günün etkinlik ve duygu özeti.
 class ReportsScreen extends ConsumerWidget {
@@ -88,7 +92,7 @@ class _ReportBody extends StatelessWidget {
             Expanded(
               child: StatCard(
                 label: 'Toplam',
-                value: TimeFormat.duration(report.totalTime),
+                value: TimeFormat.precise(report.totalTime),
               ),
             ),
             const SizedBox(width: AppSpacing.sm + 4),
@@ -109,6 +113,12 @@ class _ReportBody extends StatelessWidget {
         ),
         const SectionHeader('Günlük kullanım'),
         AppCard(child: WeeklyUsageChart(daily: report.daily)),
+        if (report.timeline.isNotEmpty) ...[
+          SectionHeader(context.strings.reportTimeline),
+          ReportTimeline(days: report.timeline),
+        ],
+        SectionHeader(context.strings.reportGames),
+        ReportGames(games: report.games),
         const SectionHeader('Bölümlere göre'),
         if (report.byActivity.isEmpty)
           Text('Bu hafta bölüm kullanımı yok.', style: text.bodyMedium)
@@ -179,7 +189,7 @@ class _ActivityRow extends StatelessWidget {
       leading: Text(activity.emoji, style: const TextStyle(fontSize: 28)),
       title: Text(activity.label),
       subtitle: Text(
-        '${totals.sessions} oturum · ${TimeFormat.duration(totals.time)}',
+        '${totals.sessions} oturum · ${TimeFormat.precise(totals.time)}',
       ),
       trailing: rate == null
           ? null

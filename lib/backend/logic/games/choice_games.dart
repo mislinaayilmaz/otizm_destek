@@ -1,14 +1,20 @@
 import 'dart:math';
 
 import 'package:otizm_destek/backend/models/emotion.dart';
+import 'package:otizm_destek/backend/models/mistake.dart';
 
 /// Seçmeli bir turdaki seçenek: resim, yazı veya renk.
 class ChoiceOption {
-  const ChoiceOption({required this.id, this.emoji, this.label});
+  const ChoiceOption({required this.id, this.emoji, this.label, this.name});
 
   final String id;
   final String? emoji;
   final String? label;
+
+  /// Ebeveyn raporundaki adı (ör. "Mavi"); yoksa ekranda görünen.
+  final String? name;
+
+  String get reportName => name ?? label ?? emoji ?? id;
 }
 
 /// "Doğru olanı seç" turu. Aynısını Bul, Renkler, Duygular ve Sayalım
@@ -35,6 +41,13 @@ class ChoiceRound {
   final String correctId;
 
   bool isCorrect(String optionId) => optionId == correctId;
+
+  /// Yanlış seçilen [option] için rapor satırı.
+  Mistake mistake(ChoiceOption option) => Mistake(
+    question: instruction,
+    picked: option.reportName,
+    expected: options.firstWhere((o) => o.id == correctId).reportName,
+  );
 }
 
 /// Zorluk seviyesi (1–3) ile seçenek sayısı arasındaki ortak kural.
@@ -115,7 +128,11 @@ class ColorGame extends ChoiceGame {
     final target = names[random.nextInt(names.length)];
     final options = [
       for (final name in names)
-        ChoiceOption(id: name, emoji: pick(colors[name]!.$2, 1).single),
+        ChoiceOption(
+          id: name,
+          emoji: pick(colors[name]!.$2, 1).single,
+          name: name,
+        ),
     ];
     return ChoiceRound(
       instruction: '$target olanı bul',
@@ -139,7 +156,8 @@ class EmotionGame extends ChoiceGame {
       instruction: '${target.label} olan yüzü bul',
       promptLabel: target.label,
       options: [
-        for (final e in emotions) ChoiceOption(id: e.name, emoji: e.emoji),
+        for (final e in emotions)
+          ChoiceOption(id: e.name, emoji: e.emoji, name: e.label),
       ],
       correctId: target.name,
     );

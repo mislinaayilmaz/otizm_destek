@@ -22,6 +22,7 @@ class GameScreen extends StatelessWidget {
       title: kind.title,
       emoji: kind.emoji,
       trackAs: ActivityType.games,
+      trackItem: kind.name,
       body: switch (kind) {
         GameKind.sequence => const SequenceGameView(),
         GameKind.memory => const MemoryGameView(),

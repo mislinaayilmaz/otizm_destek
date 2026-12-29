@@ -64,5 +64,21 @@
   "clearTime": "Remove time",
   "timeOptional": "Time (optional)",
   "emoji": "Emoji",
-  "emojiHint": "Type an emoji on your keyboard or pick one below."
+  "emojiHint": "Type an emoji on your keyboard or pick one below.",
+  "reportGames": "Game by game",
+  "reportNoGames": "No games recorded this week.",
+  "reportTimeline": "What and when?",
+  "reportPlays": "Played {count} times",
+  "reportCompleted": "finished {count} times",
+  "reportAnswers": "{correct} correct, {wrong} wrong",
+  "reportPairs": "{pairs} pairs in {tries} tries",
+  "reportFinished": "played to the end",
+  "reportLeft": "left before the end",
+  "reportStarted": "Started: {time}",
+  "reportEnded": "Left: {time}",
+  "reportMistakes": "Questions answered wrong",
+  "reportMistake": "{question} → picked {picked} (correct: {expected})",
+  "reportNoMistakes": "No mistakes",
+  "reportOldRecord": "Older record: the game's name was not saved",
+  "reportTimesMistaken": "{mistake} · {count} times"
 }

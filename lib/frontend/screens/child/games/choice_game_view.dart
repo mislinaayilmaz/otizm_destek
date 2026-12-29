@@ -57,10 +57,8 @@ class _ChoiceGameViewState extends ConsumerState<ChoiceGameView>
 
   void _pick(ChoiceOption option) {
     if (_waiting) return;
-    final correct = _round.isCorrect(option.id);
-    record(correct: correct);
-
-    if (!correct) {
+    if (!_round.isCorrect(option.id)) {
+      tracker?.recordWrong(_round.mistake(option));
       // Ceza yok, hata sesi yok: yalnızca nazik bir yönlendirme.
       setState(() {
         _wrongPicks.add(option.id);
@@ -70,6 +68,8 @@ class _ChoiceGameViewState extends ConsumerState<ChoiceGameView>
       return;
     }
 
+    recordCorrect();
+    if (_roundNumber == roundsPerGame) tracker?.recordCompleted();
     speak('Harika!');
     setState(() {
       _stars++;

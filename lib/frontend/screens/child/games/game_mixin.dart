@@ -13,10 +13,12 @@ mixin GameHelpers<T extends ConsumerStatefulWidget> on ConsumerState<T> {
 
   void speak(String text) => ref.read(guideSpeechProvider).speak(text);
 
-  /// Cevabı ebeveyn raporu için sayar; doğruysa bir yıldız verir.
-  void record({required bool correct}) {
-    ActivityScope.trackerOf(context)?.recordAnswer(isCorrect: correct);
-    if (!correct) return;
+  /// Ebeveyn raporu için bu oturumun kaydı.
+  SessionTracker? get tracker => ActivityScope.trackerOf(context);
+
+  /// Doğru cevabı sayar ve bir yıldız verir.
+  void recordCorrect() {
+    tracker?.recordCorrect();
     final childId = ref.read(pairedChildIdProvider);
     if (childId != null) ref.read(childRepositoryProvider).addStars(childId, 1);
   }

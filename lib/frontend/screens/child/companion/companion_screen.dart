@@ -77,15 +77,12 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen>
 
   Future<void> _start() async {
     final child = ref.read(currentChildProvider).value;
-    final settings = child?.settings;
+    final open = ref.read(childSettingsProvider).enabledActivities;
     _brain = CompanionBrain(
       childName: child?.name ?? '',
       closed: {
         for (final action in CompanionAction.values)
-          if (action.section != null &&
-              settings != null &&
-              !settings.enabledActivities.contains(action.section))
-            action,
+          if (action.section != null && !open.contains(action.section)) action,
       },
     );
     _canListen = await _ears.initialize();

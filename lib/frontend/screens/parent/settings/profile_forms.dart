@@ -32,6 +32,33 @@ class _FormSheet extends StatelessWidget {
   }
 }
 
+/// Bütün alanlar doldurulunca açılan ana düğme.
+class _FilledFormButton extends StatelessWidget {
+  const _FilledFormButton({
+    required this.fields,
+    required this.label,
+    required this.loading,
+    required this.onPressed,
+  });
+
+  final List<TextEditingController> fields;
+  final String label;
+  final bool loading;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge(fields),
+    builder: (_, _) => PrimaryButton(
+      label: label,
+      loading: loading,
+      onPressed: fields.every((field) => field.text.trim().isNotEmpty)
+          ? onPressed
+          : null,
+    ),
+  );
+}
+
 class EmailForm extends ConsumerStatefulWidget {
   const EmailForm({super.key, required this.onDone});
 
@@ -89,7 +116,12 @@ class _EmailFormState extends ConsumerState<EmailForm> with FormSubmit {
         PasswordField(controller: _password, label: 'Mevcut şifre'),
         ErrorText(error),
         const SizedBox(height: AppSpacing.lg),
-        PrimaryButton(label: 'Kaydet', loading: loading, onPressed: _submit),
+        _FilledFormButton(
+          fields: [_email, _password],
+          label: 'Kaydet',
+          loading: loading,
+          onPressed: _submit,
+        ),
       ],
     );
   }
@@ -163,7 +195,8 @@ class _PhoneFormState extends ConsumerState<PhoneForm> with FormSubmit {
         ],
         ErrorText(error),
         const SizedBox(height: AppSpacing.lg),
-        PrimaryButton(
+        _FilledFormButton(
+          fields: [_phone],
           label: challenge == null ? 'Kod gönder' : 'Doğrula',
           loading: loading,
           onPressed: challenge == null ? _send : _confirm,
@@ -235,7 +268,8 @@ class _PasswordFormState extends ConsumerState<PasswordForm> with FormSubmit {
         ),
         ErrorText(error),
         const SizedBox(height: AppSpacing.lg),
-        PrimaryButton(
+        _FilledFormButton(
+          fields: [_current, _next, _repeat],
           label: 'Şifreyi değiştir',
           loading: loading,
           onPressed: _submit,

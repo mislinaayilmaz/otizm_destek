@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:otizm_destek/backend/local/local_storage.dart';
+import 'package:otizm_destek/backend/logic/screen_time_policy.dart';
 import 'package:otizm_destek/backend/models/models.dart';
 import 'package:otizm_destek/backend/repositories/repository_providers.dart';
 import 'package:otizm_destek/backend/services/speech_service.dart';
@@ -26,9 +28,24 @@ final currentChildProvider = StreamProvider<ChildProfile?>((ref) {
   return ref.watch(childRepositoryProvider).watchChild(childId);
 });
 
+/// Çocuk modunda geçerli ayarlar. Profil henüz gelmediyse bu telefonda son
+/// bilinen ayarlar, onlar da yoksa [ScreenTimePolicy.untilKnown] geçerlidir.
+final childSettingsProvider = Provider<ChildSettings>((ref) {
+  final childId = ref.watch(pairedChildIdProvider);
+  final child = ref.watch(currentChildProvider).value;
+  final storage = ref.read(localStorageProvider);
+  // Çocuk değişirken akış kısa süre öncekini verir; kardeşin ayarı sayılmaz.
+  if (child != null && child.id == childId) {
+    storage.setLastSettings(child.id, child.settings);
+    return child.settings;
+  }
+  return (childId == null ? null : storage.lastSettings(childId)) ??
+      ScreenTimePolicy.untilKnown;
+});
+
 /// Ebeveyn "Sesler"i açık bıraktı mı?
 final soundEnabledProvider = Provider<bool>(
-  (ref) => ref.watch(currentChildProvider).value?.settings.soundEnabled ?? true,
+  (ref) => ref.watch(childSettingsProvider).soundEnabled,
 );
 
 /// Bulut'un ve yönergelerin sesi; "Sesler" kapalıysa susar.

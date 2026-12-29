@@ -104,6 +104,7 @@ void main() {
       find.widgetWithText(TextField, 'Cep telefonu'),
       '0555 123 45 67',
     );
+    await tester.pump();
     await tester.tap(find.text('Kod gönder'));
     await tester.pumpAndSettle();
     await enterCode(tester, lastCode(container));
@@ -189,6 +190,7 @@ void main() {
       find.widgetWithText(TextField, 'Yeni şifre (tekrar)'),
       'yeniSifre1',
     );
+    await tester.pump();
     await tester.tap(find.widgetWithText(FilledButton, 'Şifreyi değiştir'));
     await tester.pumpAndSettle();
     expect(find.text('Mevcut şifre hatalı.'), findsOneWidget);

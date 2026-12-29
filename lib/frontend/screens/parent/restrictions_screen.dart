@@ -6,6 +6,7 @@ import 'package:otizm_destek/backend/repositories/repository_providers.dart';
 import 'package:otizm_destek/backend/state/data_providers.dart';
 
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
+import 'package:otizm_destek/frontend/utils/strings.dart';
 import 'package:otizm_destek/frontend/widgets/widgets.dart';
 
 /// Ekran süresi, kullanım saatleri, açık etkinlikler ve duyusal ayarlar.
@@ -18,18 +19,37 @@ class RestrictionsScreen extends ConsumerStatefulWidget {
   ConsumerState<RestrictionsScreen> createState() => _RestrictionsScreenState();
 }
 
-class _RestrictionsScreenState extends ConsumerState<RestrictionsScreen> {
-  /// Kaydedilene kadar değişiklikler burada tutulur.
+class _RestrictionsScreenState extends ConsumerState<RestrictionsScreen>
+    with FormSubmit {
+  /// Kaydedilmemiş değişiklikler; değişiklik yoksa `null`.
   ChildSettings? _draft;
 
-  Future<void> _save() async {
-    await ref
-        .read(childRepositoryProvider)
-        .updateSettings(widget.childId, _draft!);
-    if (mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Ayarlar kaydedildi')));
-    }
+  Future<void> _save(ChildSettings settings) async {
+    final children = ref.read(childRepositoryProvider);
+    final saved = await save(
+      () => children.updateSettings(widget.childId, settings),
+    );
+    if (!mounted) return;
+    // Kaydedilen, artık kayıtlı ayar olarak akıştan gelir.
+    if (saved) setState(() => _draft = null);
+    final strings = context.strings;
+    final closed = [
+      for (final section in ActivityType.homeTiles)
+        if (!settings.enabledActivities.contains(section)) section.label,
+    ].join(', ');
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            !saved
+                ? error!
+                : closed.isEmpty
+                ? strings.savedAllOpen
+                : strings.savedClosed(closed),
+          ),
+        ),
+      );
   }
 
   void _update(ChildSettings settings) => setState(() => _draft = settings);
@@ -37,17 +57,33 @@ class _RestrictionsScreenState extends ConsumerState<RestrictionsScreen> {
   @override
   Widget build(BuildContext context) {
     final saved = ref.watch(childProvider(widget.childId)).value?.settings;
-    _draft ??= saved;
-    final s = _draft;
+    final s = _draft ?? saved;
+    final changed = s != null && s != saved;
+    final strings = context.strings;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Kısıtlamalar')),
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),
-          child: FilledButton(
-            onPressed: s == null ? null : _save,
-            child: const Text('Kaydet'),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (!changed) ...[
+                Text(
+                  strings.nothingChanged,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+              ],
+              PrimaryButton(
+                label: strings.save,
+                loading: loading,
+                onPressed: changed ? () => _save(s) : null,
+              ),
+            ],
           ),
         ),
       ),
@@ -108,18 +144,25 @@ class _RestrictionsScreenState extends ConsumerState<RestrictionsScreen> {
                   },
                 ),
                 const Divider(height: AppSpacing.xl),
-                const SectionHeader('Açık etkinlikler'),
+                SectionHeader(strings.sectionsTitle),
                 for (final activity in ActivityType.homeTiles)
-                  CheckboxListTile(
+                  SwitchListTile(
                     secondary: Text(
                       activity.emoji,
                       style: const TextStyle(fontSize: 24),
                     ),
                     title: Text(activity.label),
+                    subtitle: Text(
+                      s.enabledActivities.contains(activity)
+                          ? strings.sectionOpen
+                          : activity == ActivityType.walkie
+                          ? strings.walkieClosed
+                          : strings.sectionClosed,
+                    ),
                     value: s.enabledActivities.contains(activity),
                     onChanged: (on) => _update(
                       s.copyWith(
-                        enabledActivities: on == true
+                        enabledActivities: on
                             ? {...s.enabledActivities, activity}
                             : ({...s.enabledActivities}..remove(activity)),
                       ),

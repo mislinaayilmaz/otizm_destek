@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import 'package:otizm_destek/backend/utils/read_map.dart';
 
 import 'activity_type.dart';
@@ -53,6 +55,29 @@ class ChildSettings {
       animationsEnabled: animationsEnabled ?? this.animationsEnabled,
     );
   }
+
+  /// "Değişiklik var mı?" sorusu için; bölümlerin sırası önemsizdir.
+  @override
+  bool operator ==(Object other) =>
+      other is ChildSettings &&
+      other.dailyLimitMinutes == dailyLimitMinutes &&
+      other.allowedFromHour == allowedFromHour &&
+      other.allowedToHour == allowedToHour &&
+      setEquals(other.enabledActivities, enabledActivities) &&
+      other.difficulty == difficulty &&
+      other.soundEnabled == soundEnabled &&
+      other.animationsEnabled == animationsEnabled;
+
+  @override
+  int get hashCode => Object.hash(
+    dailyLimitMinutes,
+    allowedFromHour,
+    allowedToHour,
+    Object.hashAllUnordered(enabledActivities),
+    difficulty,
+    soundEnabled,
+    animationsEnabled,
+  );
 
   Map<String, dynamic> toMap() => {
     'dailyLimitMinutes': dailyLimitMinutes,

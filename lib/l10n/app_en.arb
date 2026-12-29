@@ -50,5 +50,13 @@
   "useAnotherAccount": "Use another account",
   "useAnotherAccountTitle": "Use another account?",
   "useAnotherAccountMessage": "You will be logged out and the login screen will open.",
-  "signOut": "Log out"
+  "signOut": "Log out",
+  "save": "Save",
+  "sectionsTitle": "Which sections can your child use?",
+  "sectionOpen": "On",
+  "sectionClosed": "Off · hidden on your child's screen",
+  "walkieClosed": "Off · opens only when you call or from Help",
+  "savedAllOpen": "Saved. All sections are on.",
+  "savedClosed": "Saved. Off: {sections}",
+  "nothingChanged": "Save turns on when you change something."
 }

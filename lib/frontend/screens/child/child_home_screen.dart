@@ -27,9 +27,10 @@ class ChildHomeScreen extends ConsumerWidget {
     final stars = child == null
         ? 0
         : ref.watch(childStatusProvider(child.id)).value?.stars ?? 0;
+    final open = ref.watch(childSettingsProvider).enabledActivities;
     final tiles = [
       for (final a in ActivityType.homeTiles)
-        if (child?.settings.enabledActivities.contains(a) ?? true) a,
+        if (open.contains(a)) a,
     ].take(ChildUi.maxHomeCards).toList();
 
     return PopScope(
@@ -146,9 +147,8 @@ class _MoodCardState extends ConsumerState<_MoodCard> {
   /// Duygu Bulut'la sohbeti başlatır. Ebeveyn Konuşalım'ı kapattıysa çocuk
   /// burada kalır; duygusu yine rapora eklenir.
   void _choose(Emotion mood) {
-    final settings = ref.read(currentChildProvider).value?.settings;
-    if (settings == null ||
-        !ScreenTimePolicy.isClosed(ActivityType.companion, settings)) {
+    final settings = ref.read(childSettingsProvider);
+    if (!ScreenTimePolicy.isClosed(ActivityType.companion, settings)) {
       context.go(Routes.companion(mood: mood));
       return;
     }

@@ -71,5 +71,20 @@
   "useAnotherAccount": "Başka hesapla giriş yap",
   "useAnotherAccountTitle": "Başka hesapla giriş yapılsın mı?",
   "useAnotherAccountMessage": "Bu hesaptan çıkış yapılır ve giriş ekranı açılır.",
-  "signOut": "Çıkış yap"
+  "signOut": "Çıkış yap",
+  "save": "Kaydet",
+  "sectionsTitle": "Çocuğunuz hangi bölümleri kullanabilsin?",
+  "sectionOpen": "Açık",
+  "sectionClosed": "Kapalı · çocuk ekranında görünmez",
+  "walkieClosed": "Kapalı · yalnızca siz çağırınca ve Yardım'dan açılır",
+  "savedAllOpen": "Kaydedildi. Bütün bölümler açık.",
+  "savedClosed": "Kaydedildi. Kapalı: {sections}",
+  "@savedClosed": {
+    "placeholders": {
+      "sections": {
+        "type": "String"
+      }
+    }
+  },
+  "nothingChanged": "Değişiklik yapınca Kaydet açılır."
 }

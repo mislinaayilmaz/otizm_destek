@@ -91,12 +91,12 @@ class _ChildShellState extends ConsumerState<ChildShell> {
   /// Oyun, video ve sohbet dakikalarını sayar; mola veya "kapalı" ekranı
   /// açıkken ve öteki bölümlerde süre işlemez.
   Future<void> _countMinute() async {
-    final settings = ref.read(currentChildProvider).value?.settings;
+    final settings = ref.read(childSettingsProvider);
     final section = Routes.sectionOf(widget.location);
     final counts =
         ScreenTimePolicy.counted.contains(section) &&
         _statusFor(settings) == ScreenTimeStatus.allowed &&
-        !(settings != null && ScreenTimePolicy.isClosed(section, settings));
+        !ScreenTimePolicy.isClosed(section, settings);
     if (!counts) {
       // Saat ilerledi: izinli saatler yeniden değerlendirilsin.
       if (mounted) setState(() {});
@@ -114,8 +114,7 @@ class _ChildShellState extends ConsumerState<ChildShell> {
     if (mounted) setState(() {});
   }
 
-  ScreenTimeStatus _statusFor(ChildSettings? settings) {
-    if (settings == null) return ScreenTimeStatus.allowed;
+  ScreenTimeStatus _statusFor(ChildSettings settings) {
     final now = DateTime.now();
     final childId = ref.read(pairedChildIdProvider) ?? '';
     return ScreenTimePolicy.evaluate(
@@ -137,7 +136,7 @@ class _ChildShellState extends ConsumerState<ChildShell> {
 
   @override
   Widget build(BuildContext context) {
-    final settings = ref.watch(currentChildProvider).value?.settings;
+    final settings = ref.watch(childSettingsProvider);
     final status = _statusFor(settings);
 
     final location = widget.location;
@@ -150,9 +149,7 @@ class _ChildShellState extends ConsumerState<ChildShell> {
         );
     final section = Routes.sectionOf(location);
     final Widget content =
-        section != null &&
-            settings != null &&
-            ScreenTimePolicy.isClosed(section, settings)
+        section != null && ScreenTimePolicy.isClosed(section, settings)
         ? ClosedSectionScreen(section: section)
         : isOpen
         ? widget.child
@@ -162,7 +159,7 @@ class _ChildShellState extends ConsumerState<ChildShell> {
               for (final section in ScreenTimePolicy.alwaysOpen)
                 // Sakinleş ebeveynin aç/kapat listesinde yoktur, hep açıktır.
                 if (section == ActivityType.calm ||
-                    (settings?.enabledActivities.contains(section) ?? true))
+                    settings.enabledActivities.contains(section))
                   section,
             ],
           );
@@ -172,7 +169,7 @@ class _ChildShellState extends ConsumerState<ChildShell> {
       child: MediaQuery(
         // Ebeveyn animasyonları kapattıysa tüm geçişler durağanlaşır.
         data: MediaQuery.of(context)
-            .copyWith(disableAnimations: settings?.animationsEnabled == false),
+            .copyWith(disableAnimations: !settings.animationsEnabled),
         child: Material(
           color: AppColors.childBackground,
           child: Stack(

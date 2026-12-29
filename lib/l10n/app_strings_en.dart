@@ -178,4 +178,30 @@ class AppStringsEn extends AppStrings {
 
   @override
   String get signOut => 'Log out';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get sectionsTitle => 'Which sections can your child use?';
+
+  @override
+  String get sectionOpen => 'On';
+
+  @override
+  String get sectionClosed => 'Off · hidden on your child\'s screen';
+
+  @override
+  String get walkieClosed => 'Off · opens only when you call or from Help';
+
+  @override
+  String get savedAllOpen => 'Saved. All sections are on.';
+
+  @override
+  String savedClosed(String sections) {
+    return 'Saved. Off: $sections';
+  }
+
+  @override
+  String get nothingChanged => 'Save turns on when you change something.';
 }

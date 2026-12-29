@@ -9,8 +9,7 @@ import 'package:otizm_destek/frontend/screens/child/widgets/child_widgets.dart';
 /// Oyun ekranlarının ortak yardımcıları: zorluk, ses, ödül ve kayıt.
 mixin GameHelpers<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   /// Ebeveynin "Kısıtlamalar"da seçtiği zorluk (1–3).
-  int get difficulty =>
-      ref.read(currentChildProvider).value?.settings.difficulty ?? 1;
+  int get difficulty => ref.read(childSettingsProvider).difficulty;
 
   void speak(String text) => ref.read(guideSpeechProvider).speak(text);
 

@@ -1,7 +1,10 @@
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:otizm_destek/backend/models/app_language.dart';
+import 'package:otizm_destek/backend/models/child_settings.dart';
 
 /// Yalnızca bu cihaza ait ayarlar (buluta gönderilmez).
 class LocalStorage {
@@ -17,6 +20,7 @@ class LocalStorage {
   static const _sharedPhoneKey = 'shared_phone';
   static const _notificationsExplainedKey = 'notifications_explained';
   static const _languageKey = 'language';
+  static const _settingsPrefix = 'child_settings_';
 
   /// Çocuk cihazının bağlı olduğu çocuk profili.
   String? get pairedChildId => _prefs.getString(_pairedChildKey);
@@ -68,6 +72,21 @@ class LocalStorage {
 
   Future<void> setBiometricEnabled(bool enabled) =>
       _prefs.setBool(_biometricKey, enabled);
+
+  /// Çocuğun bu telefonda son bilinen ayarları: internet yokken de kısıtlamalar
+  /// geçerli kalsın.
+  ChildSettings? lastSettings(String childId) {
+    final saved = _prefs.getString('$_settingsPrefix$childId');
+    if (saved == null) return null;
+    try {
+      return ChildSettings.fromMap(jsonDecode(saved) as Map<String, dynamic>);
+    } on Object {
+      return null; // Bozuk kayıt yok sayılır.
+    }
+  }
+
+  Future<void> setLastSettings(String childId, ChildSettings settings) => _prefs
+      .setString('$_settingsPrefix$childId', jsonEncode(settings.toMap()));
 
   /// O gün çocuğun sayılan ekran süresi, dakika (sınır için). Aynı telefonu
   /// kullanan kardeşlerin süresi ayrı tutulur.

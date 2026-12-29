@@ -81,10 +81,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with FormSubmit {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.md),
-                PrimaryButton(
-                  label: 'Kaydet',
-                  loading: loading,
-                  onPressed: _saveName,
+                ValueListenableBuilder(
+                  valueListenable: _name,
+                  builder: (_, value, _) {
+                    final name = value.text.trim();
+                    final changed = name.isNotEmpty && name != parent?.name;
+                    return PrimaryButton(
+                      label: 'Kaydet',
+                      loading: loading,
+                      onPressed: changed ? _saveName : null,
+                    );
+                  },
                 ),
               ],
             ),

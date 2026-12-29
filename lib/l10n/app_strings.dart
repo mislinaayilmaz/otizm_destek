@@ -403,6 +403,54 @@ abstract class AppStrings {
   /// In tr, this message translates to:
   /// **'Çıkış yap'**
   String get signOut;
+
+  /// No description provided for @save.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydet'**
+  String get save;
+
+  /// No description provided for @sectionsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çocuğunuz hangi bölümleri kullanabilsin?'**
+  String get sectionsTitle;
+
+  /// No description provided for @sectionOpen.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açık'**
+  String get sectionOpen;
+
+  /// No description provided for @sectionClosed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapalı · çocuk ekranında görünmez'**
+  String get sectionClosed;
+
+  /// No description provided for @walkieClosed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapalı · yalnızca siz çağırınca ve Yardım\'dan açılır'**
+  String get walkieClosed;
+
+  /// No description provided for @savedAllOpen.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydedildi. Bütün bölümler açık.'**
+  String get savedAllOpen;
+
+  /// No description provided for @savedClosed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydedildi. Kapalı: {sections}'**
+  String savedClosed(String sections);
+
+  /// No description provided for @nothingChanged.
+  ///
+  /// In tr, this message translates to:
+  /// **'Değişiklik yapınca Kaydet açılır.'**
+  String get nothingChanged;
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

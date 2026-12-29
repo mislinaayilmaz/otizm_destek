@@ -25,6 +25,10 @@ abstract final class ScreenTimePolicy {
     ActivityType.companion,
   };
 
+  /// Ebeveynin ayarları henüz bilinmiyorken (ilk açılış, internet yok) geçerli
+  /// ayarlar: kapalı bir bölüm yanlışlıkla açılmasın.
+  static final untilKnown = ChildSettings(enabledActivities: {...alwaysOpen});
+
   /// Ebeveynin kapattığı bölüm mü? Telsiz ve Sakinleş sayılmaz: Telsiz
   /// kapalıyken ana ekranda görünmez, ama aile çağırınca ve Yardım'dan açılır.
   static bool isClosed(ActivityType? section, ChildSettings settings) =>

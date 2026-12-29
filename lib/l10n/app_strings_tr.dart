@@ -178,4 +178,31 @@ class AppStringsTr extends AppStrings {
 
   @override
   String get signOut => 'Çıkış yap';
+
+  @override
+  String get save => 'Kaydet';
+
+  @override
+  String get sectionsTitle => 'Çocuğunuz hangi bölümleri kullanabilsin?';
+
+  @override
+  String get sectionOpen => 'Açık';
+
+  @override
+  String get sectionClosed => 'Kapalı · çocuk ekranında görünmez';
+
+  @override
+  String get walkieClosed =>
+      'Kapalı · yalnızca siz çağırınca ve Yardım\'dan açılır';
+
+  @override
+  String get savedAllOpen => 'Kaydedildi. Bütün bölümler açık.';
+
+  @override
+  String savedClosed(String sections) {
+    return 'Kaydedildi. Kapalı: $sections';
+  }
+
+  @override
+  String get nothingChanged => 'Değişiklik yapınca Kaydet açılır.';
 }

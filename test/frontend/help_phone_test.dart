@@ -29,7 +29,7 @@ void main() {
     // Harf ve fazla rakam yazılamaz.
     await tester.enterText(find.byType(TextField), 'a0555 123 45 67 899');
     await tester.pump();
-    expect(find.text('05551234567'), findsOneWidget);
+    expect(find.text('0555 123 45 67'), findsOneWidget);
     expect(save(tester).onPressed, isNotNull);
     await tester.tap(find.widgetWithText(FilledButton, 'Kaydet'));
     await tester.pumpAndSettle();

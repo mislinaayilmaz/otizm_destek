@@ -60,6 +60,20 @@ class FirestoreChildRepository implements ChildRepository {
   }
 
   @override
+  Future<void> updateProfile(
+    String childId, {
+    required String name,
+    required int age,
+    required String avatar,
+    required List<String> interests,
+  }) => _refs.child(childId).update({
+    'name': name.trim(),
+    'age': age,
+    'avatar': avatar,
+    'interests': interests,
+  });
+
+  @override
   Future<void> updateSettings(String childId, ChildSettings settings) =>
       _refs.child(childId).update({'settings': settings.toMap()});
 

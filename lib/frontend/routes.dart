@@ -23,6 +23,7 @@ abstract final class Routes {
 
   // Sekmelerin üstüne açılan sayfalar.
   static const addChild = '/parent/add-child';
+  static String childEdit(String childId) => '/parent/child/$childId/edit';
   static String childRestrictions(String childId) =>
       '/parent/child/$childId/restrictions';
   static String childSchedule(String childId) =>

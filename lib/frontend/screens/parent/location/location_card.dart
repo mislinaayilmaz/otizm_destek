@@ -42,6 +42,8 @@ class LocationCard extends ConsumerWidget {
     final accuracy = status.locationAccuracyM;
     final updatedAt = status.locationUpdatedAt;
     final address = ref.watch(addressProvider(roundedForAddress(at))).value;
+    final where =
+        address ?? '${at.lat.toStringAsFixed(5)}, ${at.lng.toStringAsFixed(5)}';
     void openMap() => context.push(Routes.childDirections(child.id));
 
     return AppCard(
@@ -89,10 +91,11 @@ class LocationCard extends ConsumerWidget {
                   ],
                 ),
                 const SizedBox(height: AppSpacing.xs),
-                Text(
-                  address ??
-                      '${at.lat.toStringAsFixed(5)}, ${at.lng.toStringAsFixed(5)}',
-                  style: text.titleMedium,
+                Row(
+                  children: [
+                    Expanded(child: Text(where, style: text.titleMedium)),
+                    CopyButton(text: where, tooltip: strings.copyAddress),
+                  ],
                 ),
                 if (updatedAt != null)
                   Text(
@@ -101,9 +104,9 @@ class LocationCard extends ConsumerWidget {
                     '${accuracy == null ? '' : ' · ± ${accuracy.round()} m'}',
                     style: text.bodyMedium,
                   ),
-                if (_whereabouts(strings, at) case final where?) ...[
+                if (_whereabouts(strings, at) case final inPlace?) ...[
                   const SizedBox(height: AppSpacing.xs),
-                  Text(where, style: text.bodyMedium),
+                  Text(inPlace, style: text.bodyMedium),
                 ],
                 const SizedBox(height: AppSpacing.md),
                 PrimaryButton(

@@ -29,7 +29,7 @@ import 'package:otizm_destek/frontend/screens/child/video_player_screen.dart';
 import 'package:otizm_destek/frontend/screens/child/videos_screen.dart';
 import 'package:otizm_destek/frontend/screens/child/child_walkie_screen.dart';
 import 'package:otizm_destek/frontend/screens/entry/pairing_screen.dart';
-import 'package:otizm_destek/frontend/screens/parent/add_child_screen.dart';
+import 'package:otizm_destek/frontend/screens/parent/child_form/child_form_screen.dart';
 import 'package:otizm_destek/frontend/screens/parent/location/directions_screen.dart';
 import 'package:otizm_destek/frontend/screens/parent/location/location_screen.dart';
 import 'package:otizm_destek/frontend/screens/parent/location/place_editor_screen.dart';
@@ -85,7 +85,14 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
       // Sekmelerin üstüne tam ekran açılanlar.
-      GoRoute(path: Routes.addChild, builder: (_, _) => const AddChildScreen()),
+      GoRoute(
+        path: Routes.addChild,
+        builder: (_, _) => const ChildFormScreen(),
+      ),
+      GoRoute(
+        path: '/parent/child/:childId/edit',
+        builder: (_, state) => ChildFormScreen(childId: _childId(state)),
+      ),
       GoRoute(
         path: Routes.parentProfile,
         builder: (_, _) => const ProfileScreen(),

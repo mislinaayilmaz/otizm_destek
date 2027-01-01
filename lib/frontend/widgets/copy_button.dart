@@ -8,9 +8,12 @@ import 'package:otizm_destek/frontend/utils/strings.dart';
 /// Kod gibi başka yere taşınacak bir metni panoya kopyalar ve kısa süre
 /// "Kopyalandı" yazar.
 class CopyButton extends StatefulWidget {
-  const CopyButton({super.key, required this.text});
+  const CopyButton({super.key, required this.text, this.tooltip});
 
   final String text;
+
+  /// Verilirse yalnızca simge görünür; bu, simgenin adıdır.
+  final String? tooltip;
 
   @override
   State<CopyButton> createState() => _CopyButtonState();
@@ -37,12 +40,23 @@ class _CopyButtonState extends State<CopyButton> {
   }
 
   @override
-  Widget build(BuildContext context) => TextButton.icon(
-    onPressed: _copy,
-    icon: Icon(_copied ? Icons.check_rounded : Icons.copy_rounded),
-    label: Semantics(
-      liveRegion: true,
-      child: Text(_copied ? context.strings.copied : context.strings.copy),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final icon = Icon(_copied ? Icons.check_rounded : Icons.copy_rounded);
+    final tooltip = widget.tooltip;
+    if (tooltip != null) {
+      return IconButton(
+        tooltip: _copied ? context.strings.copied : tooltip,
+        onPressed: _copy,
+        icon: icon,
+      );
+    }
+    return TextButton.icon(
+      onPressed: _copy,
+      icon: icon,
+      label: Semantics(
+        liveRegion: true,
+        child: Text(_copied ? context.strings.copied : context.strings.copy),
+      ),
+    );
+  }
 }

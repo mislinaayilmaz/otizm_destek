@@ -10,6 +10,7 @@ import 'package:otizm_destek/backend/state/mode_switcher.dart';
 import 'package:otizm_destek/frontend/routes.dart';
 import 'package:otizm_destek/frontend/theme/app_colors.dart';
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
+import 'package:otizm_destek/frontend/utils/strings.dart';
 import 'package:otizm_destek/frontend/utils/time_format.dart';
 import 'package:otizm_destek/frontend/widgets/widgets.dart';
 
@@ -201,10 +202,17 @@ class _ChildHeroCard extends ConsumerWidget {
                     ],
                   ),
                 ),
-                ChildPresencePill(childId: child.id),
+                IconButton(
+                  tooltip: context.strings.childEditAction,
+                  color: Colors.white,
+                  onPressed: () => context.push(Routes.childEdit(child.id)),
+                  icon: const Icon(Icons.edit_rounded),
+                ),
               ],
             ),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.md),
+            ChildPresencePill(childId: child.id),
+            const SizedBox(height: AppSpacing.md),
             Text(
               'ŞU AN',
               style: text.labelMedium?.copyWith(

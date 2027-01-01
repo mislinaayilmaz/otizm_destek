@@ -1003,6 +1003,156 @@ abstract class AppStrings {
   /// In tr, this message translates to:
   /// **'Yavaşça nefes al ve ver'**
   String get calmBreatheStill;
+
+  /// No description provided for @childAdd.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çocuk ekle'**
+  String get childAdd;
+
+  /// No description provided for @childEdit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çocuk profili'**
+  String get childEdit;
+
+  /// No description provided for @childEditAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Profili düzenle'**
+  String get childEditAction;
+
+  /// No description provided for @childrenTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çocuklar'**
+  String get childrenTitle;
+
+  /// No description provided for @childName.
+  ///
+  /// In tr, this message translates to:
+  /// **'Adı'**
+  String get childName;
+
+  /// No description provided for @childAge.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yaşı: {age}'**
+  String childAge(int age);
+
+  /// No description provided for @childYears.
+  ///
+  /// In tr, this message translates to:
+  /// **'{age} yaş'**
+  String childYears(int age);
+
+  /// No description provided for @childPicture.
+  ///
+  /// In tr, this message translates to:
+  /// **'Profil resmi'**
+  String get childPicture;
+
+  /// No description provided for @childSaveAndPair.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydet ve eşleştirme kodu al'**
+  String get childSaveAndPair;
+
+  /// No description provided for @childSaved.
+  ///
+  /// In tr, this message translates to:
+  /// **'Profil kaydedildi'**
+  String get childSaved;
+
+  /// No description provided for @interests.
+  ///
+  /// In tr, this message translates to:
+  /// **'İlgi alanları'**
+  String get interests;
+
+  /// No description provided for @interestsHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'\"Aynısını Bul\" oyununda bu resimler daha sık çıkar.'**
+  String get interestsHint;
+
+  /// No description provided for @interestsPick.
+  ///
+  /// In tr, this message translates to:
+  /// **'İlgi alanı seç'**
+  String get interestsPick;
+
+  /// No description provided for @interestsSearch.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ara veya kendin yaz'**
+  String get interestsSearch;
+
+  /// No description provided for @interestsAddOwn.
+  ///
+  /// In tr, this message translates to:
+  /// **'\"{name}\" ekle'**
+  String interestsAddOwn(String name);
+
+  /// No description provided for @interestsNotFound.
+  ///
+  /// In tr, this message translates to:
+  /// **'Listede yok. Kendiniz ekleyebilirsiniz.'**
+  String get interestsNotFound;
+
+  /// No description provided for @interestsFull.
+  ///
+  /// In tr, this message translates to:
+  /// **'En fazla {count} ilgi alanı seçilebilir.'**
+  String interestsFull(int count);
+
+  /// No description provided for @interestsDone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tamam ({count})'**
+  String interestsDone(int count);
+
+  /// No description provided for @clearSearch.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aramayı temizle'**
+  String get clearSearch;
+
+  /// No description provided for @leaveTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydetmeden çıkılsın mı?'**
+  String get leaveTitle;
+
+  /// No description provided for @leaveMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yaptığınız değişiklikler kaybolacak.'**
+  String get leaveMessage;
+
+  /// No description provided for @leaveConfirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydetmeden çık'**
+  String get leaveConfirm;
+
+  /// No description provided for @leaveStay.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düzenlemeye dön'**
+  String get leaveStay;
+
+  /// No description provided for @mobilePhone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cep telefonu'**
+  String get mobilePhone;
+
+  /// No description provided for @copyAddress.
+  ///
+  /// In tr, this message translates to:
+  /// **'Adresi kopyala'**
+  String get copyAddress;
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

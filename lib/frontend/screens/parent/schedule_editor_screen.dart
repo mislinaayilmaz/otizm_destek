@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:otizm_destek/backend/logic/emoji_input.dart';
 import 'package:otizm_destek/backend/repositories/repository_providers.dart';
 import 'package:otizm_destek/backend/state/data_providers.dart';
 
@@ -110,8 +108,6 @@ class _AddStepDialogState extends ConsumerState<_AddStepDialog>
     '🌙',
   ];
 
-  static const _titleMax = 60;
-
   final _title = TextEditingController();
   final _emoji = TextEditingController(text: _pictures.first);
   String? _time;
@@ -157,7 +153,7 @@ class _AddStepDialogState extends ConsumerState<_AddStepDialog>
             TextField(
               controller: _title,
               textCapitalization: TextCapitalization.sentences,
-              inputFormatters: [LengthLimitingTextInputFormatter(_titleMax)],
+              inputFormatters: Typing.title(),
               decoration: const InputDecoration(
                 labelText: 'Adım (ör. Elini yıka)',
               ),
@@ -184,42 +180,10 @@ class _AddStepDialogState extends ConsumerState<_AddStepDialog>
               ],
             ),
             const SizedBox(height: AppSpacing.md),
-            Row(
-              children: [
-                SizedBox(
-                  width: 88,
-                  child: TextField(
-                    controller: _emoji,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 28),
-                    inputFormatters: [_OneEmojiFormatter()],
-                    decoration: InputDecoration(labelText: strings.emoji),
-                    // Dokununca eski emoji seçilir; yazılan onun yerine geçer.
-                    onTap: () => _emoji.selection = TextSelection(
-                      baseOffset: 0,
-                      extentOffset: _emoji.text.length,
-                    ),
-                    onChanged: (_) => setState(() {}),
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Text(strings.emojiHint, style: text.bodyMedium),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Wrap(
-              spacing: 4,
-              runSpacing: 4,
-              children: [
-                for (final p in _pictures)
-                  ChoiceChip(
-                    label: Text(p, style: const TextStyle(fontSize: 22)),
-                    selected: _emoji.text == p,
-                    onSelected: (_) => setState(() => _emoji.text = p),
-                  ),
-              ],
+            EmojiField(
+              controller: _emoji,
+              suggestions: _pictures,
+              hint: strings.emojiHint,
             ),
             ErrorText(error),
           ],
@@ -235,22 +199,6 @@ class _AddStepDialogState extends ConsumerState<_AddStepDialog>
           child: const Text('Ekle'),
         ),
       ],
-    );
-  }
-}
-
-/// Alanda her zaman tek bir emoji kalır; harf ve rakam kabul edilmez.
-class _OneEmojiFormatter extends TextInputFormatter {
-  @override
-  TextEditingValue formatEditUpdate(
-    TextEditingValue old,
-    TextEditingValue now,
-  ) {
-    final emoji = EmojiInput.last(now.text);
-    if (emoji == null) return old;
-    return TextEditingValue(
-      text: emoji,
-      selection: TextSelection.collapsed(offset: emoji.length),
     );
   }
 }

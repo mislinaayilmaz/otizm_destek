@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'package:otizm_destek/frontend/utils/strings.dart';
 
+import 'typing.dart';
+
 /// Şifre alanı: her zaman gizli başlar, göz simgesiyle geçici olarak gösterilir.
 class PasswordField extends StatefulWidget {
   const PasswordField({
@@ -36,6 +38,7 @@ class _PasswordFieldState extends State<PasswordField> {
       controller: widget.controller,
       obscureText: !_visible,
       enableSuggestions: false,
+      inputFormatters: Typing.password,
       autocorrect: false,
       autofillHints: [
         widget.newPassword ? AutofillHints.newPassword : AutofillHints.password,

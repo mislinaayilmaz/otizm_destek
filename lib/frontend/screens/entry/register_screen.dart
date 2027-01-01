@@ -54,12 +54,15 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
           TextField(
             controller: _name,
             textCapitalization: TextCapitalization.words,
+            inputFormatters: Typing.name,
             decoration: const InputDecoration(labelText: 'Ad Soyad'),
           ),
           const SizedBox(height: 16),
           TextField(
             controller: _email,
             keyboardType: TextInputType.emailAddress,
+            autocorrect: false,
+            inputFormatters: Typing.email,
             decoration: const InputDecoration(labelText: 'E-posta'),
           ),
           const SizedBox(height: 16),

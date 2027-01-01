@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:otizm_destek/backend/logic/credential_rules.dart';
+import 'package:otizm_destek/backend/logic/typing_rules.dart';
 import 'package:otizm_destek/backend/models/models.dart';
 import 'package:otizm_destek/backend/repositories/repository_providers.dart';
 import 'package:otizm_destek/backend/state/auth_controller.dart';
@@ -98,16 +98,11 @@ class _HelpPhoneDialog extends ConsumerStatefulWidget {
 
 class _HelpPhoneDialogState extends ConsumerState<_HelpPhoneDialog>
     with FormSubmit {
-  /// "0555 123 45 67" biçimindeki rakamlar.
-  static const _digits = 11;
-
   late final _phone = TextEditingController(
-    text: _local(
-      widget.child.helpPhone ?? ref.read(authControllerProvider)?.phone,
+    text: TypingRules.phone(
+      widget.child.helpPhone ?? ref.read(authControllerProvider)?.phone ?? '',
     ),
   );
-
-  static String _local(String? e164) => e164?.replaceFirst('+90', '0') ?? '';
 
   @override
   void dispose() {
@@ -144,21 +139,10 @@ class _HelpPhoneDialogState extends ConsumerState<_HelpPhoneDialog>
             style: Theme.of(context).textTheme.bodyMedium,
           ),
           const SizedBox(height: AppSpacing.md),
-          TextField(
+          PhoneField(
             controller: _phone,
             autofocus: true,
-            keyboardType: TextInputType.phone,
-            autofillHints: const [AutofillHints.telephoneNumber],
-            inputFormatters: [
-              FilteringTextInputFormatter.digitsOnly,
-              LengthLimitingTextInputFormatter(_digits),
-            ],
-            decoration: InputDecoration(
-              labelText: 'Cep telefonu',
-              hintText: '05XX XXX XX XX',
-              errorText: error,
-              errorMaxLines: 2,
-            ),
+            error: error,
             onChanged: (_) => setState(() => error = null),
           ),
         ],

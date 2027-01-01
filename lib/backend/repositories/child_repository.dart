@@ -14,6 +14,15 @@ abstract class ChildRepository {
     List<String> interests,
   });
 
+  /// Ad, yaş, resim ve ilgi alanları; ayarlara ve yerlere dokunmaz.
+  Future<void> updateProfile(
+    String childId, {
+    required String name,
+    required int age,
+    required String avatar,
+    required List<String> interests,
+  });
+
   Future<void> updateSettings(String childId, ChildSettings settings);
 
   /// Haritada kaydedilen yerlerin tamamını yazar.

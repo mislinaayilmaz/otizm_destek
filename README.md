@@ -19,6 +19,8 @@ Tek uygulama iki modda çalışır; aynı telefonda iki mod arasında geçilebil
 | Yardım numarası | Ana sayfadan veya Ayarlar'dan girilir; çağrı internetsizlikten gidemezse ya da 1 dakika cevapsız kalırsa çocuğun ekranında "Aileni ara" düğmesi bu numarayı arar |
 | Telsiz | Canlı bas-konuş (WebRTC): ebeveyn ve çocuk Telsiz ekranındayken basılı tutup konuşur; bağlantı 20 saniyede kurulamazsa ekranda yazar ve deneme sürer; çocuk telsize gelince ebeveyne bildirim, ebeveyn telsizdeyken çocuğun ekranında "Ailen telsizde" şeridi |
 | Konum | Uygulama içinde Apple haritası: çocuğun yeri ve adresi, siz bakarken canlı yenilenir; arabayla/yürüyerek adım adım yol tarifi; kayıtlı yerler (ev, okul): çıkınca/girince haber, istenirse dışarıdayken oyun-video-sohbet kilidi; son hareketler |
+| Çocuk profili | Ad, yaş, resim ve ilgi alanları sonradan düzenlenir. Yaklaşık 170 ilgi alanı kaydırılarak veya aranarak seçilir, listede olmayan yazılıp eklenir; Aynısını Bul oyunu bu resimleri sorar |
+| Formlar | Geçersiz karakter hiç yazılmaz (ad, telefon, e-posta, program adı); Kaydet yalnızca değişiklik varsa açılır, kaydetmeden çıkarken sorulur |
 | Kısıtlamalar, program, raporlar | Ekran süresi (yalnızca Oyunlar, Videolar ve Konuşalım sayılır; her çocuk için ayrı), kullanım saatleri, açık bölümler, zorluk, "Sesler" (Bulut, yönergeler ve videolar susar, Kartlar konuşur); resimli günlük program; 7 günlük rapor ve duygu günlüğü |
 
 **Çocuk modu** — her ekranın altında aynı yerde **Yardım** düğmesi
@@ -124,7 +126,8 @@ frontend/
 ├── utils/           Zaman ve uzaklık biçimlendirme, sesli yol tarifini açma
 └── screens/
     ├── entry/       Çocuk / ebeveyn seçimi (ilk ekran), giriş, kayıt, şifre sıfırlama, eşleştirme
-    ├── parent/      Kabuk (alt menü), kilit, telsiz, raporlar, kısıtlamalar, program, çocuk ekle
+    ├── parent/      Kabuk (alt menü), kilit, telsiz, raporlar, kısıtlamalar, program
+    │   ├── child_form/   Çocuk ekleme ve profil düzenleme, ilgi alanları
     │   ├── home/         Ana sayfa
     │   ├── location/     Konum sekmesi, kayıtlı yerler, yol tarifi
     │   ├── settings/     Ayarlar, Bilgilerimi güncelle ve formları
@@ -212,6 +215,8 @@ altında aynı yerde Yardım düğmesi. Bulut, uygulamanın kodla çizilmiş sak
 | `PrimaryButton` | `widgets/` | Form butonu (yükleniyor göstergeli) |
 | `ErrorText` | `widgets/` | Form hata mesajı |
 | `FormSubmit` | `widgets/form_submit.dart` | Formların ortak davranışı: bekleme göstergesi, hata, zaman aşımı |
+| `SaveBar`, `UnsavedGuard` | `widgets/save_bar.dart` | Alttaki Kaydet düğmesi; kaydetmeden çıkma sorusu |
+| `Typing`, `PhoneField`, `EmojiField` | `widgets/` | Alan türüne göre yazılabilecek karakterler (kurallar: `backend/logic/typing_rules.dart`) |
 | `SectionHeader` | `widgets/` | Bölüm başlığı |
 | `PinPad`, `showParentPinDialog` | `widgets/` | PIN girişi ve ebeveyn doğrulaması |
 | `AppCard`, `AvatarBadge`, `StatusPill` | `widgets/` | Kart yüzeyi, emoji avatar, durum etiketi |

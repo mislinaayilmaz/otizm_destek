@@ -71,8 +71,10 @@ final childStatusProvider = StreamProvider.family<ChildStatus, String>(
 );
 
 final scheduleProvider = StreamProvider.family<List<ScheduleItem>, String>(
-  (ref, childId) =>
-      ref.watch(scheduleRepositoryProvider).watchSchedule(childId),
+  (ref, childId) => ref
+      .watch(scheduleRepositoryProvider)
+      .watchSchedule(childId)
+      .map(ScheduleItem.inDayOrder),
 );
 
 final sessionsProvider = StreamProvider.family<List<ActivitySession>, String>(

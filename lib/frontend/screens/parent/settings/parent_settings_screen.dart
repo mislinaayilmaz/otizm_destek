@@ -11,6 +11,7 @@ import 'package:otizm_destek/backend/state/mode_switcher.dart';
 import 'package:otizm_destek/frontend/routes.dart';
 import 'package:otizm_destek/frontend/theme/app_colors.dart';
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
+import 'package:otizm_destek/frontend/utils/strings.dart';
 import 'package:otizm_destek/frontend/widgets/widgets.dart';
 
 import 'package:otizm_destek/frontend/screens/parent/widgets/help_phone.dart';
@@ -55,6 +56,7 @@ class _ParentSettingsScreenState extends ConsumerState<ParentSettingsScreen> {
     final text = Theme.of(context).textTheme;
     final parent = ref.watch(authControllerProvider);
     final child = ref.watch(selectedChildProvider);
+    final children = ref.watch(myChildrenProvider).value ?? const [];
     final initial = parent?.name.characters.firstOrNull ?? '?';
 
     return SafeArea(
@@ -102,6 +104,27 @@ class _ParentSettingsScreenState extends ConsumerState<ParentSettingsScreen> {
               trailing: const Icon(Icons.chevron_right_rounded),
               onTap: () => context.push(Routes.parentProfile),
             ),
+          ),
+          SectionHeader(context.strings.childrenTitle),
+          _Group(
+            children: [
+              for (final child in children)
+                ListTile(
+                  leading: Text(
+                    child.avatar,
+                    style: const TextStyle(fontSize: 24),
+                  ),
+                  title: Text(child.name),
+                  subtitle: Text(context.strings.childYears(child.age)),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => context.push(Routes.childEdit(child.id)),
+                ),
+              ListTile(
+                leading: const Icon(Icons.add_rounded),
+                title: Text(context.strings.childAdd),
+                onTap: () => context.push(Routes.addChild),
+              ),
+            ],
           ),
           if (child != null) ...[
             const SectionHeader('Yardım'),

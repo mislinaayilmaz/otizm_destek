@@ -538,4 +538,90 @@ class AppStringsTr extends AppStrings {
 
   @override
   String get calmBreatheStill => 'Yavaşça nefes al ve ver';
+
+  @override
+  String get childAdd => 'Çocuk ekle';
+
+  @override
+  String get childEdit => 'Çocuk profili';
+
+  @override
+  String get childEditAction => 'Profili düzenle';
+
+  @override
+  String get childrenTitle => 'Çocuklar';
+
+  @override
+  String get childName => 'Adı';
+
+  @override
+  String childAge(int age) {
+    return 'Yaşı: $age';
+  }
+
+  @override
+  String childYears(int age) {
+    return '$age yaş';
+  }
+
+  @override
+  String get childPicture => 'Profil resmi';
+
+  @override
+  String get childSaveAndPair => 'Kaydet ve eşleştirme kodu al';
+
+  @override
+  String get childSaved => 'Profil kaydedildi';
+
+  @override
+  String get interests => 'İlgi alanları';
+
+  @override
+  String get interestsHint =>
+      '\"Aynısını Bul\" oyununda bu resimler daha sık çıkar.';
+
+  @override
+  String get interestsPick => 'İlgi alanı seç';
+
+  @override
+  String get interestsSearch => 'Ara veya kendin yaz';
+
+  @override
+  String interestsAddOwn(String name) {
+    return '\"$name\" ekle';
+  }
+
+  @override
+  String get interestsNotFound => 'Listede yok. Kendiniz ekleyebilirsiniz.';
+
+  @override
+  String interestsFull(int count) {
+    return 'En fazla $count ilgi alanı seçilebilir.';
+  }
+
+  @override
+  String interestsDone(int count) {
+    return 'Tamam ($count)';
+  }
+
+  @override
+  String get clearSearch => 'Aramayı temizle';
+
+  @override
+  String get leaveTitle => 'Kaydetmeden çıkılsın mı?';
+
+  @override
+  String get leaveMessage => 'Yaptığınız değişiklikler kaybolacak.';
+
+  @override
+  String get leaveConfirm => 'Kaydetmeden çık';
+
+  @override
+  String get leaveStay => 'Düzenlemeye dön';
+
+  @override
+  String get mobilePhone => 'Cep telefonu';
+
+  @override
+  String get copyAddress => 'Adresi kopyala';
 }

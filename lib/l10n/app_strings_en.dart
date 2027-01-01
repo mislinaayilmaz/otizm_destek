@@ -538,4 +538,90 @@ class AppStringsEn extends AppStrings {
 
   @override
   String get calmBreatheStill => 'Breathe in and out slowly';
+
+  @override
+  String get childAdd => 'Add child';
+
+  @override
+  String get childEdit => 'Child profile';
+
+  @override
+  String get childEditAction => 'Edit profile';
+
+  @override
+  String get childrenTitle => 'Children';
+
+  @override
+  String get childName => 'Name';
+
+  @override
+  String childAge(int age) {
+    return 'Age: $age';
+  }
+
+  @override
+  String childYears(int age) {
+    return '$age years old';
+  }
+
+  @override
+  String get childPicture => 'Profile picture';
+
+  @override
+  String get childSaveAndPair => 'Save and get a pairing code';
+
+  @override
+  String get childSaved => 'Profile saved';
+
+  @override
+  String get interests => 'Interests';
+
+  @override
+  String get interestsHint =>
+      'These pictures appear more often in the matching game.';
+
+  @override
+  String get interestsPick => 'Choose interests';
+
+  @override
+  String get interestsSearch => 'Search or type your own';
+
+  @override
+  String interestsAddOwn(String name) {
+    return 'Add \"$name\"';
+  }
+
+  @override
+  String get interestsNotFound => 'Not in the list. You can add your own.';
+
+  @override
+  String interestsFull(int count) {
+    return 'You can choose up to $count interests.';
+  }
+
+  @override
+  String interestsDone(int count) {
+    return 'Done ($count)';
+  }
+
+  @override
+  String get clearSearch => 'Clear search';
+
+  @override
+  String get leaveTitle => 'Leave without saving?';
+
+  @override
+  String get leaveMessage => 'Your changes will be lost.';
+
+  @override
+  String get leaveConfirm => 'Leave';
+
+  @override
+  String get leaveStay => 'Keep editing';
+
+  @override
+  String get mobilePhone => 'Mobile phone';
+
+  @override
+  String get copyAddress => 'Copy address';
 }

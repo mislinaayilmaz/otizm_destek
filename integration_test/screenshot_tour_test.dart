@@ -132,6 +132,26 @@ void main() {
     await shot(tester, '04a_bildirim_izni');
     await tapText(tester, 'Şimdi değil');
     await shot(tester, '04_ebeveyn_ana');
+
+    // Profil düzenleme: ilgi alanları, arama ve kaydetmeden çıkma sorusu.
+    await tester.tap(find.byTooltip('Profili düzenle'));
+    await settle(tester);
+    await shot(tester, '04b_cocuk_profili');
+    await tester.ensureVisible(find.text('İlgi alanı seç'));
+    await settle(tester, 300);
+    await tapText(tester, 'İlgi alanı seç');
+    await shot(tester, '04c_ilgi_alanlari');
+    await tester.enterText(find.byType(TextField).last, 'tren');
+    await settle(tester);
+    await tester.tap(find.byType(FilterChip).first);
+    await shot(tester, '04d_ilgi_arama');
+    await tester.tap(find.byType(BackButton).last);
+    await settle(tester);
+    await shot(tester, '04e_profil_degisti');
+    await tester.tap(find.byType(BackButton).last);
+    await settle(tester);
+    await shot(tester, '04f_kaydetmeden_cik');
+    await tapText(tester, 'Kaydetmeden çık');
     await tester.drag(find.byType(Scrollable).first, const Offset(0, -600));
     await settle(tester);
     await shot(tester, '05_ebeveyn_ana_alt');

@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:otizm_destek/backend/content/interests.dart';
 import 'package:otizm_destek/backend/logic/games/choice_games.dart';
 import 'package:otizm_destek/backend/logic/games/game_kind.dart';
+import 'package:otizm_destek/backend/state/data_providers.dart';
 
 import 'package:otizm_destek/frontend/screens/child/widgets/child_widgets.dart';
 import 'package:otizm_destek/frontend/theme/app_colors.dart';
@@ -29,7 +31,12 @@ class _ChoiceGameViewState extends ConsumerState<ChoiceGameView>
     GameKind.colors => ColorGame(difficulty: difficulty),
     GameKind.emotions => EmotionGame(difficulty: difficulty),
     GameKind.counting => CountingGame(difficulty: difficulty),
-    _ => MatchingGame(difficulty: difficulty),
+    _ => MatchingGame(
+      difficulty: difficulty,
+      favorites: Interests.pictures(
+        ref.read(currentChildProvider).value?.interests ?? const [],
+      ),
+    ),
   };
   late ChoiceRound _round = _game.nextRound();
   int _roundNumber = 1;

@@ -61,147 +61,131 @@ class _RestrictionsScreenState extends ConsumerState<RestrictionsScreen>
     final changed = s != null && s != saved;
     final strings = context.strings;
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('Kısıtlamalar')),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (!changed) ...[
-                Text(
-                  strings.nothingChanged,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-                const SizedBox(height: AppSpacing.sm),
-              ],
-              PrimaryButton(
-                label: strings.save,
-                loading: loading,
-                onPressed: changed ? () => _save(s) : null,
-              ),
-            ],
-          ),
+    return UnsavedGuard(
+      changed: changed && !loading,
+      child: Scaffold(
+        appBar: AppBar(title: const Text('Kısıtlamalar')),
+        bottomNavigationBar: SaveBar(
+          note: changed ? null : strings.nothingChanged,
+          loading: loading,
+          onSave: changed ? () => _save(s) : null,
         ),
-      ),
-      body: s == null
-          ? const Center(child: CircularProgressIndicator())
-          : ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                const SectionHeader('Ekran süresi'),
-                SwitchListTile(
-                  title: const Text('Günlük süre sınırı'),
-                  subtitle: const Text(
-                    'Oyunlar, Videolar ve Konuşalım sayılır',
+        body: s == null
+            ? const Center(child: CircularProgressIndicator())
+            : ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  const SectionHeader('Ekran süresi'),
+                  SwitchListTile(
+                    title: const Text('Günlük süre sınırı'),
+                    subtitle: const Text(
+                      'Oyunlar, Videolar ve Konuşalım sayılır',
+                    ),
+                    value: s.dailyLimitMinutes != null,
+                    onChanged: (on) => _update(
+                      on
+                          ? s.copyWith(dailyLimitMinutes: 60)
+                          : s.copyWith(clearDailyLimit: true),
+                    ),
                   ),
-                  value: s.dailyLimitMinutes != null,
-                  onChanged: (on) => _update(
-                    on
-                        ? s.copyWith(dailyLimitMinutes: 60)
-                        : s.copyWith(clearDailyLimit: true),
+                  if (s.dailyLimitMinutes != null) ...[
+                    Text('Günde ${s.dailyLimitMinutes} dakika'),
+                    Slider(
+                      value: s.dailyLimitMinutes!.toDouble(),
+                      min: 15,
+                      max: 180,
+                      divisions: 11,
+                      label: '${s.dailyLimitMinutes} dk',
+                      onChanged: (v) =>
+                          _update(s.copyWith(dailyLimitMinutes: v.round())),
+                    ),
+                  ],
+                  const SizedBox(height: 8),
+                  Text(
+                    'Kullanım saatleri: ${s.allowedFromHour}:00 – ${s.allowedToHour}:00',
                   ),
-                ),
-                if (s.dailyLimitMinutes != null) ...[
-                  Text('Günde ${s.dailyLimitMinutes} dakika'),
-                  Slider(
-                    value: s.dailyLimitMinutes!.toDouble(),
-                    min: 15,
-                    max: 180,
-                    divisions: 11,
-                    label: '${s.dailyLimitMinutes} dk',
-                    onChanged: (v) =>
-                        _update(s.copyWith(dailyLimitMinutes: v.round())),
+                  RangeSlider(
+                    values: RangeValues(
+                      s.allowedFromHour.toDouble(),
+                      s.allowedToHour.toDouble(),
+                    ),
+                    min: 0,
+                    max: 24,
+                    divisions: 24,
+                    labels: RangeLabels(
+                      '${s.allowedFromHour}:00',
+                      '${s.allowedToHour}:00',
+                    ),
+                    onChanged: (r) {
+                      if (r.end - r.start < 1) return;
+                      _update(
+                        s.copyWith(
+                          allowedFromHour: r.start.round(),
+                          allowedToHour: r.end.round(),
+                        ),
+                      );
+                    },
+                  ),
+                  const Divider(height: AppSpacing.xl),
+                  SectionHeader(strings.sectionsTitle),
+                  for (final activity in ActivityType.homeTiles)
+                    SwitchListTile(
+                      secondary: Text(
+                        activity.emoji,
+                        style: const TextStyle(fontSize: 24),
+                      ),
+                      title: Text(activity.label),
+                      subtitle: Text(
+                        s.enabledActivities.contains(activity)
+                            ? strings.sectionOpen
+                            : activity == ActivityType.walkie
+                            ? strings.walkieClosed
+                            : strings.sectionClosed,
+                      ),
+                      value: s.enabledActivities.contains(activity),
+                      onChanged: (on) => _update(
+                        s.copyWith(
+                          enabledActivities: on
+                              ? {...s.enabledActivities, activity}
+                              : ({...s.enabledActivities}..remove(activity)),
+                        ),
+                      ),
+                    ),
+                  const Divider(height: AppSpacing.xl),
+                  const SectionHeader('Oyun zorluğu'),
+                  const SizedBox(height: 8),
+                  SegmentedButton<int>(
+                    segments: const [
+                      ButtonSegment(value: 1, label: Text('Kolay')),
+                      ButtonSegment(value: 2, label: Text('Orta')),
+                      ButtonSegment(value: 3, label: Text('Zor')),
+                    ],
+                    selected: {s.difficulty},
+                    onSelectionChanged: (v) =>
+                        _update(s.copyWith(difficulty: v.first)),
+                  ),
+                  const Divider(height: AppSpacing.xl),
+                  const SectionHeader('Duyusal ayarlar'),
+                  SwitchListTile(
+                    title: const Text('Sesler'),
+                    subtitle: const Text(
+                      'Bulut, yönergeler ve videolar. Kapalıyken de Kartlar '
+                      'konuşur: çocuğunuzun kendi sözüdür.',
+                    ),
+                    value: s.soundEnabled,
+                    onChanged: (v) => _update(s.copyWith(soundEnabled: v)),
+                  ),
+                  SwitchListTile(
+                    title: const Text('Animasyonlar'),
+                    subtitle: const Text(
+                      'Kapalıyken ekranlar tamamen durağan olur',
+                    ),
+                    value: s.animationsEnabled,
+                    onChanged: (v) => _update(s.copyWith(animationsEnabled: v)),
                   ),
                 ],
-                const SizedBox(height: 8),
-                Text(
-                  'Kullanım saatleri: ${s.allowedFromHour}:00 – ${s.allowedToHour}:00',
-                ),
-                RangeSlider(
-                  values: RangeValues(
-                    s.allowedFromHour.toDouble(),
-                    s.allowedToHour.toDouble(),
-                  ),
-                  min: 0,
-                  max: 24,
-                  divisions: 24,
-                  labels: RangeLabels(
-                    '${s.allowedFromHour}:00',
-                    '${s.allowedToHour}:00',
-                  ),
-                  onChanged: (r) {
-                    if (r.end - r.start < 1) return;
-                    _update(
-                      s.copyWith(
-                        allowedFromHour: r.start.round(),
-                        allowedToHour: r.end.round(),
-                      ),
-                    );
-                  },
-                ),
-                const Divider(height: AppSpacing.xl),
-                SectionHeader(strings.sectionsTitle),
-                for (final activity in ActivityType.homeTiles)
-                  SwitchListTile(
-                    secondary: Text(
-                      activity.emoji,
-                      style: const TextStyle(fontSize: 24),
-                    ),
-                    title: Text(activity.label),
-                    subtitle: Text(
-                      s.enabledActivities.contains(activity)
-                          ? strings.sectionOpen
-                          : activity == ActivityType.walkie
-                          ? strings.walkieClosed
-                          : strings.sectionClosed,
-                    ),
-                    value: s.enabledActivities.contains(activity),
-                    onChanged: (on) => _update(
-                      s.copyWith(
-                        enabledActivities: on
-                            ? {...s.enabledActivities, activity}
-                            : ({...s.enabledActivities}..remove(activity)),
-                      ),
-                    ),
-                  ),
-                const Divider(height: AppSpacing.xl),
-                const SectionHeader('Oyun zorluğu'),
-                const SizedBox(height: 8),
-                SegmentedButton<int>(
-                  segments: const [
-                    ButtonSegment(value: 1, label: Text('Kolay')),
-                    ButtonSegment(value: 2, label: Text('Orta')),
-                    ButtonSegment(value: 3, label: Text('Zor')),
-                  ],
-                  selected: {s.difficulty},
-                  onSelectionChanged: (v) =>
-                      _update(s.copyWith(difficulty: v.first)),
-                ),
-                const Divider(height: AppSpacing.xl),
-                const SectionHeader('Duyusal ayarlar'),
-                SwitchListTile(
-                  title: const Text('Sesler'),
-                  subtitle: const Text(
-                    'Bulut, yönergeler ve videolar. Kapalıyken de Kartlar '
-                    'konuşur: çocuğunuzun kendi sözüdür.',
-                  ),
-                  value: s.soundEnabled,
-                  onChanged: (v) => _update(s.copyWith(soundEnabled: v)),
-                ),
-                SwitchListTile(
-                  title: const Text('Animasyonlar'),
-                  subtitle: const Text(
-                    'Kapalıyken ekranlar tamamen durağan olur',
-                  ),
-                  value: s.animationsEnabled,
-                  onChanged: (v) => _update(s.copyWith(animationsEnabled: v)),
-                ),
-              ],
-            ),
+              ),
+      ),
     );
   }
 }

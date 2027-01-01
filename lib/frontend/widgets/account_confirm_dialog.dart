@@ -10,6 +10,8 @@ import 'package:otizm_destek/frontend/utils/strings.dart';
 
 import 'error_text.dart';
 import 'form_submit.dart';
+import 'password_field.dart';
+import 'typing.dart';
 
 /// PIN olmadan ebeveyni doğrular: hesap açıksa şifresi, çocuğun kendi
 /// telefonunda e-posta ve şifre sorulur. Doğrulanırsa eski PIN silinir ve
@@ -69,16 +71,15 @@ class _AccountConfirmDialogState extends ConsumerState<_AccountConfirmDialog>
               controller: _email,
               keyboardType: TextInputType.emailAddress,
               autofillHints: const [AutofillHints.email],
+              inputFormatters: Typing.email,
               autocorrect: false,
               decoration: const InputDecoration(labelText: 'E-posta'),
             ),
             const SizedBox(height: AppSpacing.md),
           ],
-          TextField(
+          PasswordField(
             controller: _password,
-            obscureText: true,
-            autofillHints: const [AutofillHints.password],
-            decoration: const InputDecoration(labelText: 'Hesap şifresi'),
+            label: 'Hesap şifresi',
             onSubmitted: (_) => loading ? null : _submit(),
           ),
           Align(

@@ -17,13 +17,29 @@ class ScheduleItem {
   /// Adımın resmi; şimdilik emoji, ileride piktogram görseli.
   final String emoji;
 
-  /// Gün içindeki sırası (küçükten büyüğe).
+  /// Eklenme sırası. Ekrandaki sıra için: [inDayOrder].
   final int order;
 
   /// İsteğe bağlı saat etiketi (ör. "08:00").
   final String? timeLabel;
 
   final bool done;
+
+  /// Saati olanlar saat sırasında, olmayanlar eklendiği sırayla sonda.
+  static List<ScheduleItem> inDayOrder(Iterable<ScheduleItem> items) =>
+      [...items]..sort((a, b) {
+        final byTime = a._minute.compareTo(b._minute);
+        return byTime != 0 ? byTime : a.order.compareTo(b.order);
+      });
+
+  static final _clock = RegExp(r'^(\d{1,2})[:.](\d{2})$');
+
+  /// Gece yarısından beri dakika; saati olmayan adım günün sonunda sayılır.
+  int get _minute {
+    final match = _clock.firstMatch(timeLabel?.trim() ?? '');
+    if (match == null) return 24 * 60;
+    return int.parse(match[1]!) * 60 + int.parse(match[2]!);
+  }
 
   ScheduleItem copyWith({bool? done, int? order}) {
     return ScheduleItem(

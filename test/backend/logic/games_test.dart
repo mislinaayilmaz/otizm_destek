@@ -40,6 +40,21 @@ void main() {
       expect(MatchingGame(difficulty: 9).optionCount, 4);
     });
 
+    test('eşleştirme iki turdan birinde çocuğun sevdiği resmi sorar', () {
+      const favorites = ['🚇', '🚂'];
+      final game = MatchingGame(
+        difficulty: 3,
+        random: Random(8),
+        favorites: favorites,
+      );
+      for (var i = 0; i < 40; i++) {
+        final round = game.nextRound();
+        expect(favorites.contains(round.correctId), i.isEven);
+        expect(round.options.map((o) => o.id).toSet(), hasLength(4));
+        expect(round.options.map((o) => o.id), contains(round.correctId));
+      }
+    });
+
     test('sayma oyununda gösterilen nesne sayısı doğru cevaptır', () {
       final game = CountingGame(difficulty: 2, random: Random(7));
       for (var i = 0; i < 30; i++) {

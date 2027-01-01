@@ -107,6 +107,8 @@ class _EmailFormState extends ConsumerState<EmailForm> with FormSubmit {
           controller: _email,
           keyboardType: TextInputType.emailAddress,
           autofillHints: const [AutofillHints.email],
+          autocorrect: false,
+          inputFormatters: Typing.email,
           decoration: const InputDecoration(
             labelText: 'Yeni e-posta',
             prefixIcon: Icon(Icons.mail_outline_rounded),
@@ -175,16 +177,7 @@ class _PhoneFormState extends ConsumerState<PhoneForm> with FormSubmit {
       title: challenge == null ? 'Telefon numarası' : 'SMS kodunu girin',
       children: [
         if (challenge == null)
-          TextField(
-            controller: _phone,
-            keyboardType: TextInputType.phone,
-            autofillHints: const [AutofillHints.telephoneNumber],
-            decoration: const InputDecoration(
-              labelText: 'Cep telefonu',
-              hintText: '0555 123 45 67',
-              prefixIcon: Icon(Icons.phone_iphone_rounded),
-            ),
-          )
+          PhoneField(controller: _phone)
         else ...[
           Text(
             '${challenge.maskedDestination} numarasına gönderilen 6 haneli kodu girin.',

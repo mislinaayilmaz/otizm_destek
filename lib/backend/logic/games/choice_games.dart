@@ -72,9 +72,16 @@ abstract class ChoiceGame {
 
 /// Aynısını Bul: üstteki resmin aynısını seç.
 class MatchingGame extends ChoiceGame {
-  MatchingGame({required super.difficulty, super.random});
+  MatchingGame({
+    required super.difficulty,
+    super.random,
+    this.favorites = const [],
+  });
 
-  // TODO(içerik): Çocuğun ilgi alanına göre resim setleri (trenler, hayvanlar…).
+  /// Çocuğun ilgi alanlarının resimleri; iki turdan birinde bunlardan sorulur.
+  final List<String> favorites;
+  bool _favoriteTurn = true;
+
   static const pictures = [
     '🐶',
     '🐱',
@@ -96,8 +103,17 @@ class MatchingGame extends ChoiceGame {
 
   @override
   ChoiceRound nextRound() {
-    final options = pick(pictures, optionCount);
-    final target = options[random.nextInt(options.length)];
+    final others = [
+      for (final picture in pictures)
+        if (!favorites.contains(picture)) picture,
+    ];
+    final fromFavorites = _favoriteTurn && favorites.isNotEmpty;
+    _favoriteTurn = !_favoriteTurn;
+    final target = pick(fromFavorites ? favorites : others, 1).single;
+    final options = [
+      target,
+      ...pick([...others]..remove(target), optionCount - 1),
+    ]..shuffle(random);
     return ChoiceRound(
       instruction: 'Aynısını bul',
       promptEmoji: target,

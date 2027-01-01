@@ -370,5 +370,65 @@
   "calmHintWake": "Konuşması için dokun",
   "calmBreatheIn": "Burnundan nefes al",
   "calmBreatheOut": "Ağzından yavaşça ver",
-  "calmBreatheStill": "Yavaşça nefes al ve ver"
+  "calmBreatheStill": "Yavaşça nefes al ve ver",
+  "childAdd": "Çocuk ekle",
+  "childEdit": "Çocuk profili",
+  "childEditAction": "Profili düzenle",
+  "childrenTitle": "Çocuklar",
+  "childName": "Adı",
+  "childAge": "Yaşı: {age}",
+  "@childAge": {
+    "placeholders": {
+      "age": {
+        "type": "int"
+      }
+    }
+  },
+  "childYears": "{age} yaş",
+  "@childYears": {
+    "placeholders": {
+      "age": {
+        "type": "int"
+      }
+    }
+  },
+  "childPicture": "Profil resmi",
+  "childSaveAndPair": "Kaydet ve eşleştirme kodu al",
+  "childSaved": "Profil kaydedildi",
+  "interests": "İlgi alanları",
+  "interestsHint": "\"Aynısını Bul\" oyununda bu resimler daha sık çıkar.",
+  "interestsPick": "İlgi alanı seç",
+  "interestsSearch": "Ara veya kendin yaz",
+  "interestsAddOwn": "\"{name}\" ekle",
+  "@interestsAddOwn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "interestsNotFound": "Listede yok. Kendiniz ekleyebilirsiniz.",
+  "interestsFull": "En fazla {count} ilgi alanı seçilebilir.",
+  "@interestsFull": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "interestsDone": "Tamam ({count})",
+  "@interestsDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clearSearch": "Aramayı temizle",
+  "leaveTitle": "Kaydetmeden çıkılsın mı?",
+  "leaveMessage": "Yaptığınız değişiklikler kaybolacak.",
+  "leaveConfirm": "Kaydetmeden çık",
+  "leaveStay": "Düzenlemeye dön",
+  "mobilePhone": "Cep telefonu",
+  "copyAddress": "Adresi kopyala"
 }

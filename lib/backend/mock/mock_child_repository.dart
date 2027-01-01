@@ -44,6 +44,25 @@ class MockChildRepository implements ChildRepository {
   }
 
   @override
+  Future<void> updateProfile(
+    String childId, {
+    required String name,
+    required int age,
+    required String avatar,
+    required List<String> interests,
+  }) async {
+    final child = _db.children[childId];
+    if (child == null) return;
+    _db.children[childId] = child.copyWith(
+      name: name.trim(),
+      age: age,
+      avatar: avatar,
+      interests: interests,
+    );
+    _db.notifyChanged();
+  }
+
+  @override
   Future<void> updateSettings(String childId, ChildSettings settings) async {
     final child = _db.children[childId];
     if (child == null) return;

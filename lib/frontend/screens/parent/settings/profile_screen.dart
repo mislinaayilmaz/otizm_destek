@@ -75,6 +75,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with FormSubmit {
                 TextField(
                   controller: _name,
                   textCapitalization: TextCapitalization.words,
+                  inputFormatters: Typing.name,
                   decoration: const InputDecoration(
                     labelText: 'Ad soyad',
                     prefixIcon: Icon(Icons.person_outline_rounded),

@@ -178,169 +178,161 @@ class _PlaceEditorScreenState extends ConsumerState<PlaceEditorScreen>
     final place = _draft?.copyWith(name: _name.text.trim());
     final canSave = place != null && place.name.isNotEmpty && place != original;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(original == null ? strings.placeAdd : strings.placeEdit),
-        actions: [
-          if (original != null)
-            IconButton(
-              tooltip: strings.placeDelete,
-              onPressed: loading ? null : () => _delete(original),
-              icon: const Icon(Icons.delete_outline_rounded),
-            ),
-        ],
-      ),
-      // Kaydet hep görünür; yalnızca değişiklik varsa açılır.
-      bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (error != null) ...[
-              ErrorText(error),
-              const SizedBox(height: AppSpacing.sm),
-            ],
-            PrimaryButton(
-              label: strings.save,
-              loading: loading,
-              onPressed: canSave ? () => _save(place) : null,
-            ),
+    return UnsavedGuard(
+      changed: canSave && !loading,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(original == null ? strings.placeAdd : strings.placeEdit),
+          actions: [
+            if (original != null)
+              IconButton(
+                tooltip: strings.placeDelete,
+                onPressed: loading ? null : () => _delete(original),
+                icon: const Icon(Icons.delete_outline_rounded),
+              ),
           ],
         ),
-      ),
-      body: SafeArea(
-        bottom: false,
-        child: ListView(
-          padding: AppSpacing.page,
-          children: [
-            TextField(
-              controller: _name,
-              maxLength: SavedPlace.maxNameLength,
-              textCapitalization: TextCapitalization.words,
-              decoration: InputDecoration(
-                labelText: strings.placeName,
-                hintText: strings.placeNameHint,
-                counterText: '',
-              ),
-              onChanged: (_) => setState(() {}),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            TextField(
-              controller: _search,
-              textInputAction: TextInputAction.search,
-              onSubmitted: (_) => _find(),
-              decoration: InputDecoration(
-                labelText: strings.placeSearch,
-                suffixIcon: _searching
-                    ? const Padding(
-                        padding: EdgeInsets.all(AppSpacing.md),
-                        child: SizedBox.square(
-                          dimension: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                      )
-                    : IconButton(
-                        tooltip: strings.placeSearch,
-                        onPressed: _find,
-                        icon: const Icon(Icons.search_rounded),
-                      ),
-              ),
-            ),
-            if (_found case final found?)
-              found.isEmpty
-                  ? Padding(
-                      padding: const EdgeInsets.only(top: AppSpacing.sm),
-                      child: Text(strings.placeNotFound),
-                    )
-                  : Column(
-                      children: [
-                        for (final result in found)
-                          ListTile(
-                            contentPadding: EdgeInsets.zero,
-                            leading: const Icon(Icons.place_outlined),
-                            title: Text(result.name),
-                            subtitle: Text(result.address),
-                            onTap: () => _pick(result),
-                          ),
-                      ],
-                    ),
-            const SizedBox(height: AppSpacing.md),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(AppRadius.lg),
-              child: SizedBox(
-                height: 200,
-                child: AppMap(
-                  places: [?place],
-                  fit: place == null
-                      ? _turkey
-                      : Geo.corners(place.center, place.radiusM * 1.3),
-                  fitKey: '$_jump/${place?.radiusM}',
-                  onTap: (at) => _moveTo(at, center: false),
+        bottomNavigationBar: SaveBar(
+          loading: loading,
+          error: error,
+          onSave: canSave ? () => _save(place) : null,
+        ),
+        body: SafeArea(
+          bottom: false,
+          child: ListView(
+            padding: AppSpacing.page,
+            children: [
+              TextField(
+                controller: _name,
+                textCapitalization: TextCapitalization.words,
+                inputFormatters: Typing.title(max: SavedPlace.maxNameLength),
+                decoration: InputDecoration(
+                  labelText: strings.placeName,
+                  hintText: strings.placeNameHint,
                 ),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Text(strings.placeTapMap, style: text.bodyMedium),
-            Wrap(
-              spacing: AppSpacing.sm,
-              children: [
-                if (_childAt case final at?)
-                  TextButton.icon(
-                    onPressed: () => _moveTo(at),
-                    icon: const Icon(Icons.child_care_rounded),
-                    label: Text(strings.placeChildHere),
-                  ),
-                TextButton.icon(
-                  onPressed: _useMyLocation,
-                  icon: const Icon(Icons.my_location_rounded),
-                  label: Text(strings.placeMeHere),
-                ),
-              ],
-            ),
-            if (place != null) ...[
-              const SizedBox(height: AppSpacing.sm),
-              AppCard(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-                child: Column(
-                  children: [
-                    SwitchListTile(
-                      title: Text(strings.placeNotifyExit),
-                      value: place.notifyExit,
-                      onChanged: (on) =>
-                          _change((p) => p.copyWith(notifyExit: on)),
-                    ),
-                    SwitchListTile(
-                      title: Text(strings.placeLock),
-                      subtitle: Text(strings.placeLockDetail),
-                      value: place.lockOutside,
-                      onChanged: (on) =>
-                          _change((p) => p.copyWith(lockOutside: on)),
-                    ),
-                    SwitchListTile(
-                      title: Text(strings.placeNotifyEnter),
-                      value: place.notifyEnter,
-                      onChanged: (on) =>
-                          _change((p) => p.copyWith(notifyEnter: on)),
-                    ),
-                  ],
-                ),
+                onChanged: (_) => setState(() {}),
               ),
               const SizedBox(height: AppSpacing.md),
-              Text(strings.placeRadius(place.radiusM), style: text.titleMedium),
-              Slider(
-                min: SavedPlace.minRadiusM.toDouble(),
-                max: SavedPlace.maxRadiusM.toDouble(),
-                divisions:
-                    (SavedPlace.maxRadiusM - SavedPlace.minRadiusM) ~/ 50,
-                value: place.radiusM.toDouble(),
-                label: strings.placeInfoRadius(place.radiusM),
-                onChanged: (radius) =>
-                    _change((p) => p.copyWith(radiusM: radius.round())),
+              TextField(
+                controller: _search,
+                textInputAction: TextInputAction.search,
+                inputFormatters: Typing.title(max: 80),
+                onSubmitted: (_) => _find(),
+                decoration: InputDecoration(
+                  labelText: strings.placeSearch,
+                  suffixIcon: _searching
+                      ? const Padding(
+                          padding: EdgeInsets.all(AppSpacing.md),
+                          child: SizedBox.square(
+                            dimension: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                        )
+                      : IconButton(
+                          tooltip: strings.placeSearch,
+                          onPressed: _find,
+                          icon: const Icon(Icons.search_rounded),
+                        ),
+                ),
               ),
-              Text(strings.placeRadiusHint, style: text.bodyMedium),
+              if (_found case final found?)
+                found.isEmpty
+                    ? Padding(
+                        padding: const EdgeInsets.only(top: AppSpacing.sm),
+                        child: Text(strings.placeNotFound),
+                      )
+                    : Column(
+                        children: [
+                          for (final result in found)
+                            ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              leading: const Icon(Icons.place_outlined),
+                              title: Text(result.name),
+                              subtitle: Text(result.address),
+                              onTap: () => _pick(result),
+                            ),
+                        ],
+                      ),
+              const SizedBox(height: AppSpacing.md),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(AppRadius.lg),
+                child: SizedBox(
+                  height: 200,
+                  child: AppMap(
+                    places: [?place],
+                    fit: place == null
+                        ? _turkey
+                        : Geo.corners(place.center, place.radiusM * 1.3),
+                    fitKey: '$_jump/${place?.radiusM}',
+                    onTap: (at) => _moveTo(at, center: false),
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Text(strings.placeTapMap, style: text.bodyMedium),
+              Wrap(
+                spacing: AppSpacing.sm,
+                children: [
+                  if (_childAt case final at?)
+                    TextButton.icon(
+                      onPressed: () => _moveTo(at),
+                      icon: const Icon(Icons.child_care_rounded),
+                      label: Text(strings.placeChildHere),
+                    ),
+                  TextButton.icon(
+                    onPressed: _useMyLocation,
+                    icon: const Icon(Icons.my_location_rounded),
+                    label: Text(strings.placeMeHere),
+                  ),
+                ],
+              ),
+              if (place != null) ...[
+                const SizedBox(height: AppSpacing.sm),
+                AppCard(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                  child: Column(
+                    children: [
+                      SwitchListTile(
+                        title: Text(strings.placeNotifyExit),
+                        value: place.notifyExit,
+                        onChanged: (on) =>
+                            _change((p) => p.copyWith(notifyExit: on)),
+                      ),
+                      SwitchListTile(
+                        title: Text(strings.placeLock),
+                        subtitle: Text(strings.placeLockDetail),
+                        value: place.lockOutside,
+                        onChanged: (on) =>
+                            _change((p) => p.copyWith(lockOutside: on)),
+                      ),
+                      SwitchListTile(
+                        title: Text(strings.placeNotifyEnter),
+                        value: place.notifyEnter,
+                        onChanged: (on) =>
+                            _change((p) => p.copyWith(notifyEnter: on)),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  strings.placeRadius(place.radiusM),
+                  style: text.titleMedium,
+                ),
+                Slider(
+                  min: SavedPlace.minRadiusM.toDouble(),
+                  max: SavedPlace.maxRadiusM.toDouble(),
+                  divisions:
+                      (SavedPlace.maxRadiusM - SavedPlace.minRadiusM) ~/ 50,
+                  value: place.radiusM.toDouble(),
+                  label: strings.placeInfoRadius(place.radiusM),
+                  onChanged: (radius) =>
+                      _change((p) => p.copyWith(radiusM: radius.round())),
+                ),
+                Text(strings.placeRadiusHint, style: text.bodyMedium),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

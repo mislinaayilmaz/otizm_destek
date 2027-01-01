@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'package:otizm_destek/frontend/utils/strings.dart';
 
+import 'typing.dart';
+
 /// "E-posta veya telefon" alanı; hangisi olduğunu `CredentialRules.channelOf`
 /// söyler.
 class AccountField extends StatelessWidget {
@@ -24,6 +26,7 @@ class AccountField extends StatelessWidget {
     autofillHints: const [AutofillHints.username],
     autocorrect: false,
     enableSuggestions: false,
+    inputFormatters: Typing.account,
     textInputAction: TextInputAction.next,
     onChanged: onChanged,
     onSubmitted: onSubmitted,

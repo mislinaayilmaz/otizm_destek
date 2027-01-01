@@ -1,359 +1,364 @@
 # Autism Support
 
-Otizmli çocuklar ve aileleri için Flutter ile geliştirilen bitirme projesi (iOS).
-Tek uygulama iki modda çalışır; aynı telefonda iki mod arasında geçilebilir ya da
-çocuğa ayrı bir cihaz verilebilir.
+Capstone project: an iOS application for children with autism and their families, built with Flutter.
+One application works in two modes. A family can switch between them on one phone, or give the
+child a phone of their own.
 
-## Özellikler
+The application opens in English; Turkish can be chosen on the first screen or in the settings.
+Code comments, test names and commit messages are written in Turkish.
 
-**Ebeveyn modu** — alt menü: Ana Sayfa · Konum · Telsiz · Ayarlar
+## Features
 
-| Özellik | Açıklama |
+**Parent mode** — bottom menu: Home · Location · Walkie · Settings
+
+| Feature | Description |
 | --- | --- |
-| Face ID ile giriş | Şifreyle giriş + Face ID; sonraki açılışlarda yalnızca Face ID. Face ID yoksa PIN. 2 dk'dan uzun arka planda kalınca veya cihaz türü değişince yeniden kilitlenir. Çıkış yapılınca telefondaki çocuk eşleşmesi silinir. |
-| Çocuğun telefonunu bağlama | "Cihaz eşleştir": 10 dakika geçerli, tek kullanımlık kod. Çocuğun telefonu kodu girince iki ekranda aynı sayı çıkar, ebeveyn onaylar; bağlı telefon buradan kaldırılabilir |
-| Canlı durum | Çocuk şu an hangi bölümde, en son ne zaman görüldü, yıldızları |
-| Çocuk moduna geç | Ana sayfadaki anahtar: telefon çocuk moduna geçer, ebeveyn alanı kilitlenir |
-| Acil yardım | Çocuk "Yardım"a basınca bildirim + büyük uyarı; "Gördüm, geliyorum" çocuğun bütün ekranlarında "Ailen geliyor" olarak görünür. Çocuk iptal ederse uyarı kapanır ve "yanlışlıkla bastı" yazar |
-| Yardım bildirimi | İlk girişte nedeni anlatılıp bildirim izni istenir; kapalıysa ana sayfada uyarı kartı durur |
-| Yardım numarası | Ana sayfadan veya Ayarlar'dan girilir; çağrı internetsizlikten gidemezse ya da 1 dakika cevapsız kalırsa çocuğun ekranında "Aileni ara" düğmesi bu numarayı arar |
-| Telsiz | Canlı bas-konuş (WebRTC): ebeveyn ve çocuk Telsiz ekranındayken basılı tutup konuşur; bağlantı 20 saniyede kurulamazsa ekranda yazar ve deneme sürer; çocuk telsize gelince ebeveyne bildirim, ebeveyn telsizdeyken çocuğun ekranında "Ailen telsizde" şeridi |
-| Konum | Uygulama içinde Apple haritası: çocuğun yeri ve adresi, siz bakarken canlı yenilenir; arabayla/yürüyerek adım adım yol tarifi; kayıtlı yerler (ev, okul): çıkınca/girince haber, istenirse dışarıdayken oyun-video-sohbet kilidi; son hareketler |
-| Çocuk profili | Ad, yaş, resim ve ilgi alanları sonradan düzenlenir. Yaklaşık 170 ilgi alanı kaydırılarak veya aranarak seçilir, listede olmayan yazılıp eklenir; Aynısını Bul oyunu bu resimleri sorar |
-| Formlar | Geçersiz karakter hiç yazılmaz (ad, telefon, e-posta, program adı); Kaydet yalnızca değişiklik varsa açılır, kaydetmeden çıkarken sorulur |
-| Kısıtlamalar, program, raporlar | Ekran süresi (yalnızca Oyunlar, Videolar ve Konuşalım sayılır; her çocuk için ayrı), kullanım saatleri, açık bölümler, zorluk, "Sesler" (Bulut, yönergeler ve videolar susar, Kartlar konuşur); resimli günlük program; 7 günlük rapor ve duygu günlüğü |
+| Login and Face ID | Log in once with a password, then Face ID is enough. Without Face ID a PIN is used. The parent area locks again after 2 minutes in the background or when the phone changes mode. Logging out removes the child pairing stored on the phone. |
+| Connecting the child's phone | "Pair device" gives a code that is valid for 10 minutes and works once. When the child's phone enters it, both screens show the same number and the parent approves. A connected phone can be removed in the same place. |
+| Live status | Which section the child is in, when the child was last seen, and the stars earned |
+| Switch to child mode | A switch on the home page: the phone goes to child mode and the parent area locks |
+| Call for help | When the child presses "Help", the parent gets a notification and a large alert. "I saw it, I'm coming" appears on every child screen as "Your family is coming". If the child cancels, the alert closes and says that Help was pressed by mistake. |
+| Help notifications | On first login the reason is explained and permission is requested. While notifications are off, a warning card stays on the home page. |
+| Help number | Entered on the home page or in the settings. If a call for help cannot be sent without internet, or stays unanswered for 1 minute, the button "Call my family" on the child's screen dials this number. |
+| Walkie | Live push-to-talk (WebRTC): parent and child hold the button and talk while both are on the Walkie screen. If no connection is made within 20 seconds, the screen says so and keeps trying. The parent is notified when the child arrives; the child sees "Your family is on the walkie" when the parent is there. |
+| Location | Apple map inside the application: the child's position and address, updated live while the parent is looking; step-by-step directions by car or on foot; saved places such as home or school with notices on leaving and arriving; an optional lock for games, videos and chat while the child is outside; recent movements |
+| Child profile | Name, age, picture and interests can be edited later. About 170 interests can be scrolled or searched, and missing ones can be typed in. The game "Find the Same" uses these pictures. |
+| Forms | Invalid characters cannot be typed (name, phone, email, schedule title). Save is active only after a change, and leaving with unsaved changes asks first. |
+| Limits, schedule, reports | Screen time (only Games, Videos and Let's Talk count, separately for each child), allowed hours, open sections, difficulty and "Sounds" (Cloudy, instructions and videos become silent, Cards still speak); a picture-based daily schedule; a 7-day report with a feelings diary |
 
-**Çocuk modu** — her ekranın altında aynı yerde **Yardım** düğmesi
+**Child mode** — the **Help** button is in the same place on every screen
 
-| Bölüm | Açıklama |
+| Section | Description |
 | --- | --- |
-| Modunu seç | Ana ekranda Bulut "Bugün nasıl hissediyorsun?" diye sorar; seçilen duygu sohbeti başlatır ve ebeveyn raporuna yazılır |
-| Konuşalım (Bulut) | Sesli sohbet arkadaşı: yavaş, yumuşak ses (İngilizcede adı Cloudy); konuşamayan çocuklar için resimli cevaplar; birlikte nefes egzersizi |
-| Oyunlar | Aynısını Bul, Renkler, Duygular, Sayalım, Sırala, Hafıza — yanlışta ceza yok |
-| Videolar | 5 eğitici video: el yıkama, diş fırçalama, duygular, nefes, selamlaşma |
-| Günüm, Kartlar, Telsiz | Görsel program, konuşma kartları (AAC), ailesiyle canlı bas-konuş |
-| Sakinleş (Bulut) | Bulut kendisi konuşmaya başlar, çocuğu dinler ve cevabına göre sürdürür: nefes, seçimlerine göre değişen üç masal, renk bulma, hayvanlar, sayma. Çevresindeki ışık konuşurken dalgalanır, dinlerken çocuğun sesiyle büyür. Çocuk susarsa masal anlatır, sonra sessizce nefes alır; Bulut'a dokununca hemen susar. Yardımdan gelindiyse "Ailen gelene kadar" oyalar |
-| Kapalı bölüm | Ebeveynin kapattığı bölümü Bulut önermez, adresle de açılmaz. Telsiz kapalıyken bile aile çağırınca ve Yardım'dan açılır |
-| Mola ekranı | Süre dolunca veya saat dışında çıkar; Günüm, Kartlar, Telsiz, Sakinleş ve Yardım burada da açıktır |
-| Yardım | Çağrı internet yokken telefonda bekler, bağlantı gelince kendiliğinden gider. 5 dakika içinde tekrar girmek ikinci alarm göndermez |
-| Ebeveyn | Küçük düğme; ebeveynin telefonunda Face ID, çocuğun kendi telefonunda kurulumda belirlenen çıkış PIN'i ile ebeveyn moduna döner |
+| How do you feel today? | Cloudy, the cloud character, asks on the home screen. The chosen feeling starts the conversation and is added to the parent's report. |
+| Let's Talk (Cloudy) | A companion with a slow, soft voice; picture answers for children who do not speak; breathing together |
+| Games | Find the Same, Colours, Feelings, Let's Count, In Order, Memory. A wrong answer has no penalty. |
+| Videos | Five educational videos: washing hands, brushing teeth, feelings, breathing, greeting |
+| My Day, Cards, Walkie | Visual schedule, communication cards (AAC), live push-to-talk with the family |
+| Calm (Cloudy) | Cloudy starts to talk, listens to the child and continues according to the answer: breathing, three stories that change with the child's choices, finding colours, animals, counting. The light around Cloudy moves while speaking and grows with the child's voice while listening. If the child stays silent, Cloudy tells a story and then only breathes. Touching Cloudy stops the voice at once. When opened from Help, it keeps the child company until the family arrives. |
+| Closed section | Cloudy does not suggest a section that the parent has closed, and it cannot be opened by its address either. Even when Walkie is closed, it opens from Help and when the family calls. |
+| Break screen | Shown when the time is used up or outside the allowed hours. My Day, Cards, Walkie, Calm and Help stay open here. |
+| Help | Without internet the call waits on the phone and is sent by itself when the connection returns. Opening Help again within 5 minutes does not send a second alarm. |
+| Parent | A small button that leads back to parent mode: with Face ID on the parent's phone, with the exit PIN chosen during setup on the child's own phone |
 
-## Çalıştırma
+## Running the application
 
 ```bash
 flutter pub get
-flutter run                                   # demo verisiyle (kurulum gerekmez)
-flutter run --dart-define=BACKEND=firebase    # gerçek Firebase projesiyle (otizm-destek)
+flutter run                                   # demo data, no setup needed
+flutter run --dart-define=BACKEND=firebase    # the real Firebase project (otizm-destek)
 flutter test
 ```
 
-> **Hedef platform:** şimdilik yalnızca **iOS**; geliştirme ve kontroller iPhone simülatöründe yapılır.
-> `android/` ve `web/` klasörleri ileride gerekirse diye duruyor ama bakımı yapılmıyor.
+> **Target platform:** only **iOS** for now. Development and checks are done on the iPhone simulator.
+> The `android/` and `web/` folders are kept for later and are not maintained.
 
-VS Code'da aynı iki seçenek **Çalıştır ve Hata Ayıkla** menüsünde hazır:
-"Autism Support (Firebase)" ve "Autism Support (Demo verisi)".
+In VS Code the same two options are in the **Run and Debug** menu:
+"Autism Support (Firebase)" and "Autism Support (Demo data)".
 
-Demo modunda uygulama her açılışta aynı örnek veriyle başlar:
+In demo mode the application starts with the same sample data every time:
 
 | | |
 | --- | --- |
-| Ebeveyn girişi | `demo@otizm.app` / `123456` |
-| Çocuk cihazı eşleştirme kodu | `123456` |
-| Ebeveyn PIN'i | Hazır PIN yoktur: bu telefonda ilk girişten sonra siz belirlersiniz |
+| Parent login | `demo@otizm.app` / `123456` |
+| Pairing code for the child's phone | `123456` |
+| Parent PIN | There is no ready-made PIN: you choose one after the first login on the phone |
 
-**Simülatörde Face ID:** Simulator menüsünden **Features → Face ID → Enrolled** seçin;
-uygulama Face ID istediğinde **Features → Face ID → Matching Face** ile onaylayın
-(**Non-matching Face** ile başarısız denemeyi görebilirsiniz).
+**Face ID on the simulator:** choose **Features → Face ID → Enrolled** in the simulator menu. When
+the application asks for Face ID, confirm with **Features → Face ID → Matching Face**
+(**Non-matching Face** shows a failed attempt).
 
-**Ekran turu:** tüm ekranların görüntüsünü simülatörde otomatik almak için
+**Screen tour:** takes a picture of every screen on the simulator
 
 ```bash
 flutter drive --driver=test_driver/integration_test.dart \
-  --target=integration_test/screenshot_tour_test.dart -d <simülatör-kimliği>
+  --target=integration_test/screenshot_tour_test.dart -d <simulator-id>
 ```
 
-Görüntüler `build/screenshots/` altına kaydedilir.
+The pictures are saved in `build/screenshots/`. `flutter drive` removes the application from the
+simulator when it finishes; add `--keep-app-running` to keep it.
 
-## Proje yapısı
+## Project structure
 
-Kod iki ana klasöre ayrılır. Kural: **backend, frontend'i hiç import etmez.**
+The code is divided into two main folders. One rule holds: **the backend never imports the frontend.**
 
 ```
 otizm_destek/
 ├── lib/
-│   ├── main.dart            Giriş noktası
-│   ├── backend/             Veri ve iş mantığı — arayüz kodu yok
-│   └── frontend/            Ekranlar ve görünüm — veri katmanını yalnızca backend/state üzerinden kullanır
+│   ├── main.dart            Entry point
+│   ├── backend/             Data and business logic, no interface code
+│   └── frontend/            Screens and appearance; reaches data through backend/state
 ├── test/
-│   ├── backend/             İş kuralı testleri
-│   └── frontend/            Uygulama akışı testleri
-├── firebase/                Firestore güvenlik kuralları ve indeksler
-├── firebase.json            Firebase CLI ayarı
-└── android/ ios/ ...        Platform dosyaları (Flutter üretir)
+│   ├── backend/             Tests of the business rules
+│   └── frontend/            Tests of the application flow
+├── firebase/                Firestore security rules and indexes
+├── firebase.json            Firebase CLI configuration
+└── android/ ios/ ...        Platform files (generated by Flutter)
 ```
 
-### `lib/backend/` — veri ve iş mantığı
+### `lib/backend/` — data and business logic
 
 ```
 backend/
-├── config/          AppConfig: demo mu Firebase mi, PIN ve kod uzunlukları
-├── content/         Uygulamayla gelen içerik (eğitici videolar, iletişim kartları)
+├── config/          AppConfig: demo or Firebase, length of PIN and code
+├── content/         Content shipped with the application (videos, cards, interests, calming scenes)
 ├── models/          ParentUser, ChildProfile, ChildStatus, VoiceMessage, EmergencyAlert, ...
-├── repositories/    Soyut sözleşmeler + hangi uygulamanın kullanılacağı
-├── mock/            Bellek içi demo uygulaması
-├── firebase/        Firebase Auth + Firestore uygulaması
-├── local/           Yalnızca bu cihaza ait ayarlar (eşleşme, Face ID tercihi, süre, dil)
-├── state/           Riverpod: oturum, ebeveyn kilidi, mod geçişi, konum gönderme, canlı veri akışları
-├── logic/           Saf kurallar (testli):
-│   ├── companion_brain.dart   Konuşalım: Bulut'un sohbet kuralları ve nefes egzersizi
-│   ├── calm_guide.dart        Sakinleş: hazır sahneler arasında cevaba göre ilerleme
-│   ├── child_words.dart       İkisinin ortak sözcük tanıma kuralları
-│   ├── games/                 6 oyunun kuralları
-│   ├── screen_time_policy.dart, help_call_policy.dart, report_summary.dart
-├── services/        Cihaz servisleri (arayüz + cihaz uygulaması + test sahtesi):
-│                    Face ID, sakin sesli okuma, konuşma tanıma, ses kaydı/çalma,
-│                    canlı telsiz (WebRTC), bildirim, konum, telefonla arama
-└── utils/           Hata tipi, kimlik üretici
+├── repositories/    Abstract contracts and the choice of implementation
+├── mock/            In-memory demo implementation
+├── firebase/        Firebase Auth and Firestore implementation
+├── local/           Settings of this phone only (pairing, Face ID preference, time, language)
+├── state/           Riverpod: session, parent lock, mode switch, location reporting, live data streams
+├── logic/           Pure rules (tested):
+│   ├── companion_brain.dart   Let's Talk: conversation rules and the breathing exercise
+│   ├── calm_guide.dart        Calm: moves between prepared scenes according to the answer
+│   ├── child_words.dart       Word recognition shared by both
+│   ├── games/                 Rules of the 6 games
+│   ├── screen_time_policy.dart, help_call_policy.dart, place_tracker.dart, report_summary.dart, ...
+├── services/        Device services (interface, device implementation, test fake):
+│                    Face ID, calm speech output, speech recognition, recording and playback,
+│                    live walkie (WebRTC), notifications, location, telephone calls
+└── utils/           Error type, id generator, safe reading of records
 ```
 
-### `lib/frontend/` — ekranlar ve görünüm
+### `lib/frontend/` — screens and appearance
 
 ```
 frontend/
 ├── app.dart, router.dart, routes.dart
-├── theme/           Renkler, ebeveyn ve çocuk temaları, ölçüler
-├── widgets/         İki modun ortak bileşenleri (widgets.dart hepsini dışa verir), telsiz ve sesli mesaj
-├── utils/           Zaman ve uzaklık biçimlendirme, sesli yol tarifini açma
+├── theme/           Colours, parent and child themes, sizes
+├── widgets/         Components shared by both modes (exported by widgets.dart), walkie, voice message
+├── utils/           Formatting of time and distance, opening spoken directions
 └── screens/
-    ├── entry/       Çocuk / ebeveyn seçimi (ilk ekran), giriş, kayıt, şifre sıfırlama, eşleştirme
-    ├── parent/      Kabuk (alt menü), kilit, telsiz, raporlar, kısıtlamalar, program
-    │   ├── child_form/   Çocuk ekleme ve profil düzenleme, ilgi alanları
-    │   ├── home/         Ana sayfa
-    │   ├── location/     Konum sekmesi, kayıtlı yerler, yol tarifi
-    │   ├── settings/     Ayarlar, Bilgilerimi güncelle ve formları
-    │   └── widgets/      Birden çok ekranın kullandığı parçalar (acil uyarı, dinleyiciler, eşleştirme…)
-    └── child/       Kabuk (tema, süre, Yardım çubuğu), ana ekran ve bölümlerin ekranları
-        ├── calm/         Sakinleş: konuşan, dinleyen Bulut ve ışığı
-        ├── companion/    Bulut ile sesli sohbet
-        ├── games/        Oyun listesi ve 3 oyun görünümü (seçmeli, sırala, hafıza)
-        └── widgets/      Çocuk arayüz kiti (ChildPage, ChildDock, ChildButton…)
+    ├── entry/       Child or parent (first screen), login, sign-up, password reset, pairing
+    ├── parent/      Shell (bottom menu), lock, walkie, reports, limits, schedule
+    │   ├── child_form/   Adding a child, editing the profile, interests
+    │   ├── home/         Home page
+    │   ├── location/     Location tab, saved places, directions
+    │   ├── settings/     Settings, "Update my details" and its forms
+    │   └── widgets/      Parts used by several screens (help alert, listeners, pairing, ...)
+    └── child/       Shell (theme, time, Help bar), home screen and the sections
+        ├── calm/         Calm: the talking and listening Cloudy and its light
+        ├── companion/    Conversation with Cloudy
+        ├── games/        List of games and 3 game views (choice, order, memory)
+        └── widgets/      Child interface kit (ChildPage, ChildDock, ChildButton, ...)
 
-tools/videos/        Eğitici videoları üreten betik
-integration_test/    Simülatörde ekran turu
+tools/videos/        Script that produces the educational videos
+integration_test/    Screen tour and walkie test on the simulator
 ```
 
-### Katmanlar nasıl konuşur?
+In the code Cloudy is called `Bulut`, the Turkish word for cloud.
+
+### How the layers work together
 
 ```
-Ekran (frontend/screens)
+Screen (frontend/screens)
    │  ref.watch(...) / ref.read(...)
    ▼
-Durum (backend/state)            ← oturum, mod, eşleşme, canlı veri akışları
+State (backend/state)            ← session, mode, pairing, live data streams
    │
    ▼
-Repository arayüzü (backend/repositories)
+Repository contract (backend/repositories)
    │
-   ├── backend/mock       (varsayılan)
+   ├── backend/mock       (default)
    └── backend/firebase   (--dart-define=BACKEND=firebase)
 ```
 
-Ekranlar hiçbir zaman doğrudan Firebase'e dokunmaz: canlı veriyi `backend/state` içindeki
-sağlayıcılardan okur, değişikliği repository arayüzüyle yazar. Hangi veri katmanının kullanılacağına yalnızca
-[repository_providers.dart](lib/backend/repositories/repository_providers.dart) karar verir;
-bu sayede testler ve demo Firebase olmadan çalışır.
+Screens never touch Firebase directly: they read live data from the providers in `backend/state`
+and write changes through a repository contract. Only
+[repository_providers.dart](lib/backend/repositories/repository_providers.dart) decides which data
+layer is used, so the tests and the demo run without Firebase.
 
-### Metinler ve dil
+### Texts and languages
 
-Yeni metinler baştan iki dilde yazılır: [app_tr.arb](lib/l10n/app_tr.arb) (asıl) ve
-[app_en.arb](lib/l10n/app_en.arb). Metin ekledikten sonra `flutter gen-l10n` çalıştırın.
+New texts are written in both languages from the start: [app_tr.arb](lib/l10n/app_tr.arb) (template)
+and [app_en.arb](lib/l10n/app_en.arb). Run `flutter gen-l10n` after adding a text.
 
-- Ekranlarda `context.strings.cancel`, ekranı olmayan yerlerde `ref.read(stringsProvider).cancel`
-- Dil [language.dart](lib/backend/local/language.dart) içindeki `languageProvider`'dadır; Bulut'un sesi ve dinlemesi de ona uyar
-- `language_test.dart` her metnin iki dilde de bulunduğunu denetler
+- On screens use `context.strings.cancel`; in `initState`, in listeners and outside screens use `ref.read(stringsProvider).cancel`
+- The language is kept in `languageProvider` in [language.dart](lib/backend/local/language.dart); Cloudy's voice and hearing follow it
+- `language_test.dart` checks that every text exists in both languages
 
-Uygulama **İngilizce açılır**; Türkçe, ilk ekrandan veya Ayarlar → Dil'den seçilir ve o telefonda
-kalır. ARB dışında iki dilde duran içerik: Sakinleş'in sahneleri (`calm_scenes_tr/en.dart`), çocuğun
-sözlerini tanıyan sözcükler (`child_words_tr/en.dart`), videolar (`assets/videos/tr`, `en`) ve iPhone'un
-izin yazıları (`Info.plist`, `tr.lproj/InfoPlist.strings`). `english_test.dart` ekranları İngilizce
-açar ve Türkçe yazı kalırsa düşer. Testlerin çoğu Türkçe metinlerle yazılmıştır.
+The chosen language stays on that phone. Some content is kept in two languages outside the ARB
+files: the calming scenes (`calm_scenes_tr/en.dart`), the words used to understand the child
+(`child_words_tr/en.dart`), the videos (`assets/videos/tr`, `en`) and the permission texts of the
+iPhone (`Info.plist`, `tr.lproj/InfoPlist.strings`). `english_test.dart` opens the screens in English
+and fails if Turkish text remains. Most other tests use the Turkish texts.
 
-### Yönlendirme
+### Navigation
 
-Uygulama her açıldığında "Çocuk mu, ebeveyn mi?" diye sorar; seçim saklanmaz. Çocuk doğrudan
-girer: kendi telefonunda eşleşmeyle, ebeveynin telefonunda onun açık oturumuyla. Ebeveyn bir kez
-giriş yaptıktan sonra Face ID veya PIN yeter; çocuğun kendi telefonunda yalnızca PIN geçer.
-[router.dart](lib/frontend/router.dart) seçime göre kullanıcının nerede olabileceğine karar verir:
+Every time it opens, the application asks who is using it; the choice is not stored. The child enters
+directly: through pairing on their own phone, or through the open session on the parent's phone. After
+logging in once, the parent needs only Face ID or the PIN; on the child's own phone only the PIN is
+accepted. [router.dart](lib/frontend/router.dart) decides where the user may be:
 
-| Seçim | Koşul | Gidilen yer |
+| Choice | Condition | Destination |
 | --- | --- | --- |
-| Henüz yok (her açılış) | | `/welcome` |
-| Ebeveyn | Giriş yok | `/login`: e-posta + şifre, telefon + SMS kodu, kayıt, şifre yenileme |
-| Ebeveyn | Giriş var, kilitli | `/parent-lock` (Face ID / PIN; ikisi de yoksa yeniden giriş, oturum kapanmaz) |
-| Ebeveyn | Kilit açık | `/parent`, `/parent/location`, `/parent/walkie`, `/parent/settings` |
-| Çocuk | Eşleşme yok | `/pair` |
-| Çocuk | Eşleşmiş | `/child/...` |
+| None yet (every start) | | `/welcome` |
+| Parent | Not logged in | `/login`: email and password, phone and SMS code, sign-up, password reset |
+| Parent | Logged in, locked | `/parent-lock` (Face ID or PIN; without either, log in again while the session stays open) |
+| Parent | Unlocked | `/parent`, `/parent/location`, `/parent/walkie`, `/parent/settings` |
+| Child | Not paired | `/pair` |
+| Child | Paired | `/child/...` |
 
-## Frontend temeli
+## Interface
 
-### Tasarım ölçüleri
+### Sizes and design language
 
-Sayılar ekranlara tek tek yazılmaz; [ui_constants.dart](lib/frontend/theme/ui_constants.dart) kullanılır:
+Numbers are not written into the screens; [ui_constants.dart](lib/frontend/theme/ui_constants.dart) is used:
 
-| Sınıf | İçerik |
+| Class | Content |
 | --- | --- |
 | `AppSpacing` | `xs 4 · sm 8 · md 16 · lg 24 · xl 32` |
 | `AppRadius` | `sm 12 · md 16 · lg 24 · xl 32` |
-| `ChildUi` | en küçük dokunma alanı (64), ana ekranda en fazla kart (6), alt çubuk yüksekliği, nefes döngüsü |
+| `ChildUi` | smallest touch area (64), most cards on the home screen (6), height of the bottom bar, breathing cycle |
 
-**Tasarım dili.** Ebeveyn tarafı "sakin kontrol": açık gri zemin, beyaz ince kenarlı kartlar,
-tek vurgu rengi (indigo), net başlık hiyerarşisi, alt menü. Çocuk tarafı "yumuşak ve
-öngörülebilir": sıcak krem zemin, düşük doygunluklu pastel kartlar, büyük emoji, her ekranın
-altında aynı yerde Yardım düğmesi. Bulut, uygulamanın kodla çizilmiş sakin karakteridir.
+The parent side is calm and informative: light grey background, white cards with a thin border, one
+accent colour (indigo), clear headings and a bottom menu. The child side is soft and predictable: warm
+cream background, pastel cards with low saturation, large pictures, and the Help button in the same
+place on every screen. Cloudy is drawn in code.
 
-### Ortak bileşenler
+### Shared components
 
-| Bileşen | Nerede | Ne için |
+| Component | Location | Purpose |
 | --- | --- | --- |
-| `AsyncValueView` | `widgets/` | Yükleniyor / hata / veri durumları |
-| `EmptyState` | `widgets/` | Boş liste mesajı |
-| `PrimaryButton` | `widgets/` | Form butonu (yükleniyor göstergeli) |
-| `ErrorText` | `widgets/` | Form hata mesajı |
-| `FormSubmit` | `widgets/form_submit.dart` | Formların ortak davranışı: bekleme göstergesi, hata, zaman aşımı |
-| `SaveBar`, `UnsavedGuard` | `widgets/save_bar.dart` | Alttaki Kaydet düğmesi; kaydetmeden çıkma sorusu |
-| `Typing`, `PhoneField`, `EmojiField` | `widgets/` | Alan türüne göre yazılabilecek karakterler (kurallar: `backend/logic/typing_rules.dart`) |
-| `SectionHeader` | `widgets/` | Bölüm başlığı |
-| `PinPad`, `showParentPinDialog` | `widgets/` | PIN girişi ve ebeveyn doğrulaması |
-| `AppCard`, `AvatarBadge`, `StatusPill` | `widgets/` | Kart yüzeyi, emoji avatar, durum etiketi |
-| `BigCode`, `CopyButton` | `widgets/` | Başka telefona taşınacak kod ve "Kopyala" düğmesi |
-| `PinEntry`, `NewPinEntry`, `confirmAccount` | `widgets/` | PIN sorma, yeni PIN belirleme, "PIN'imi unuttum" için hesap şifresiyle onay |
-| `verifyParent` | `widgets/` | Önce Face ID (yalnızca ebeveynin kendi telefonunda), olmazsa PIN |
-| `LiveWalkie`, `LiveTalkButton` | `widgets/live_walkie.dart` | Canlı telsiz bağlantısı ve bas-konuş düğmesi (ebeveyn ve çocuk ortak) |
-| `TalkButtonFace` | `widgets/talk_button.dart` | İki bas-konuş düğmesinin ortak görünümü |
-| `PushToTalkButton`, `VoiceMessageBubble` | `widgets/voice_message.dart` | Sesli mesaj kaydı ve dinleme (Mesajlar bölümü için) |
-| `StatCard`, `ChildPresencePill` | `screens/parent/widgets/` | Rapor kartı, canlı durum |
-| `ChildPage` | `screens/child/widgets/` | Her çocuk ekranının iskeleti (geri, başlık, izleme) |
-| `BulutCharacter` | `widgets/` | Yüz ifadeli, nefes alabilen Bulut |
-| `ChildDock` | `screens/child/widgets/` | Alttaki Yardım çubuğu |
-| `BigCardButton`, `ChildButton`, `ChildMessage` | `screens/child/widgets/` | Büyük kart, geniş buton, durum ekranı |
-| `ParentSwitchButton` | `screens/child/widgets/` | Face ID ile ebeveyn moduna dönüş |
+| `AsyncValueView` | `widgets/` | Loading, error and data states |
+| `EmptyState` | `widgets/` | Message for an empty list |
+| `PrimaryButton` | `widgets/` | Form button with a loading indicator |
+| `ErrorText` | `widgets/` | Form error message |
+| `FormSubmit` | `widgets/form_submit.dart` | Shared behaviour of forms: waiting, error, time-out |
+| `SaveBar`, `UnsavedGuard` | `widgets/save_bar.dart` | Save button at the bottom; question before leaving with unsaved changes |
+| `Typing`, `PhoneField`, `EmojiField` | `widgets/` | Characters allowed in each kind of field (rules: `backend/logic/typing_rules.dart`) |
+| `LanguageSwitch` | `widgets/language_switch.dart` | English / Turkish |
+| `SectionHeader` | `widgets/` | Section heading |
+| `PinPad`, `showParentPinDialog` | `widgets/` | PIN entry and parent verification |
+| `AppCard`, `AvatarBadge`, `StatusPill` | `widgets/` | Card surface, emoji avatar, status label |
+| `BigCode`, `CopyButton` | `widgets/` | A code to carry to another phone, and the "Copy" button |
+| `PinEntry`, `NewPinEntry`, `confirmAccount` | `widgets/` | Asking for the PIN, choosing a new one, and confirming with the account password after "I forgot my PIN" |
+| `verifyParent` | `widgets/` | Face ID first (only on the parent's own phone), otherwise the PIN |
+| `LiveWalkie`, `LiveTalkButton` | `widgets/live_walkie.dart` | Live walkie connection and talk button for both sides |
+| `TalkButtonFace` | `widgets/talk_button.dart` | Shared appearance of the two talk buttons |
+| `PushToTalkButton`, `VoiceMessageBubble` | `widgets/voice_message.dart` | Recording and playing voice messages (for the planned Messages section) |
+| `StatCard`, `ChildPresencePill` | `screens/parent/widgets/` | Report card, live status |
+| `ChildPage` | `screens/child/widgets/` | Frame of every child screen (back, title, activity tracking) |
+| `BulutCharacter` | `widgets/` | Cloudy with facial expressions and breathing |
+| `ChildDock` | `screens/child/widgets/` | Help bar at the bottom |
+| `BigCardButton`, `ChildButton`, `ChildMessage` | `screens/child/widgets/` | Large card, wide button, status screen |
+| `ParentSwitchButton` | `screens/child/widgets/` | Return to parent mode |
 
-### Çocuk arayüzü tasarım ilkeleri
+### Design principles of the child interface
 
-| İlke | Uygulama |
+| Principle | Implementation |
 | --- | --- |
-| Sakin renkler | [app_colors.dart](lib/frontend/theme/app_colors.dart): pastel palet, kırmızı yok |
-| Az uyarıcı | [app_theme.dart](lib/frontend/theme/app_theme.dart): dokunma dalgası kapalı; ebeveyn animasyonları kapatabilir |
-| Büyük dokunma alanı | `ChildUi.minTouchSize = 64` |
-| Az seçenek | Ana ekranda en fazla 6 kart; her durum ekranında tek belirgin buton |
-| Öngörülebilirlik | `ChildPage` ile sabit başlık/geri yeri, "Şimdi → Sonra", her etkinliğin sabit rengi |
-| Ceza yok | Eşleştirmede yanlış cevapta "Tekrar deneyelim", hata sesi yok |
-| Kontrollü çıkış | "Ebeveyn" düğmesi Face ID (yoksa PIN) ister; geri tuşu ana ekranda devre dışı |
-| Sakin ses | Bulut ve yönergeler normalden yavaş, hafif düşük perdeli, cümle arası duraklamalı ses |
-| Konuşmadan iletişim | Bulut ile sohbette resimli hazır cevaplar; Kartlar bölümü (AAC) |
-| Her zaman yardım | Yardım düğmesi mola ekranı dahil her ekranda |
+| Calm colours | [app_colors.dart](lib/frontend/theme/app_colors.dart): pastel palette, no bright red |
+| Few stimuli | [app_theme.dart](lib/frontend/theme/app_theme.dart): no touch ripple; the parent can turn animations off |
+| Large touch areas | `ChildUi.minTouchSize = 64` |
+| Few choices | At most 6 cards on the home screen; one clear button on every status screen |
+| Predictability | Title and back button always in the same place (`ChildPage`), "Now → Next", a fixed colour for each activity |
+| No penalty | "Let's try again" after a wrong answer, no error sound |
+| Controlled exit | The "Parent" button asks for Face ID or the PIN; going back is disabled on the home screen |
+| Calm voice | Cloudy and the instructions speak more slowly and slightly lower than normal, with pauses between sentences |
+| Communication without speech | Picture answers in the conversation with Cloudy; the Cards section (AAC) |
+| Help at all times | The Help button is on every screen, including the break screen |
 
-### Yeni bir çocuk bölümü eklemek
+### Adding a child section
 
-1. [activity_type.dart](lib/backend/models/activity_type.dart) içindeki `ActivityType`'a değer ekle
-   (ana ekranda görünecekse `homeTiles`'a da).
-2. `lib/frontend/screens/child/` altında `ChildPage.activity(...)` kullanan ekranı yaz.
-3. [router.dart](lib/frontend/router.dart) içinde `/child` altına rotasını ekle.
-4. [activity_style.dart](lib/frontend/screens/child/widgets/activity_style.dart)'ta rengini ve açıklamasını ver.
+1. Add a value to `ActivityType` in [activity_type.dart](lib/backend/models/activity_type.dart)
+   (and to `homeTiles` if it should appear on the home screen).
+2. Write the screen in `lib/frontend/screens/child/` with `ChildPage.activity(...)`.
+3. Add its route below `/child` in [router.dart](lib/frontend/router.dart).
+4. Give it a colour and a description in [activity_style.dart](lib/frontend/screens/child/widgets/activity_style.dart).
 
-### Eğitici videoları yeniden üretmek
+### Producing the educational videos again
 
 ```bash
-python3 tools/videos/generate_videos.py          # hepsi
-python3 tools/videos/generate_videos.py en       # yalnızca bir dil
-python3 tools/videos/generate_videos.py en nefes # yalnızca biri
+python3 tools/videos/generate_videos.py          # all videos
+python3 tools/videos/generate_videos.py en       # one language
+python3 tools/videos/generate_videos.py en nefes # one video
 ```
 
-macOS `say` (Türkçe "Yelda", İngilizce "Samantha" sesi), ffmpeg ve Pillow gerekir. Senaryolar betiğin içindedir;
-çıktı `assets/videos/<dil>/` altına yazılır. Süre değişirse
-[video_catalog.dart](lib/backend/content/video_catalog.dart) güncellenir.
+The script needs macOS `say` (voices "Samantha" for English and "Yelda" for Turkish), ffmpeg and
+Pillow. The scripts of the videos are inside it, and the output goes to `assets/videos/<language>/`.
+If a length changes, update [video_catalog.dart](lib/backend/content/video_catalog.dart).
 
 ## Firebase
 
-Proje kurulu ve bağlı:
+The project is set up and connected:
 
 | | |
 | --- | --- |
-| Proje | `otizm-destek` ([konsol](https://console.firebase.google.com/project/otizm-destek/overview)), ücretsiz Spark planı |
-| Giriş yöntemleri | E-posta/Şifre (ebeveyn), Anonim (çocuk cihazı) |
-| Firestore | `eur3` (Avrupa) |
-| Uygulamalar | Android `com.ornek.otizm_destek`, iOS `com.ornek.otizmDestek` |
+| Project | `otizm-destek`, free Spark plan |
+| Sign-in methods | Email/Password (parent), Anonymous (child's phone) |
+| Firestore | `eur3` (Europe) |
+| Applications | Android `com.ornek.otizm_destek`, iOS `com.ornek.otizmDestek` |
 
-Güvenlik kuralları değişince yeniden yüklemek için:
+To upload the security rules after a change:
 
 ```bash
 firebase deploy --only firestore --project otizm-destek
 ```
 
-Kurallar canlıya hemen geçer; önce sahte sunucuda deneyin (Java gerekir):
+The rules become active immediately. Try them on the local emulator first (needs Java):
 
 ```bash
 firebase emulators:exec --only firestore --project demo-kurallar \
   "python3 firebase/test/kural_testi.py"
 ```
 
-### Sıfırdan kurulum (başka bir Firebase projesi için)
+### Setup for another Firebase project
 
-1. [Firebase konsolunda](https://console.firebase.google.com) bir proje oluştur.
-2. **Authentication → Sign-in method** altında **E-posta/Şifre** ve **Anonim** girişi aç
-   (çocuk cihazları anonim oturumla bağlanır).
-3. **Firestore Database** oluştur (bölge: `eur3` veya `europe-west1`).
-4. Proje klasöründe:
+1. Create a project in the [Firebase console](https://console.firebase.google.com).
+2. Under **Authentication → Sign-in method**, enable **Email/Password** and **Anonymous**
+   (the child's phone uses an anonymous session).
+3. Create a **Firestore Database** (region `eur3` or `europe-west1`).
+4. In the project folder:
 
    ```bash
    firebase login
-   flutterfire configure --project=<proje-id> --platforms=android,ios \
+   flutterfire configure --project=<project-id> --platforms=android,ios \
      --out=lib/backend/firebase/firebase_options.dart
-   firebase deploy --only firestore --project <proje-id>
+   firebase deploy --only firestore --project <project-id>
    ```
 
-### Firestore yapısı ve güvenlik
+### Firestore structure and security
 
 ```
 parents/{uid}
 pairingCodes/{code}          { childId, parentId, createdAt, usedBy }
-children/{childId}           profil + ayarlar + yardım numarası (helpPhone)
-  devices/{deviceUid}        çocuğun telefonları { code, pairedAt, approved, check }
-  live/status                anlık durum (etkinlik, konum, yıldız)
-  schedule/{itemId}          görsel program adımları
-  sessions/{id}              etkinlik oturumları
-  emotions/{id}              duygu günlüğü
-  walkie/{id}                sesli mesaj (ses belgenin içinde, en fazla ~400 KB)
-  walkieLive/channel         canlı telsiz: kim burada (nabız), WebRTC teklif/cevap
-    parentCandidates/{id}    ebeveynin bağlantı adayları
-    childCandidates/{id}     çocuğun bağlantı adayları
-  alerts/{id}                acil yardım çağrısı (active → acknowledged / cancelled)
+children/{childId}           profile, settings, help number (helpPhone)
+  devices/{deviceUid}        the child's phones { code, pairedAt, approved, check }
+  live/status                current state (activity, location, stars)
+  schedule/{itemId}          steps of the visual schedule
+  sessions/{id}              activity sessions
+  emotions/{id}              feelings diary
+  walkie/{id}                voice message (sound inside the document, at most about 400 KB)
+  walkieLive/channel         live walkie: who is here (heartbeat), WebRTC offer and answer
+    parentCandidates/{id}    connection candidates of the parent
+    childCandidates/{id}     connection candidates of the child
+  alerts/{id}                call for help (active → acknowledged / cancelled)
 ```
 
-[firebase/firestore.rules](firebase/firestore.rules) bir çocuğun verisini yalnızca `parentIds`
-listesindeki ebeveynlere ve ebeveynin onayladığı çocuk telefonlarına açar. Çocuğun telefonu
-eşleştirme kodunu girdiğinde anonim oturum açar ve `devices/{uid}` belgesine onaysız bir istek
-yazar. Kural isteği yalnızca kod taze (10 dakika) ve kullanılmamışsa kabul eder; telefon, ebeveyn
-onaylayana kadar hiçbir veriyi göremez. Çocuk telefonu programda sadece "tamamlandı" alanını
-değiştirebilir, ayarları ve ebeveynin yazdıklarını değiştiremez. Yazılan her alanın adı, türü ve
-boyutu da denetlenir; okunamayan bir kayıt uygulamayı kilitlemez, atlanır.
+[firebase/firestore.rules](firebase/firestore.rules) opens the data of a child only to the parents in
+the `parentIds` list and to the phones they have approved. When the child's phone enters the pairing
+code, it opens an anonymous session and writes an unapproved request to `devices/{uid}`. The rule
+accepts the request only if the code is fresh (10 minutes) and unused, and the phone sees no data until
+the parent approves it. The child's phone can change only the "done" field of the schedule; it cannot
+change the settings or anything else the parent has written. The name, type and size of every written
+field are checked as well. A record that cannot be read is skipped and does not block the application.
 
-## Bilinen sınırlar
+## Known limits
 
-| Konu | Durum | Çözüm |
+| Topic | Current state | Solution |
 | --- | --- | --- |
-| Uygulama kapalıyken bildirim | Yardım çağrısı ve telsiz bildirimleri ebeveyn uygulaması açıkken / arka plandayken gelir | FCM + Cloud Functions (Firebase Blaze planı) ve Apple Developer hesabı ile APNs |
-| "Aileni ara" | Simülatörde arama yapılamaz: düğme numarayı ekrana yazar. Gerçek iPhone'da henüz denenmedi. Yalnızca Türkiye cep numaraları kabul edilir | Gerçek iPhone'da deneme |
-| Konum | Çocuk modu açıkken konum sürekli izlenir ve 10 m hareketle, en sık 5 saniyede bir gönderilir (`LocationReporter`). Çocuğun kendi telefonunda arka planda da sürer; iPhone mavi konum işaretini gösterir ve pil daha çok harcanır. Uygulama kaydırılıp kapatılırsa konum durur. Yerden çıkış, giriş ve 100 m hareket `PlaceTracker` ile çocuğun telefonunda hesaplanır, `live/status` içindeki `placeEvents` ile ebeveyne gider. Ebeveyn uygulaması tamamen kapalıyken bildirim gelmez (ücretsiz plan); açılınca "Siz yokken" kartında görünür. Harita, adres, arama ve yol Swift tarafında MapKit'ten gelir (`ios/Runner/NativeMap.swift`), anahtar ve ücret gerekmez. Gerçek iPhone'da henüz denenmedi | Gerçek iPhone'da uzun süreli deneme |
-| Sakinleş'teki Bulut | Hazır içeriklidir: her cümle `backend/content/calm_scenes.dart` içinde yazar, yeni masal oraya eklenir. Mikrofon izni ekran açılınca değil, çocuk "Konuşmak için dokun"a basınca istenir; izin bir kez verilince Bulut kendiliğinden dinler. Simülatör konuşmayı telefonda çeviremediği için orada resimlere dokunulur. İçerik şimdilik yalnızca Türkçe; gerçek iPhone'da sesle denenmedi | Yeni masallar, İngilizce sahneler |
-| Bulut'un sohbeti | Kural tabanlı; anahtar sözcüklerle anlar. Ses yalnızca telefonda yazıya çevrilir; bunu desteklemeyen telefonda mikrofon kalkar, çocuk resimlerle konuşur | İleride serbest sohbet, sunucu üzerinden (çocuk verisi gizliliği değerlendirilerek) |
-| Canlı telsiz | Yalnızca iki taraf da Telsiz ekranındayken bağlanır (iOS ses oturumu başka bölümlerle çakışmasın diye); aynı telefon modunda kullanılamaz. Yalnızca STUN var, TURN sunucusu yok: bazı kısıtlı ağlarda (ör. kurumsal Wi-Fi) bağlantı kurulamayabilir | Kendi TURN sunucusu (ör. coturn) veya ücretli bir TURN hizmeti |
+| Notifications while the application is closed | Calls for help and walkie notices arrive while the parent's application is open or in the background | FCM with Cloud Functions (Firebase Blaze plan) and APNs with an Apple Developer account |
+| "Call my family" | The simulator cannot make calls, so the button shows the number. Not yet tried on a physical iPhone. Only Turkish mobile numbers are accepted | Test on a physical iPhone |
+| Location | In child mode the position is followed continuously and sent after 10 m of movement, at most every 5 seconds (`LocationReporter`). On the child's own phone this continues in the background; the iPhone shows its blue location sign and uses more battery. It stops if the application is swiped away. Leaving, arriving and movements of 100 m are calculated on the child's phone by `place_tracker.dart` and reach the parent through `placeEvents` in `live/status`. If the parent's application is fully closed, no notification arrives; the events appear in the card "While you were away" at the next start. Map, address, search and route come from MapKit in Swift (`ios/Runner/NativeMap.swift`) and need no key or payment. Not yet tried on a physical iPhone | Longer trial on a physical iPhone |
+| Cloudy in Calm | Every sentence is prepared in advance in `backend/content/calm_scenes_en.dart` and `calm_scenes_tr.dart`; new stories are added there. Microphone access is requested only when the child touches "Tap to talk"; after that Cloudy listens by itself. The simulator cannot turn speech into text on the device, so pictures are used there. Not yet tried with a voice on a physical iPhone | New stories, trial with real voices |
+| Conversation with Cloudy | Based on rules and keywords. Speech is turned into text only on the phone; if the phone does not support this, the microphone is hidden and the child uses pictures | More words and topics |
+| Live walkie | Connects only while both sides are on the Walkie screen, so that the iOS audio session does not conflict with other sections; not available when one phone is shared. It uses STUN without a TURN server, so a connection may fail on restricted networks such as company Wi-Fi | An own TURN server (for example coturn) or a paid service |
 
-## Sonraki adımlar
+## Next steps
 
-`TODO(...)` yorumları kodda ilgili yerleri işaretler (`TODO(konum)`, `TODO(ses)`, `TODO(içerik)`...).
-
-1. İki simülatörle uçtan uca dene: biri ebeveyn, biri çocuk (Firebase ile)
-2. Konumu gerçek iPhone'da dene (arka plan, pil)
-3. Uygulama kapalıyken bildirim (FCM)
-4. Sosyal hikayeler, ses-kelime oyunu, rapor grafikleri
-5. Ebeveynin kendi fotoğraflarıyla konuşma kartı ve program adımı eklemesi
+1. Try location, calls, speech and the walkie on physical iPhones (background use, battery)
+2. Notifications while the application is closed (FCM)
+3. Messages between child and family, several adults for one child, a repeating schedule with reminders
+4. Colour themes for children who are sensitive to certain colours
+5. Cards and schedule steps with the family's own photographs

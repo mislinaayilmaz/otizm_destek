@@ -10,7 +10,7 @@
       "args": ["--dart-define=BACKEND=firebase"]
     },
     {
-      "name": "Autism Support (Demo verisi)",
+      "name": "Autism Support (Demo data)",
       "request": "launch",
       "type": "dart",
       "program": "lib/main.dart"

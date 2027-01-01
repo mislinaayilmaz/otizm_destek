@@ -42,11 +42,11 @@ class MovementsCard extends ConsumerWidget {
             ListTile(
               dense: true,
               title: Text(
-                placeEventText(context, event),
+                placeEventText(context.strings, event),
                 style: text.bodyLarge,
               ),
               trailing: Text(
-                '${TimeFormat.day(event.at)} ${TimeFormat.hourMinute(event.at)}',
+                '${context.strings.day(event.at)} ${TimeFormat.hourMinute(event.at)}',
                 style: text.bodyMedium,
               ),
             ),

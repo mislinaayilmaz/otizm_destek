@@ -1,3 +1,5 @@
+import 'package:otizm_destek/l10n/app_strings.dart';
+
 /// İletişim panosundaki bir kart (AAC / PECS yaklaşımı).
 class CommunicationCard {
   const CommunicationCard(this.emoji, this.text);
@@ -11,21 +13,21 @@ class CommunicationCard {
 /// Varsayılan kart seti.
 ///
 /// TODO(içerik): Ebeveynin kendi fotoğraflarıyla kart eklemesi (Firebase Storage).
-const defaultCommunicationCards = [
-  CommunicationCard('🙋', 'Ben'),
-  CommunicationCard('🙏', 'İstiyorum'),
-  CommunicationCard('🚫', 'İstemiyorum'),
-  CommunicationCard('💧', 'Su'),
-  CommunicationCard('🍽️', 'Yemek'),
-  CommunicationCard('🚽', 'Tuvalet'),
-  CommunicationCard('🧸', 'Oyun'),
-  CommunicationCard('😴', 'Uyku'),
-  CommunicationCard('🆘', 'Yardım'),
-  CommunicationCard('✋', 'Mola'),
-  CommunicationCard('👍', 'Evet'),
-  CommunicationCard('👎', 'Hayır'),
-  CommunicationCard('👩', 'Anne'),
-  CommunicationCard('👨', 'Baba'),
-  CommunicationCard('🤕', 'Acıyor'),
-  CommunicationCard('🏠', 'Eve gitmek'),
+List<CommunicationCard> communicationCards(AppStrings strings) => [
+  CommunicationCard('🙋', strings.cardMe),
+  CommunicationCard('🙏', strings.cardWant),
+  CommunicationCard('🚫', strings.cardDontWant),
+  CommunicationCard('💧', strings.cardWater),
+  CommunicationCard('🍽️', strings.cardFood),
+  CommunicationCard('🚽', strings.cardToilet),
+  CommunicationCard('🧸', strings.cardPlay),
+  CommunicationCard('😴', strings.stepSleep),
+  CommunicationCard('🆘', strings.help),
+  CommunicationCard('✋', strings.cardBreak),
+  CommunicationCard('👍', strings.cardYes),
+  CommunicationCard('👎', strings.cardNo),
+  CommunicationCard('👩', strings.cardMum),
+  CommunicationCard('👨', strings.cardDad),
+  CommunicationCard('🤕', strings.cardHurts),
+  CommunicationCard('🏠', strings.cardGoHome),
 ];

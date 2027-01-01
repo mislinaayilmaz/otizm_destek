@@ -45,8 +45,8 @@ class AwayNewsCard extends ConsumerWidget {
             const SizedBox(height: AppSpacing.xs),
             for (final event in news.take(_shown))
               Text(
-                '${TimeFormat.day(event.at)} ${TimeFormat.hourMinute(event.at)}'
-                ' · ${strings.eventTitle(child.name, placeEventText(context, event))}',
+                '${context.strings.day(event.at)} ${TimeFormat.hourMinute(event.at)}'
+                ' · ${strings.eventTitle(child.name, placeEventText(context.strings, event))}',
                 style: text.bodyLarge,
               ),
             if (news.length > _shown)

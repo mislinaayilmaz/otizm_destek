@@ -5,13 +5,19 @@ import 'package:otizm_destek/backend/logic/games/choice_games.dart';
 import 'package:otizm_destek/backend/logic/games/memory_game.dart';
 import 'package:otizm_destek/backend/logic/games/sequence_game.dart';
 
+import '../../support/texts.dart';
+
 void main() {
   group('seçmeli oyunlar', () {
     final games = <String, ChoiceGame Function(int)>{
-      'eşleştirme': (d) => MatchingGame(difficulty: d, random: Random(1)),
-      'renkler': (d) => ColorGame(difficulty: d, random: Random(2)),
-      'duygular': (d) => EmotionGame(difficulty: d, random: Random(3)),
-      'sayma': (d) => CountingGame(difficulty: d, random: Random(4)),
+      'eşleştirme': (d) =>
+          MatchingGame(strings: turkish, difficulty: d, random: Random(1)),
+      'renkler': (d) =>
+          ColorGame(strings: turkish, difficulty: d, random: Random(2)),
+      'duygular': (d) =>
+          EmotionGame(strings: turkish, difficulty: d, random: Random(3)),
+      'sayma': (d) =>
+          CountingGame(strings: turkish, difficulty: d, random: Random(4)),
     };
 
     for (final entry in games.entries) {
@@ -37,12 +43,13 @@ void main() {
     test('zorluk seçenek sayısını belirler ve 1–3 aralığına sıkıştırılır', () {
       expect(optionCountFor(1), 2);
       expect(optionCountFor(3), 4);
-      expect(MatchingGame(difficulty: 9).optionCount, 4);
+      expect(MatchingGame(strings: turkish, difficulty: 9).optionCount, 4);
     });
 
     test('eşleştirme iki turdan birinde çocuğun sevdiği resmi sorar', () {
       const favorites = ['🚇', '🚂'];
       final game = MatchingGame(
+        strings: turkish,
         difficulty: 3,
         random: Random(8),
         favorites: favorites,
@@ -56,7 +63,11 @@ void main() {
     });
 
     test('sayma oyununda gösterilen nesne sayısı doğru cevaptır', () {
-      final game = CountingGame(difficulty: 2, random: Random(7));
+      final game = CountingGame(
+        strings: turkish,
+        difficulty: 2,
+        random: Random(7),
+      );
       for (var i = 0; i < 30; i++) {
         final round = game.nextRound();
         final count = round.promptEmoji!.split(' ').length;
@@ -68,7 +79,11 @@ void main() {
 
   group('sıralama oyunu', () {
     test('adımlar yalnızca doğru sırayla yerleşir', () {
-      final round = SequenceGame(difficulty: 2, random: Random(5)).nextRound();
+      final round = SequenceGame(
+        strings: turkish,
+        difficulty: 2,
+        random: Random(5),
+      ).nextRound();
       expect(round.ordered.length, 4);
 
       final wrong = round.ordered.last;
@@ -83,7 +98,11 @@ void main() {
     });
 
     test('karışık sıra hiçbir zaman zaten doğru sıra olmaz', () {
-      final game = SequenceGame(difficulty: 1, random: Random(11));
+      final game = SequenceGame(
+        strings: turkish,
+        difficulty: 1,
+        random: Random(11),
+      );
       for (var i = 0; i < 50; i++) {
         final round = game.nextRound();
         final same = List.generate(

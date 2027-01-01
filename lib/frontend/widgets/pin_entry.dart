@@ -8,6 +8,7 @@ import 'package:otizm_destek/backend/state/parent_pin.dart';
 import 'package:otizm_destek/frontend/utils/time_format.dart';
 
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
+import 'package:otizm_destek/frontend/utils/strings.dart';
 
 import 'account_confirm_dialog.dart';
 import 'pin_pad.dart';
@@ -46,9 +47,7 @@ class _PinEntryState extends ConsumerState<PinEntry> {
   void _showWait(DateTime? until) {
     if (until == null || !mounted) return;
     setState(
-      () => _error =
-          'Çok fazla yanlış deneme. Yeniden deneme saati: '
-          '${TimeFormat.hourMinute(until)}',
+      () => _error = context.strings.pinWait(TimeFormat.hourMinute(until)),
     );
     _waitTimer?.cancel();
     _waitTimer = Timer(
@@ -65,7 +64,7 @@ class _PinEntryState extends ConsumerState<PinEntry> {
     } else if (result.waitUntil != null) {
       _showWait(result.waitUntil);
     } else {
-      setState(() => _error = 'PIN yanlış, tekrar deneyin.');
+      setState(() => _error = context.strings.pinWrong);
     }
   }
 
@@ -79,7 +78,7 @@ class _PinEntryState extends ConsumerState<PinEntry> {
       mainAxisSize: MainAxisSize.min,
       children: [
         PinPad(onCompleted: _check, errorText: _error),
-        TextButton(onPressed: _forgot, child: const Text('PIN\'imi unuttum')),
+        TextButton(onPressed: _forgot, child: Text(context.strings.pinForgot)),
       ],
     );
   }
@@ -87,13 +86,9 @@ class _PinEntryState extends ConsumerState<PinEntry> {
 
 /// Yeni PIN belirler: iki kez aynı girilince kaydeder.
 class NewPinEntry extends ConsumerStatefulWidget {
-  const NewPinEntry({
-    super.key,
-    this.title = 'PIN\'inizi belirleyin',
-    required this.onSaved,
-  });
+  const NewPinEntry({super.key, this.title, required this.onSaved});
 
-  final String title;
+  final String? title;
   final VoidCallback onSaved;
 
   @override
@@ -107,15 +102,15 @@ class _NewPinEntryState extends ConsumerState<NewPinEntry> {
   Future<void> _onPin(String entered) async {
     final first = _first;
     if (first == null) {
-      final problem = PinRules.problem(entered);
+      final easy = PinRules.isEasy(entered);
       setState(() {
-        _error = problem;
-        if (problem == null) _first = entered;
+        _error = easy ? context.strings.pinEasy : null;
+        if (!easy) _first = entered;
       });
     } else if (entered != first) {
       setState(() {
         _first = null;
-        _error = 'İki PIN aynı değil, baştan girin.';
+        _error = context.strings.pinsDiffer;
       });
     } else {
       await ref.read(parentPinProvider).set(entered);
@@ -129,7 +124,9 @@ class _NewPinEntryState extends ConsumerState<NewPinEntry> {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          _first == null ? widget.title : 'PIN\'inizi bir kez daha girin',
+          _first == null
+              ? widget.title ?? context.strings.pinSet
+              : context.strings.pinRepeat,
           style: Theme.of(context).textTheme.titleMedium,
           textAlign: TextAlign.center,
         ),

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:otizm_destek/frontend/routes.dart';
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
+import 'package:otizm_destek/frontend/utils/strings.dart';
 
 /// Ebeveyn sekmelerinin başlığı: geri düğmesi ana sayfaya döner.
 ///
@@ -21,7 +22,7 @@ class ParentTabHeader extends StatelessWidget {
     return Row(
       children: [
         IconButton(
-          tooltip: 'Ana sayfa',
+          tooltip: context.strings.homePage,
           onPressed: () => context.go(Routes.parentHome),
           icon: const Icon(Icons.arrow_back_ios_new_rounded),
         ),

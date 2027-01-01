@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:otizm_destek/backend/state/parent_pin.dart';
+import 'package:otizm_destek/frontend/utils/strings.dart';
 
 import 'account_confirm_dialog.dart';
 import 'pin_entry.dart';
@@ -19,7 +20,7 @@ Future<bool> showParentPinDialog(BuildContext context, WidgetRef ref) async {
   final result = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
-      title: const Text('Ebeveyn PIN\'i', textAlign: TextAlign.center),
+      title: Text(context.strings.parentPin, textAlign: TextAlign.center),
       scrollable: true,
       content: PinEntry(
         onCorrect: () => Navigator.of(context).pop(true),
@@ -28,7 +29,7 @@ Future<bool> showParentPinDialog(BuildContext context, WidgetRef ref) async {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Vazgeç'),
+          child: Text(context.strings.cancel),
         ),
       ],
     ),

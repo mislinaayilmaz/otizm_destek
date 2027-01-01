@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:otizm_destek/frontend/routes.dart';
 import 'package:otizm_destek/frontend/theme/app_colors.dart';
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
+import 'package:otizm_destek/frontend/utils/strings.dart';
 
 /// Her çocuk ekranının altında aynı yerde duran Yardım düğmesi
 /// (ebeveyne acil haber).
@@ -37,7 +38,7 @@ class ChildDock extends StatelessWidget {
           ),
           child: _DockButton(
             emoji: '🆘',
-            label: 'Yardım',
+            label: context.strings.help,
             color: AppColors.help,
             onTap: () => context.go(Routes.childHelp),
           ),

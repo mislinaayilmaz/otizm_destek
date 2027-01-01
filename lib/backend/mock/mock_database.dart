@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:otizm_destek/backend/logic/verification_code.dart';
+import 'package:otizm_destek/backend/models/app_language.dart';
 import 'package:otizm_destek/backend/models/models.dart';
 
 /// Bellek içi sahte veritabanı.
@@ -68,84 +69,86 @@ class MockDatabase {
     return controller.stream;
   }
 
-  factory MockDatabase.seeded() {
+  factory MockDatabase.seeded(AppLanguage language) {
     final db = MockDatabase();
+    String say(String tr, String en) =>
+        language == AppLanguage.turkish ? tr : en;
     const parentId = 'parent_demo';
     const childId = 'child_demo';
     final now = DateTime.now();
 
-    db.parents[parentId] = const ParentUser(
+    db.parents[parentId] = ParentUser(
       id: parentId,
-      name: 'Demo Ebeveyn',
+      name: say('Demo Ebeveyn', 'Demo Parent'),
       email: demoEmail,
     );
     db.passwordsByEmail[demoEmail] = demoPassword;
 
-    db.children[childId] = const ChildProfile(
+    db.children[childId] = ChildProfile(
       id: childId,
-      parentIds: [parentId],
-      name: 'Deniz',
+      parentIds: const [parentId],
+      name: say('Deniz', 'Alex'),
       age: 6,
       avatar: '🦊',
-      interests: ['Hayvanlar', 'Trenler'],
-      settings: ChildSettings(dailyLimitMinutes: 60),
+      interests: const ['Hayvanlar', 'Trenler'],
+      settings: const ChildSettings(dailyLimitMinutes: 60),
     );
 
     db.statuses[childId] = ChildStatus(
       childId: childId,
       lastSeenAt: now.subtract(const Duration(minutes: 12)),
-      latitude: 41.0082,
-      longitude: 28.9784,
+      latitude: language == AppLanguage.turkish ? 41.0082 : 51.5186,
+      longitude: language == AppLanguage.turkish ? 28.9784 : -0.1500,
       locationUpdatedAt: now.subtract(const Duration(minutes: 12)),
       stars: 7,
     );
 
-    db.schedules[childId] = const [
+    db.schedules[childId] = [
       ScheduleItem(
         id: 's1',
-        title: 'Uyan',
+        title: say('Uyan', 'Wake up'),
         emoji: '🌞',
         order: 0,
         timeLabel: '07:30',
       ),
       ScheduleItem(
         id: 's2',
-        title: 'Dişlerini fırçala',
+        title: say('Dişlerini fırçala', 'Brush your teeth'),
         emoji: '🪥',
         order: 1,
         timeLabel: '07:45',
       ),
       ScheduleItem(
         id: 's3',
-        title: 'Kahvaltı',
+        title: say('Kahvaltı', 'Breakfast'),
         emoji: '🥣',
         order: 2,
         timeLabel: '08:00',
       ),
       ScheduleItem(
         id: 's4',
-        title: 'Okula git',
+        title: say('Okula git', 'Go to school'),
         emoji: '🏫',
         order: 3,
         timeLabel: '08:30',
       ),
       ScheduleItem(
         id: 's5',
-        title: 'Oyun zamanı',
+        title: say('Oyun zamanı', 'Play time'),
         emoji: '🧸',
         order: 4,
         timeLabel: '16:00',
       ),
       ScheduleItem(
         id: 's6',
-        title: 'Akşam yemeği',
+        title: say('Akşam yemeği', 'Dinner'),
         emoji: '🍲',
         order: 5,
         timeLabel: '18:30',
       ),
       ScheduleItem(
         id: 's7',
-        title: 'Uyku',
+        title: say('Uyku', 'Sleep'),
         emoji: '🌙',
         order: 6,
         timeLabel: '20:30',
@@ -163,9 +166,17 @@ class MockDatabase {
         correct: 10,
         wrong: 2,
         completed: 2,
-        mistakes: const [
-          Mistake(question: 'Mor olanı bul', picked: 'Mavi', expected: 'Mor'),
-          Mistake(question: 'Mor olanı bul', picked: 'Mavi', expected: 'Mor'),
+        mistakes: [
+          Mistake(
+            question: say('Mor olanı bul', 'Find the purple one'),
+            picked: say('Mavi', 'Blue'),
+            expected: say('Mor', 'Purple'),
+          ),
+          Mistake(
+            question: say('Mor olanı bul', 'Find the purple one'),
+            picked: say('Mavi', 'Blue'),
+            expected: say('Mor', 'Purple'),
+          ),
         ],
       ),
       ActivitySession(

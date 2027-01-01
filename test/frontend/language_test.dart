@@ -21,17 +21,16 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets(
-    'uygulama Türkçe açılır, telefonun hazır metinleri de Türkçedir',
-    (tester) async {
-      await pumpApp(tester, choice: 'Ebeveyn');
-      await openConfirm(tester);
+  testWidgets('Türkçe seçiliyken telefonun hazır metinleri de Türkçedir', (
+    tester,
+  ) async {
+    await pumpApp(tester, choice: 'Ebeveyn');
+    await openConfirm(tester);
 
-      expect(find.text('Vazgeç'), findsOneWidget);
-      final context = tester.element(find.text('Vazgeç'));
-      expect(MaterialLocalizations.of(context).pasteButtonLabel, 'Yapıştır');
-    },
-  );
+    expect(find.text('Vazgeç'), findsOneWidget);
+    final context = tester.element(find.text('Vazgeç'));
+    expect(MaterialLocalizations.of(context).pasteButtonLabel, 'Yapıştır');
+  });
 
   testWidgets('dil değişince ortak metinler hemen değişir', (tester) async {
     final (container, _) = await pumpApp(tester, choice: 'Ebeveyn');
@@ -51,9 +50,9 @@ void main() {
     expect(container.read(languageProvider), AppLanguage.english);
   });
 
-  testWidgets('tanınmayan dil kaydı Türkçe sayılır', (tester) async {
+  testWidgets('tanınmayan dil kaydı İngilizce sayılır', (tester) async {
     final (container, _) = await pumpApp(tester, prefs: {'language': 'xx'});
-    expect(container.read(languageProvider), AppLanguage.turkish);
+    expect(container.read(languageProvider), AppLanguage.english);
   });
 
   test('her metin iki dilde de var ve aynı boşlukları kullanır', () {
@@ -64,7 +63,9 @@ void main() {
       for (final e in arb.entries)
         if (!e.key.startsWith('@'))
           e.key: {
-            for (final m in RegExp(r'\{(\w+)[,}]').allMatches('${e.value}'))
+            for (final m in RegExp(
+              r'(?<!\w)\{(\w+)[,}]',
+            ).allMatches('${e.value}'))
               m.group(1)!,
           },
     };

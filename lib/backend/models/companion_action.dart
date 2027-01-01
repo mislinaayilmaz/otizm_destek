@@ -1,18 +1,27 @@
+import 'package:otizm_destek/l10n/app_strings.dart';
+
 import 'activity_type.dart';
 
 /// Bulut'un önerebileceği eylemler (ekranda büyük düğme olur).
 enum CompanionAction {
-  breathe('Birlikte nefes alalım', '🫧'),
-  games('Oyun oynayalım', '🧩', ActivityType.games),
-  videos('Video izleyelim', '🎬', ActivityType.videos),
-  talkToParent('Ailemle konuşayım', '📻', ActivityType.walkie),
-  askForHelp('Yardım iste', '🆘');
+  breathe('🫧'),
+  games('🧩', ActivityType.games),
+  videos('🎬', ActivityType.videos),
+  talkToParent('📻', ActivityType.walkie),
+  askForHelp('🆘');
 
-  const CompanionAction(this.label, this.emoji, [this.section]);
+  const CompanionAction(this.emoji, [this.section]);
 
-  final String label;
   final String emoji;
 
   /// Eylemin açtığı bölüm; sohbetin içinde kalan eylemlerde `null`.
   final ActivityType? section;
+
+  String label(AppStrings strings) => switch (this) {
+    breathe => strings.breatheTogether,
+    games => strings.actionGames,
+    videos => strings.actionVideos,
+    talkToParent => strings.actionTalkToFamily,
+    askForHelp => strings.actionHelp,
+  };
 }

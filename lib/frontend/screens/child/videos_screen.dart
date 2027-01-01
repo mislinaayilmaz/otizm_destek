@@ -8,6 +8,7 @@ import 'package:otizm_destek/frontend/routes.dart';
 import 'package:otizm_destek/frontend/screens/child/widgets/child_widgets.dart';
 import 'package:otizm_destek/frontend/theme/app_colors.dart';
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
+import 'package:otizm_destek/frontend/utils/strings.dart';
 import 'package:otizm_destek/frontend/utils/time_format.dart';
 
 /// Eğitici videolar listesi.
@@ -17,7 +18,7 @@ class VideosScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ChildPage(
-      title: ActivityType.videos.label,
+      title: ActivityType.videos.label(context.strings),
       emoji: ActivityType.videos.emoji,
       body: ListView.separated(
         padding: const EdgeInsets.fromLTRB(
@@ -32,7 +33,7 @@ class VideosScreen extends StatelessWidget {
           final video = videoCatalog[i];
           return Semantics(
             button: true,
-            label: video.title,
+            label: video.title(context.strings),
             child: Material(
               color: AppColors.childSurface,
               borderRadius: BorderRadius.circular(AppRadius.xl),
@@ -47,7 +48,7 @@ class VideosScreen extends StatelessWidget {
                         AspectRatio(
                           aspectRatio: 16 / 9,
                           child: Image.asset(
-                            video.thumbnailAsset,
+                            video.thumbnailAsset(context.strings),
                             fit: BoxFit.cover,
                           ),
                         ),
@@ -94,7 +95,7 @@ class VideosScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  video.title,
+                                  video.title(context.strings),
                                   style: const TextStyle(
                                     fontSize: 21,
                                     fontWeight: FontWeight.w800,
@@ -102,7 +103,7 @@ class VideosScreen extends StatelessWidget {
                                   ),
                                 ),
                                 Text(
-                                  '${video.skill} · ${TimeFormat.clock(video.duration)}',
+                                  '${video.skill(context.strings)} · ${TimeFormat.clock(video.duration(context.strings))}',
                                   style: const TextStyle(
                                     fontSize: 15,
                                     color: AppColors.childTextSoft,

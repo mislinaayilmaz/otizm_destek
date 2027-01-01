@@ -8,6 +8,7 @@ import 'package:otizm_destek/frontend/routes.dart';
 import 'package:otizm_destek/frontend/screens/child/widgets/child_widgets.dart';
 import 'package:otizm_destek/frontend/theme/app_colors.dart';
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
+import 'package:otizm_destek/frontend/utils/strings.dart';
 
 /// Oyun seçimi: her oyun bir beceriye odaklanır.
 class GamesHubScreen extends StatelessWidget {
@@ -25,7 +26,7 @@ class GamesHubScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ChildPage(
-      title: ActivityType.games.label,
+      title: ActivityType.games.label(context.strings),
       emoji: ActivityType.games.emoji,
       body: GridView.count(
         crossAxisCount: 2,
@@ -42,7 +43,7 @@ class GamesHubScreen extends StatelessWidget {
           for (final (i, kind) in GameKind.values.indexed)
             Semantics(
               button: true,
-              label: kind.title,
+              label: kind.title(context.strings),
               child: Material(
                 color: _colors[i % _colors.length],
                 borderRadius: BorderRadius.circular(AppRadius.xl),
@@ -73,7 +74,7 @@ class GamesHubScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: AppSpacing.sm + 4),
                           Text(
-                            kind.title,
+                            kind.title(context.strings),
                             style: const TextStyle(
                               fontSize: 22,
                               fontWeight: FontWeight.w800,
@@ -81,7 +82,7 @@ class GamesHubScreen extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            kind.instruction,
+                            kind.instruction(context.strings),
                             textAlign: TextAlign.center,
                             maxLines: 2,
                             style: const TextStyle(

@@ -33,7 +33,7 @@ class LocationCard extends ConsumerWidget {
         child: EmptyState(
           emoji: '📍',
           message: strings.routeNoChild(child.name),
-          detail: 'Çocuk modu açıkken konum birkaç dakikada bir güncellenir.',
+          detail: context.strings.locationUpdates,
         ),
       );
     }
@@ -87,7 +87,7 @@ class LocationCard extends ConsumerWidget {
                 Row(
                   children: [
                     Expanded(child: Text(child.name, style: text.titleLarge)),
-                    ChildPresencePill.presencePill(status),
+                    ChildPresencePill.presencePill(context, status),
                   ],
                 ),
                 const SizedBox(height: AppSpacing.xs),
@@ -99,8 +99,7 @@ class LocationCard extends ConsumerWidget {
                 ),
                 if (updatedAt != null)
                   Text(
-                    'Güncellendi: ${TimeFormat.ago(updatedAt)} '
-                    '(${TimeFormat.hourMinute(updatedAt)})'
+                    '${strings.locationUpdated(strings.ago(updatedAt), TimeFormat.hourMinute(updatedAt))}'
                     '${accuracy == null ? '' : ' · ± ${accuracy.round()} m'}',
                     style: text.bodyMedium,
                   ),

@@ -7,6 +7,7 @@ import 'package:otizm_destek/backend/logic/games/memory_game.dart';
 
 import 'package:otizm_destek/frontend/theme/app_colors.dart';
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
+import 'package:otizm_destek/frontend/utils/strings.dart';
 
 import 'game_mixin.dart';
 import 'game_widgets.dart';
@@ -34,7 +35,7 @@ class _MemoryGameViewState extends ConsumerState<MemoryGameView>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback(
-      (_) => speak('Kartlara dokun ve eşlerini bul.'),
+      (_) => speak(context.strings.memorySpoken),
     );
   }
 
@@ -56,9 +57,13 @@ class _MemoryGameViewState extends ConsumerState<MemoryGameView>
         if (_board.isComplete) tracker?.recordCompleted();
         setState(() {
           _stars++;
-          _feedback = 'Eşini buldun! 🌟';
+          _feedback = context.strings.memoryFoundStar;
         });
-        speak(_board.isComplete ? 'Harika! Hepsini buldun.' : 'Eşini buldun!');
+        speak(
+          _board.isComplete
+              ? context.strings.memoryAll
+              : context.strings.memoryFound,
+        );
         // Son eşleşmeden sonra kısa bir sevinç anı, ardından bitiş ekranı.
         if (_board.isComplete) {
           _hide = Timer(ChildUi.pauseAfterCorrect, () {
@@ -68,7 +73,7 @@ class _MemoryGameViewState extends ConsumerState<MemoryGameView>
       case FlipResult.mismatch:
         // Kartları açıp bakmak oyunun kendisidir; yanlış sayılmaz.
         tracker?.recordTry();
-        setState(() => _feedback = 'Tekrar deneyelim');
+        setState(() => _feedback = context.strings.gameTryAgain);
         _hide = Timer(_hideDelay, () {
           if (mounted) setState(_board.hideUnmatched);
         });
@@ -100,12 +105,12 @@ class _MemoryGameViewState extends ConsumerState<MemoryGameView>
       child: Column(
         children: [
           Text(
-            'Eş kartları bul',
+            context.strings.memoryTitle,
             style: Theme.of(context).textTheme.titleLarge,
           ),
           GameFeedback(
             text: _feedback,
-            positive: _feedback != 'Tekrar deneyelim',
+            positive: _feedback != context.strings.gameTryAgain,
           ),
           Expanded(
             child: GridView.count(
@@ -119,7 +124,7 @@ class _MemoryGameViewState extends ConsumerState<MemoryGameView>
                     button: true,
                     label: card.faceUp || card.matched
                         ? card.emoji
-                        : 'Kapalı kart',
+                        : context.strings.memoryHidden,
                     child: Material(
                       color: card.matched
                           ? AppColors.mint

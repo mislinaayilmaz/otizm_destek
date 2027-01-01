@@ -1,0 +1,6 @@
+/* İzin pencerelerinin Türkçesi; İngilizcesi Info.plist içinde. */
+NSFaceIDUsageDescription = "Ebeveyn alanını yalnızca sizin açabilmeniz için Face ID kullanılır.";
+NSLocationWhenInUseUsageDescription = "Çocuğunuzun yerini ebeveyn telefonunda görebilmeniz için konum kullanılır. Konum yalnızca sizinle paylaşılır.";
+CocukGuvenligi = "Çocuğunuzun yerini sokak düzeyinde doğru görebilmeniz için kesin konum gerekir.";
+NSMicrophoneUsageDescription = "Telsiz mesajları ve Bulut ile sesli sohbet için mikrofon kullanılır.";
+NSSpeechRecognitionUsageDescription = "Çocuğunuzun Bulut'a söylediklerini anlamak için konuşma tanıma kullanılır. Konuşmalar kaydedilmez.";

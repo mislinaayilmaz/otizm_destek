@@ -9,6 +9,7 @@ import 'package:otizm_destek/backend/state/auth_controller.dart';
 
 import 'package:otizm_destek/frontend/theme/app_colors.dart';
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
+import 'package:otizm_destek/frontend/utils/strings.dart';
 import 'package:otizm_destek/frontend/widgets/widgets.dart';
 
 // Yardım numarası: çocuk Yardım'a basıp ebeveyne internetten ulaşamazsa
@@ -39,12 +40,8 @@ class HelpPhoneReminder extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Yardım numarası ekleyin', style: text.titleMedium),
-                Text(
-                  'İnternet yokken Yardım\'a basılırsa çocuğunuz sizi '
-                  'arayabilsin.',
-                  style: text.bodyMedium,
-                ),
+                Text(context.strings.helpPhoneAdd, style: text.titleMedium),
+                Text(context.strings.helpPhoneAddHint, style: text.bodyMedium),
               ],
             ),
           ),
@@ -69,10 +66,10 @@ class HelpPhoneTile extends StatelessWidget {
     final phone = child.helpPhone;
     return ListTile(
       leading: const Icon(Icons.phone_in_talk_outlined),
-      title: Text('Yardım numarası · ${child.name}'),
+      title: Text(context.strings.helpPhoneOf(child.name)),
       subtitle: Text(
         phone == null
-            ? 'Ekli değil. İnternet yokken sizi arayamaz.'
+            ? context.strings.helpPhoneMissing
             : CredentialRules.formatTrPhone(phone),
       ),
       trailing: const Icon(Icons.chevron_right_rounded),
@@ -128,14 +125,13 @@ class _HelpPhoneDialogState extends ConsumerState<_HelpPhoneDialog>
   Widget build(BuildContext context) {
     final changed = _changed;
     return AlertDialog(
-      title: const Text('Yardım numarası'),
+      title: Text(context.strings.helpPhone),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '${widget.child.name} internet yokken Yardım\'a basarsa ekranında '
-            '"Aileni ara" düğmesi çıkar ve bu numara aranır.',
+            context.strings.helpPhoneDetail(widget.child.name),
             style: Theme.of(context).textTheme.bodyMedium,
           ),
           const SizedBox(height: AppSpacing.md),
@@ -150,11 +146,11 @@ class _HelpPhoneDialogState extends ConsumerState<_HelpPhoneDialog>
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Vazgeç'),
+          child: Text(context.strings.cancel),
         ),
         FilledButton(
           onPressed: loading || changed == null ? null : () => _save(changed),
-          child: const Text('Kaydet'),
+          child: Text(context.strings.save),
         ),
       ],
     );

@@ -7,6 +7,8 @@ import 'package:otizm_destek/backend/firebase/firestore_refs.dart';
 import 'package:otizm_destek/backend/firebase/firestore_schedule_repository.dart';
 import 'package:otizm_destek/backend/models/models.dart';
 
+import '../support/texts.dart';
+
 /// Tek bir bozuk kayıt ebeveynin ekranını kilitlememeli.
 void main() {
   late FirebaseFirestore db;
@@ -16,7 +18,11 @@ void main() {
   setUp(() {
     db = FakeFirebaseFirestore();
     refs = FirestoreRefs(db);
-    children = FirestoreChildRepository(refs, () async => 'anne');
+    children = FirestoreChildRepository(
+      refs,
+      () async => 'anne',
+      () => turkish,
+    );
   });
 
   test('bozuk durum alanları yok sayılır, sağlam olanlar okunur', () async {

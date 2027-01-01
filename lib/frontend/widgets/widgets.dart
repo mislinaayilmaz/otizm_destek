@@ -14,6 +14,7 @@ export 'emoji_field.dart';
 export 'empty_state.dart';
 export 'error_text.dart';
 export 'form_submit.dart';
+export 'language_switch.dart';
 export 'parent_verification.dart';
 export 'password_field.dart';
 export 'phone_field.dart';

@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:otizm_destek/backend/models/mistake.dart';
+import 'package:otizm_destek/l10n/app_strings.dart';
 
 class SequenceStep {
   const SequenceStep(this.emoji, this.label);
@@ -24,38 +25,41 @@ enum SequenceTapResult { correct, wrong, completed }
 /// Günlük rutinleri (el yıkama, diş fırçalama…) öğretir; görsel programdaki
 /// "önce – sonra" düşüncesini oyunla pekiştirir.
 class SequenceGame {
-  SequenceGame({required int difficulty, Random? random})
+  SequenceGame({required int difficulty, required this.strings, Random? random})
     : _difficulty = difficulty.clamp(1, 3),
       _random = random ?? Random();
 
-  static const routines = [
-    Routine('Ellerimizi yıkayalım', [
-      SequenceStep('💧', 'Islat'),
-      SequenceStep('🧼', 'Sabunla'),
-      SequenceStep('🙌', 'Ov'),
-      SequenceStep('🚿', 'Durula'),
-      SequenceStep('🧻', 'Kurula'),
+  final AppStrings strings;
+
+  static List<Routine> routines(AppStrings strings) => [
+    Routine(strings.routineHands, [
+      SequenceStep('💧', strings.stepWet),
+      SequenceStep('🧼', strings.stepSoap),
+      SequenceStep('🙌', strings.stepRub),
+      SequenceStep('🚿', strings.stepRinse),
+      SequenceStep('🧻', strings.stepDry),
     ]),
-    Routine('Dişlerimizi fırçalayalım', [
-      SequenceStep('🪥', 'Fırçayı al'),
-      SequenceStep('🧴', 'Macun sür'),
-      SequenceStep('😁', 'Fırçala'),
-      SequenceStep('🥛', 'Çalkala'),
+    Routine(strings.routineTeeth, [
+      SequenceStep('🪥', strings.stepTakeBrush),
+      SequenceStep('🧴', strings.stepPaste),
+      SequenceStep('😁', strings.stepBrush),
+      SequenceStep('🥛', strings.stepRinseMouth),
     ]),
-    Routine('Giyinelim', [
-      SequenceStep('👕', 'Tişört'),
-      SequenceStep('👖', 'Pantolon'),
-      SequenceStep('🧦', 'Çorap'),
-      SequenceStep('👟', 'Ayakkabı'),
+    Routine(strings.routineDress, [
+      SequenceStep('👕', strings.stepShirt),
+      SequenceStep('👖', strings.stepTrousers),
+      SequenceStep('🧦', strings.stepSocks),
+      SequenceStep('👟', strings.stepShoes),
     ]),
-    Routine('Uyku zamanı', [
-      SequenceStep('🛁', 'Banyo'),
-      SequenceStep('🩳', 'Pijama'),
-      SequenceStep('📖', 'Masal'),
-      SequenceStep('🌙', 'Uyku'),
+    Routine(strings.routineSleep, [
+      SequenceStep('🛁', strings.stepBath),
+      SequenceStep('🩳', strings.stepPyjamas),
+      SequenceStep('📖', strings.stepStory),
+      SequenceStep('🌙', strings.stepSleep),
     ]),
   ];
 
+  late final _routines = routines(strings);
   final int _difficulty;
   final Random _random;
 
@@ -63,14 +67,14 @@ class SequenceGame {
   int get stepCount => _difficulty + 2;
 
   SequenceRound nextRound() {
-    final routine = routines[_random.nextInt(routines.length)];
+    final routine = _routines[_random.nextInt(_routines.length)];
     final ordered = routine.steps.take(stepCount).toList();
     var shuffled = [...ordered]..shuffle(_random);
     // Karıştırma tesadüfen doğru sırayı verirse oyun anlamsızlaşır.
     while (shuffled.length > 1 && _sameOrder(shuffled, ordered)) {
       shuffled = [...ordered]..shuffle(_random);
     }
-    return SequenceRound(routine.title, ordered, shuffled);
+    return SequenceRound(strings, routine.title, ordered, shuffled);
   }
 
   static bool _sameOrder(List<SequenceStep> a, List<SequenceStep> b) {
@@ -82,8 +86,9 @@ class SequenceGame {
 }
 
 class SequenceRound {
-  SequenceRound(this.title, this.ordered, this.shuffled);
+  SequenceRound(this._strings, this.title, this.ordered, this.shuffled);
 
+  final AppStrings _strings;
   final String title;
   final List<SequenceStep> ordered;
 
@@ -98,7 +103,7 @@ class SequenceRound {
 
   /// Sırası gelmeden dokunulan [step] için rapor satırı.
   Mistake mistake(SequenceStep step) => Mistake(
-    question: '$title: ${placed + 1}. adım',
+    question: _strings.gameSequenceStep(title, placed + 1),
     picked: step.label,
     expected: next?.label ?? '',
   );

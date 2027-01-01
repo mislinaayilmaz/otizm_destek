@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:otizm_destek/backend/models/companion_action.dart';
 import 'package:otizm_destek/backend/models/emotion.dart';
+import 'package:otizm_destek/l10n/app_strings.dart';
 
 import 'child_words.dart';
 
@@ -33,10 +34,13 @@ class CompanionReply {
 
 /// Konuşamayan veya konuşmak istemeyen çocuklar için hazır, resimli cevaplar.
 class QuickReply {
-  const QuickReply(this.emoji, this.text);
+  const QuickReply(this.emoji, this.text, [this.wants]);
 
   final String emoji;
   final String text;
+
+  /// Cevabın istediği bölüm; kapalıysa kart gösterilmez.
+  final CompanionAction? wants;
 }
 
 /// Nefes egzersizinin bir adımı; ekrandaki Bulut buna göre büyür/küçülür.
@@ -64,11 +68,16 @@ class BreathStep {
 class CompanionBrain {
   CompanionBrain({
     required this.childName,
+    required this.strings,
     this.closed = const {},
     Random? random,
   }) : _random = random ?? Random();
 
   final String childName;
+
+  /// Bulut'un konuştuğu dildeki sözler; çocuktan da bu dilde söz beklenir.
+  final AppStrings strings;
+  late final _words = ChildWords.of(strings.localeName);
 
   /// Ebeveynin kapattığı bölümler; Bulut bunları önermez.
   final Set<CompanionAction> closed;
@@ -77,104 +86,98 @@ class CompanionBrain {
   CompanionAction? _lastSuggestion;
   final _lastVariant = <String, int>{};
 
-  static const quickReplies = [
-    QuickReply('😊', 'Mutluyum'),
-    QuickReply('😢', 'Üzgünüm'),
-    QuickReply('😨', 'Korkuyorum'),
-    QuickReply('😠', 'Kızgınım'),
-    QuickReply('😴', 'Yoruldum'),
-    QuickReply('🔊', 'Ses çok fazla'),
-    QuickReply('🧸', 'Oynamak istiyorum'),
-    QuickReply('🤗', 'Sarılmak istiyorum'),
+  static List<QuickReply> quickReplies(AppStrings strings) => [
+    QuickReply('😊', strings.sayImHappy),
+    QuickReply('😢', strings.sayImSad),
+    QuickReply('😨', strings.sayImScared),
+    QuickReply('😠', strings.sayImAngry),
+    QuickReply('😴', strings.sayImTired),
+    QuickReply('🔊', strings.sayTooLoud),
+    QuickReply('🧸', strings.sayWantToPlay, CompanionAction.games),
+    QuickReply('🤗', strings.sayWantHug),
   ];
 
   /// Kapalı bir bölümü isteten kart gösterilmez.
   List<QuickReply> get openQuickReplies => [
-    for (final quick in quickReplies)
-      if (_isOpen(CompanionAction.games) || quick.text != 'Oynamak istiyorum')
-        quick,
+    for (final quick in quickReplies(strings))
+      if (!closed.contains(quick.wants)) quick,
   ];
 
   bool _isOpen(CompanionAction action) => !closed.contains(action);
 
-  static const breathing = [
+  static List<BreathStep> breathing(AppStrings strings) => [
     BreathStep(
-      'Birlikte nefes alalım. Rahatça otur.',
+      strings.breathStart,
       BreathPhase.rest,
-      Duration(seconds: 3),
+      const Duration(seconds: 3),
     ),
     BreathStep(
-      'Burnundan yavaşça nefes al.',
+      strings.breathIn1,
       BreathPhase.inhale,
-      Duration(seconds: 4),
+      const Duration(seconds: 4),
     ),
     BreathStep(
-      'Şimdi ağzından yavaşça ver.',
+      strings.breathOut1,
       BreathPhase.exhale,
-      Duration(seconds: 5),
+      const Duration(seconds: 5),
     ),
     BreathStep(
-      'Yine burnundan yavaşça al.',
+      strings.breathIn2,
       BreathPhase.inhale,
-      Duration(seconds: 4),
+      const Duration(seconds: 4),
     ),
-    BreathStep('Ve yavaşça ver.', BreathPhase.exhale, Duration(seconds: 5)),
     BreathStep(
-      'Bir kez daha, yavaşça al.',
+      strings.breathOut2,
+      BreathPhase.exhale,
+      const Duration(seconds: 5),
+    ),
+    BreathStep(
+      strings.breathIn3,
       BreathPhase.inhale,
-      Duration(seconds: 4),
+      const Duration(seconds: 4),
     ),
-    BreathStep('Ve bırak.', BreathPhase.exhale, Duration(seconds: 5)),
     BreathStep(
-      'Çok güzel yaptın. Şimdi biraz daha sakinsin.',
-      BreathPhase.rest,
-      Duration(seconds: 3),
+      strings.breathOut3,
+      BreathPhase.exhale,
+      const Duration(seconds: 5),
     ),
+    BreathStep(strings.breathEnd, BreathPhase.rest, const Duration(seconds: 3)),
   ];
 
   /// Sohbetin ilk cümlesi; "Modunu seç"te seçilen duyguya göre değişir.
   CompanionReply greet(Emotion? mood) {
     final name = childName;
+    final restIdea = _isOpen(CompanionAction.videos)
+        ? strings.talkOfferCalmVideo
+        : _breathTogether;
     final reply = switch (mood) {
-      null => CompanionReply(
-        'Merhaba $name! Ben Bulut. Bugün nasıl hissediyorsun? '
-        'Bana söyleyebilir ya da aşağıdaki resimlerden birini seçebilirsin.',
-      ),
+      null => CompanionReply(strings.talkHello(name)),
       Emotion.happy => CompanionReply(
-        'Merhaba $name! Mutlu olduğunu duymak beni çok sevindirdi. '
-        'Bugün seni ne mutlu etti?',
+        strings.talkHelloHappy(name),
         actions: const [CompanionAction.games, CompanionAction.videos],
         mood: mood,
       ),
-      Emotion.calm => CompanionReply(
-        'Merhaba $name. Sakin hissetmen ne güzel. '
-        'Birlikte biraz sohbet edelim mi?',
-        mood: mood,
-      ),
+      Emotion.calm => CompanionReply(strings.talkHelloCalm(name), mood: mood),
       Emotion.sad => CompanionReply(
-        'Merhaba $name. Üzgün hissettiğini söyledin. Bu çok normal. '
-        'Ben yanındayım. İstersen birlikte yavaşça nefes alalım.',
+        strings.talkHelloSad(name),
         actions: const [CompanionAction.breathe, CompanionAction.talkToParent],
         mood: mood,
         autoStart: CompanionAction.breathe,
       ),
       Emotion.angry => CompanionReply(
-        'Merhaba $name. Kızgın hissediyorsun. Kızmak da bir duygudur, '
-        'sorun değil. Hadi birlikte yavaşça nefes alalım.',
+        strings.talkHelloAngry(name),
         actions: const [CompanionAction.breathe],
         mood: mood,
         autoStart: CompanionAction.breathe,
       ),
       Emotion.scared => CompanionReply(
-        'Merhaba $name. Korktuğunu söyledin. Şu an güvendesin, ben buradayım. '
-        '$_familyOrBreath',
+        strings.talkHelloScared(name, _familyOrBreath),
         actions: const [CompanionAction.talkToParent, CompanionAction.breathe],
         mood: mood,
         autoStart: CompanionAction.talkToParent,
       ),
       Emotion.tired => CompanionReply(
-        'Merhaba $name. Yorgun hissediyorsun. Biraz dinlenelim mi? '
-        '${_isOpen(CompanionAction.videos) ? 'Sakin bir video izleyebiliriz.' : _breathTogether}',
+        strings.talkHelloTired(name, restIdea),
         actions: const [CompanionAction.videos, CompanionAction.breathe],
         mood: mood,
         autoStart: CompanionAction.videos,
@@ -184,12 +187,12 @@ class CompanionBrain {
   }
 
   CompanionReply respond(String utterance) =>
-      _remember(_reply(ChildWords.normalize(utterance)));
+      _remember(_reply(_words.normalize(utterance)));
 
-  static const _breathTogether = 'İstersen birlikte yavaşça nefes alalım.';
+  String get _breathTogether => strings.talkOfferBreath;
 
   String get _familyOrBreath => _isOpen(CompanionAction.talkToParent)
-      ? 'İstersen ailenle konuşabilirsin.'
+      ? strings.talkOfferFamily
       : _breathTogether;
 
   /// Kapalı bölümleri cevaptan ayıklar; öneri kapalıysa kalan ilk eylem önerilir.
@@ -214,95 +217,78 @@ class CompanionBrain {
   CompanionReply _tellFamily(String text) {
     if (_isOpen(CompanionAction.talkToParent)) {
       return CompanionReply(
-        '$text Telsizle ailene söyleyebilirsin.',
+        strings.talkTellByWalkie(text),
         actions: const [CompanionAction.talkToParent],
         autoStart: CompanionAction.talkToParent,
       );
     }
     return CompanionReply(
-      '$text Yardım düğmesiyle ailene haber verebilirsin.',
+      strings.talkTellByHelp(text),
       actions: const [CompanionAction.askForHelp],
       autoStart: CompanionAction.askForHelp,
     );
   }
 
-  static const _closedReply = CompanionReply(
-    'Bu bölüm şu an kapalı. İstersen biraz sohbet edelim '
-    'ya da birlikte yavaşça nefes alalım.',
-    actions: [CompanionAction.breathe],
-  );
+  CompanionReply get _closedReply =>
+      CompanionReply(strings.talkClosed, actions: [CompanionAction.breathe]);
 
   CompanionReply _bored() {
     final games = _isOpen(CompanionAction.games);
     final videos = _isOpen(CompanionAction.videos);
     if (!games && !videos) {
-      return const CompanionReply(
-        'Sıkıldın mı? Bana bugün ne yaptığını anlatabilirsin. '
-        'Ya da birlikte yavaşça nefes alalım.',
+      return CompanionReply(
+        strings.talkBoredNothing,
         actions: [CompanionAction.breathe],
       );
     }
     return CompanionReply(
       [
-        'Sıkıldın mı?',
-        if (games) 'Birlikte bir oyun oynayabiliriz.',
-        if (videos) 'Kısa bir video izleyebiliriz.',
+        strings.talkBored,
+        if (games) strings.talkBoredGame,
+        if (videos) strings.talkBoredVideo,
       ].join(' '),
       actions: const [CompanionAction.games, CompanionAction.videos],
     );
   }
 
   CompanionReply _negatedReply(String negated) {
-    if (negated.contains('istem')) return _refused;
-    final feelsBad = const [
-      'mutlu',
-      'iyi',
-      'güzel',
-      'sakin',
-    ].any(negated.contains);
+    if (_words.says(negated, _words.refusing)) return _refused;
+    final feelsBad = _words.says(negated, _words.goodFeelings);
     return CompanionReply(
-      'Bunu bana söylediğin için teşekkür ederim. Şu an nasıl hissediyorsun? '
-      'Aşağıdaki resimlerden birini seçebilirsin.',
+      strings.talkNegated,
       actions: feelsBad
           ? const [CompanionAction.breathe, CompanionAction.talkToParent]
           : const [],
     );
   }
 
-  static const _refused = CompanionReply(
-    'Tamam, sorun değil. İstediğin zaman buradayım. Başka bir şey anlatmak ister misin?',
-  );
+  CompanionReply get _refused => CompanionReply(strings.talkRefused);
 
   CompanionReply _reply(String sentence) {
     // Güvenlik sözleri cümlenin tamamında aranır: şüphedeyken yardım önerilir.
-    final (rest, negated) = ChildWords.splitNegated(sentence);
+    final (rest, negated) = _words.splitNegated(sentence);
     final name = childName;
 
     if (sentence.isEmpty) {
       return CompanionReply(
-        _vary('empty', [
-          'Seni dinliyorum. Hazır olduğunda konuşabilirsin.',
-          'Acele etme. İstersen aşağıdaki resimlerden birini seçebilirsin.',
-        ]),
+        _vary('empty', [strings.talkEmpty1, strings.talkEmpty2]),
       );
     }
 
     // Güvenlik her şeyden önce.
-    if (ChildWords.needsHelp(sentence)) {
-      return const CompanionReply(
-        'Bunu bana söylediğin için teşekkür ederim. Ailene hemen haber '
-        'verebiliriz. Yardım düğmesine basabilirsin.',
+    if (_words.needsHelp(sentence)) {
+      return CompanionReply(
+        strings.talkNeedsHelp,
         actions: [CompanionAction.askForHelp, CompanionAction.talkToParent],
         autoStart: CompanionAction.askForHelp,
       );
     }
 
-    bool has(List<String> words) => ChildWords.says(rest, words);
-    final feeling = ChildWords.feeling(rest);
-    if (ChildWords.isOverwhelmed(rest)) {
-      return const CompanionReply(
-        'Etraf sana çok fazla gelmiş olabilir. Bu çok normal. Sessiz bir yere '
-        'geçebilir ya da kulaklarını kapatabilirsin. İstersen birlikte nefes alalım.',
+    bool has(List<String> stems) => _words.says(rest, stems);
+    final feeling = _words.feeling(rest);
+    if (_words.isOverwhelmed(rest)) {
+      return CompanionReply(
+        strings.talkTooMuch,
         actions: [CompanionAction.breathe],
         autoStart: CompanionAction.breathe,
       );
@@ -311,10 +297,7 @@ class CompanionBrain {
     // Duygular.
     if (feeling == Emotion.sad) {
       return CompanionReply(
-        _vary('sad', [
-          'Üzgün hissettiğini anlıyorum. Üzgün olmak normaldir. Ben buradayım, seni dinliyorum.',
-          'Üzüldüğünü söylediğin için teşekkür ederim. İstersen neden üzüldüğünü anlatabilirsin. İstersen de birlikte nefes alalım.',
-        ]),
+        _vary('sad', [strings.talkSad1, strings.talkSad2]),
         actions: const [CompanionAction.breathe, CompanionAction.talkToParent],
         mood: Emotion.sad,
         autoStart: CompanionAction.breathe,
@@ -322,26 +305,26 @@ class CompanionBrain {
     }
     if (feeling == Emotion.scared) {
       return CompanionReply(
-        'Korktuğunu söyledin. Şu an güvendesin. Ben buradayım. '
-        '$_familyOrBreath',
+        strings.talkScared(_familyOrBreath),
         actions: const [CompanionAction.talkToParent, CompanionAction.breathe],
         mood: Emotion.scared,
         autoStart: CompanionAction.talkToParent,
       );
     }
     if (feeling == Emotion.angry) {
-      return const CompanionReply(
-        'Kızgın hissediyorsun. Kızmak da bir duygudur, sorun değil. Hadi '
-        'birlikte yavaşça nefes alalım. Ellerini sıkıp bırakmak da iyi gelebilir.',
+      return CompanionReply(
+        strings.talkAngry,
         actions: [CompanionAction.breathe],
         mood: Emotion.angry,
         autoStart: CompanionAction.breathe,
       );
     }
     if (feeling == Emotion.tired) {
+      final restIdea = _isOpen(CompanionAction.videos)
+          ? strings.talkRestVideo
+          : strings.talkRestEyes;
       return CompanionReply(
-        'Yorulmuşsun. Biraz dinlenmek çok iyi gelir. '
-        '${_isOpen(CompanionAction.videos) ? 'Sakin bir video izleyebilir ya da gözlerini biraz kapatabilirsin.' : 'Gözlerini biraz kapatabilirsin.'}',
+        strings.talkTired(restIdea),
         actions: const [CompanionAction.videos, CompanionAction.breathe],
         mood: Emotion.tired,
         autoStart: CompanionAction.videos,
@@ -349,100 +332,96 @@ class CompanionBrain {
     }
 
     // İhtiyaçlar: aileye ulaşmayı kolaylaştır.
-    if (ChildWords.isHungry(rest)) {
-      return _tellFamily('Karnın acıkmış olabilir.');
+    if (_words.isHungry(rest)) {
+      return _tellFamily(strings.talkHungry);
     }
-    if (ChildWords.isThirsty(rest)) {
-      return _tellFamily('Susamışsın. Su içmek iyi gelir.');
+    if (_words.isThirsty(rest)) {
+      return _tellFamily(strings.talkThirsty);
     }
-    if (ChildWords.needsToilet(rest)) {
-      return _tellFamily('Tuvalete gitmen gerekiyor.');
+    if (_words.needsToilet(rest)) {
+      return _tellFamily(strings.talkToilet);
     }
-    if (has(const ['sarıl'])) {
-      return const CompanionReply(
-        'Sana kocaman, sıcacık bir sarılma gönderiyorum. '
-        'Ailene sarılmak da çok iyi gelir.',
+    if (has(_words.hug)) {
+      return CompanionReply(
+        strings.talkHug,
         actions: [CompanionAction.talkToParent],
       );
     }
-    if (ChildWords.wantsFamily(rest)) {
-      return _tellFamily('Aileni özlemiş olabilirsin.');
+    if (_words.wantsFamily(rest)) {
+      return _tellFamily(strings.talkMissFamily);
     }
 
     // İstekler.
-    if (has(const ['sıkıldım', 'sıkılıyorum', 'canım sıkıl'])) {
+    if (has(_words.bored)) {
       return _bored();
     }
-    if (has(const ['oyna', 'oyun'])) {
+    if (has(_words.play)) {
       if (!_isOpen(CompanionAction.games)) return _closedReply;
-      return const CompanionReply(
-        'Oyun oynamak çok güzel bir fikir! Oyunlar bölümüne gidebiliriz.',
+      return CompanionReply(
+        strings.talkGames,
         actions: [CompanionAction.games],
         autoStart: CompanionAction.games,
       );
     }
-    if (has(const ['video', 'izle', 'çizgi film', 'film'])) {
+    if (has(_words.watch)) {
       if (!_isOpen(CompanionAction.videos)) return _closedReply;
-      return const CompanionReply(
-        'Birlikte bir video izleyebiliriz. Videolar bölümünde güzel videolar var.',
+      return CompanionReply(
+        strings.talkVideos,
         actions: [CompanionAction.videos],
         autoStart: CompanionAction.videos,
       );
     }
-    if (has(const ['sakin', 'nefes', 'rahatla'])) {
-      return const CompanionReply(
-        'Birlikte sakinleşelim. Yavaşça nefes alıp vereceğiz.',
+    if (has(_words.calmDown)) {
+      return CompanionReply(
+        strings.talkCalmDown,
         actions: [CompanionAction.breathe],
         autoStart: CompanionAction.breathe,
       );
     }
     if (feeling == Emotion.happy) {
+      final askMore = _isOpen(CompanionAction.games)
+          ? strings.talkAskPlay
+          : strings.talkAskMore;
       return CompanionReply(
-        _vary('happy', [
-          'Bunu duyduğuma çok sevindim! Mutlu olduğunda ben de mutlu oluyorum. Bugün en çok neyi sevdin?',
-          'Ne güzel! Gülümsediğini hayal ediyorum. '
-              '${_isOpen(CompanionAction.games) ? 'Birlikte oyun oynamak ister misin?' : 'Biraz daha anlatır mısın?'}',
-        ]),
+        _vary('happy', [strings.talkHappy1, strings.talkHappy2(askMore)]),
         actions: const [CompanionAction.games, CompanionAction.videos],
         mood: Emotion.happy,
       );
     }
 
     // Sohbet.
-    if (has(const ['seni seviyorum', 'seni sevdim'])) {
-      return const CompanionReply('Ben de seninle konuşmayı çok seviyorum.');
+    if (has(_words.love)) {
+      return CompanionReply(strings.talkLove);
     }
-    if (has(const ['merhaba', 'selam', 'günaydın', 'iyi akşamlar'])) {
-      return CompanionReply(
-        'Merhaba $name! Seni görmek çok güzel. Bugün nasılsın?',
-      );
+    if (has(_words.greeting)) {
+      return CompanionReply(strings.talkGreeting(name));
     }
-    if (has(const ['teşekkür', 'sağ ol', 'sağol'])) {
-      return const CompanionReply('Rica ederim. Seninle konuşmak çok güzel.');
+    if (has(_words.thanks)) {
+      return CompanionReply(strings.talkWelcome);
     }
-    if (has(const ['hoşça kal', 'görüşürüz', 'bay bay', 'güle güle'])) {
-      return CompanionReply('Hoşça kal $name. Ne zaman istersen buradayım.');
+    if (has(_words.goodbye)) {
+      return CompanionReply(strings.talkGoodbye(name));
     }
-    if (ChildWords.saysYes(rest)) {
+    if (_words.saysYes(rest)) {
       if (_lastActions.isNotEmpty) {
         return CompanionReply(
-          'Harika. Hadi başlayalım.',
+          strings.talkLetsStart,
           actions: _lastActions,
           startNow: _lastSuggestion ?? _lastActions.first,
         );
       }
-      return const CompanionReply('Tamam. Başka ne anlatmak istersin?');
+      return CompanionReply(strings.talkWhatElse);
     }
-    if (ChildWords.saysNo(rest)) {
+    if (_words.saysNo(rest)) {
       return _refused;
     }
     if (negated.isNotEmpty) return _negatedReply(negated);
 
     return CompanionReply(
       _vary('unknown', [
-        'Seni dinliyorum. Biraz daha anlatır mısın?',
-        'Anladım. Bunu bana söylediğin için teşekkür ederim. İstersen aşağıdaki resimlerden birini seçebilirsin.',
-        'Seninle konuşmak çok güzel. Şu an nasıl hissediyorsun?',
+        strings.talkUnknown1,
+        strings.talkUnknown2,
+        strings.talkUnknown3,
       ]),
     );
   }

@@ -66,9 +66,7 @@ class _ParentLockScreenState extends ConsumerState<ParentLockScreen> {
     if (!available) return _withoutBiometric();
     setState(() => _step = _Step.biometric);
 
-    final ok = await biometric.authenticate(
-      'Ebeveyn alanını açmak için kimliğinizi doğrulayın',
-    );
+    final ok = await biometric.authenticate(context.strings.unlockReason);
     if (!mounted) return;
     if (!ok) return _withoutBiometric();
     _hasPin ? _unlock() : _askNewPin();
@@ -96,14 +94,16 @@ class _ParentLockScreenState extends ConsumerState<ParentLockScreen> {
     _Step.checking => const [CircularProgressIndicator()],
     _Step.biometric => [
       PrimaryButton(
-        label: 'Face ID ile aç',
+        label: context.strings.unlockFaceId,
         icon: Icons.face_rounded,
         onPressed: _tryBiometric,
       ),
       const SizedBox(height: AppSpacing.sm),
       TextButton(
         onPressed: _withoutBiometric,
-        child: Text(_hasPin ? 'PIN ile gir' : context.strings.usePassword),
+        child: Text(
+          _hasPin ? context.strings.unlockPin : context.strings.usePassword,
+        ),
       ),
     ],
     _Step.pin => [
@@ -112,7 +112,7 @@ class _ParentLockScreenState extends ConsumerState<ParentLockScreen> {
         TextButton.icon(
           onPressed: _tryBiometric,
           icon: const Icon(Icons.face_rounded),
-          label: const Text('Face ID ile dene'),
+          label: Text(context.strings.unlockTryFaceId),
         ),
     ],
     _Step.newPin => [NewPinEntry(onSaved: _unlock)],
@@ -150,12 +150,12 @@ class _ParentLockScreenState extends ConsumerState<ParentLockScreen> {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                Text('Ebeveyn alanı', style: text.headlineSmall),
+                Text(context.strings.parentArea, style: text.headlineSmall),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   parent == null
-                      ? 'Devam etmek için kimliğinizi doğrulayın'
-                      : '${parent.email} · Devam etmek için kimliğinizi doğrulayın',
+                      ? context.strings.unlockHint
+                      : context.strings.unlockHintFor(parent.email),
                   textAlign: TextAlign.center,
                   style: text.bodyMedium,
                 ),

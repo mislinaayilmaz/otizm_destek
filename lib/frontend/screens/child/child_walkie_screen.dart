@@ -7,7 +7,9 @@ import 'package:otizm_destek/backend/state/pairing_controller.dart';
 import 'package:otizm_destek/frontend/screens/child/widgets/child_widgets.dart';
 import 'package:otizm_destek/frontend/theme/app_colors.dart';
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
+import 'package:otizm_destek/frontend/utils/strings.dart';
 import 'package:otizm_destek/frontend/widgets/live_walkie.dart';
+import 'package:otizm_destek/l10n/app_strings.dart';
 
 /// Çocuğun telsizi: tek büyük bas-konuş düğmesi, ailesiyle canlı konuşma.
 class ChildWalkieScreen extends ConsumerWidget {
@@ -23,7 +25,7 @@ class ChildWalkieScreen extends ConsumerWidget {
         childId: childId,
         role: WalkieRole.child,
         builder: (context, state, link) {
-          final (emoji, title, message) = _describe(state);
+          final (emoji, title, message) = _describe(context.strings, state);
           return Padding(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.lg,
@@ -48,14 +50,15 @@ class ChildWalkieScreen extends ConsumerWidget {
                   color: const Color(0xFFE38FA6),
                   activeColor: AppColors.childSuccess,
                   labelStyle: Theme.of(context).textTheme.titleLarge,
-                  labels: const WalkieLabels(
-                    waiting: 'Ailen gelince konuşabilirsin',
-                    peerTalking: 'Ailen konuşuyor, dinle',
-                    talking: 'Seni duyuyorlar',
-                    joining: 'Telsiz açılıyor',
-                    connecting: 'Bağlanıyor',
-                    unavailable: 'Şu an konuşulamıyor',
-                    noMicrophone: 'Mikrofon kapalı. Ailenden yardım iste.',
+                  labels: WalkieLabels(
+                    idle: context.strings.holdToTalk,
+                    waiting: context.strings.walkieChildWaiting,
+                    peerTalking: context.strings.walkieChildPeer,
+                    talking: context.strings.walkieChildHeard,
+                    joining: context.strings.walkieOpening,
+                    connecting: context.strings.connecting,
+                    unavailable: context.strings.walkieChildUnavailable,
+                    noMicrophone: context.strings.walkieChildNoMic,
                   ),
                 ),
               ],
@@ -66,30 +69,30 @@ class ChildWalkieScreen extends ConsumerWidget {
     );
   }
 
-  (String, String, String) _describe(WalkieState state) {
+  (String, String, String) _describe(AppStrings strings, WalkieState state) {
     if (state.talking) {
-      return ('🗣️', 'Ailen seni duyuyor', 'Bitince düğmeyi bırak.');
+      return ('🗣️', strings.walkieFamilyHears, strings.walkieReleaseHint);
     }
     if (state.peerTalking) {
-      return ('👂', 'Ailen konuşuyor', 'Sessizce dinle.');
+      return ('👂', strings.walkieFamilyTalks, strings.walkieListenHint);
     }
     return switch (state.status) {
       WalkieStatus.connected => (
         '📻',
-        'Ailen burada!',
-        'Düğmeye basılı tut, konuş, sonra bırak.',
+        strings.walkieFamilyHere,
+        strings.walkieHoldHint,
       ),
       WalkieStatus.waitingForPeer => (
         '📻',
-        'Ailen birazdan gelir',
-        'Ailen telsizi açınca burada konuşabilirsiniz.',
+        strings.walkieFamilySoon,
+        strings.walkieFamilySoonHint,
       ),
       WalkieStatus.unavailable => (
         '📻',
-        'Telsiz şu an çalışmıyor',
-        'Ailenden yardım isteyebilirsin.',
+        strings.walkieNotWorking,
+        strings.askFamily,
       ),
-      _ => ('📻', 'Bağlanıyor', 'Biraz bekle.'),
+      _ => ('📻', strings.connecting, strings.waitABit),
     };
   }
 }

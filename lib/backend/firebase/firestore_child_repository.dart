@@ -6,17 +6,21 @@ import 'package:otizm_destek/backend/repositories/child_repository.dart';
 import 'package:otizm_destek/backend/utils/app_exception.dart';
 import 'package:otizm_destek/backend/utils/id_generator.dart';
 import 'package:otizm_destek/backend/utils/read_map.dart';
+import 'package:otizm_destek/l10n/app_strings.dart';
 
 import 'firestore_refs.dart';
 
 class FirestoreChildRepository implements ChildRepository {
-  FirestoreChildRepository(this._refs, this._currentUid);
+  FirestoreChildRepository(this._refs, this._currentUid, this._strings);
 
   final FirestoreRefs _refs;
 
   /// Bu telefondaki oturumun kimliği. Çocuğun telefonunda ebeveyn hesabı
   /// yoktur; oturum yoksa anonim oturum açılır.
   final Future<String> Function() _currentUid;
+
+  /// Hata mesajları, telefonda o an seçili dilde.
+  final AppStrings Function() _strings;
 
   @override
   Stream<List<ChildProfile>> watchChildren(String parentId) => _refs.children
@@ -105,7 +109,7 @@ class FirestoreChildRepository implements ChildRepository {
         if (e.code != 'permission-denied') rethrow;
       }
     }
-    throw const AppException('Eşleştirme kodu üretilemedi, tekrar deneyin.');
+    throw AppException(_strings().pairingCodeFailed);
   }
 
   /// Telefon, `children/{id}/devices/{uid}` belgesine onaysız olarak kendini
@@ -137,9 +141,7 @@ class FirestoreChildRepository implements ChildRepository {
       // Kurallar süresi dolmuş kodu okutmaz.
       if (e.code == 'permission-denied') return null;
       debugPrint('Eşleştirme: $e');
-      throw const AppException(
-        'Bağlantı kurulamadı. İnterneti kontrol edip tekrar deneyin.',
-      );
+      throw AppException(_strings().connectionFailed);
     }
   }
 

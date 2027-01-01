@@ -3,12 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:video_player/video_player.dart';
 
 import 'package:otizm_destek/backend/content/video_catalog.dart';
+import 'package:otizm_destek/backend/local/language.dart';
 import 'package:otizm_destek/backend/models/activity_type.dart';
 import 'package:otizm_destek/backend/state/data_providers.dart';
 
 import 'package:otizm_destek/frontend/screens/child/widgets/child_widgets.dart';
 import 'package:otizm_destek/frontend/theme/app_colors.dart';
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
+import 'package:otizm_destek/frontend/utils/strings.dart';
 
 /// Tek bir eğitici videonun oynatıcısı.
 ///
@@ -34,13 +36,14 @@ class _VideoPlayerScreenState extends ConsumerState<VideoPlayerScreen> {
     if (video == null) return;
     // Ebeveyn "Sesler"i kapattıysa video sessiz oynar.
     final volume = ref.read(soundEnabledProvider) ? 1.0 : 0.0;
-    _controller = VideoPlayerController.asset(video.videoAsset)
-      ..setVolume(volume)
-      ..addListener(_onTick)
-      ..initialize().then((_) {
-        if (mounted) setState(() {});
-        _controller?.play();
-      });
+    _controller =
+        VideoPlayerController.asset(video.videoAsset(ref.read(stringsProvider)))
+          ..setVolume(volume)
+          ..addListener(_onTick)
+          ..initialize().then((_) {
+            if (mounted) setState(() {});
+            _controller?.play();
+          });
   }
 
   void _onTick() {
@@ -76,12 +79,14 @@ class _VideoPlayerScreenState extends ConsumerState<VideoPlayerScreen> {
     final done = ready && c.value.isCompleted;
 
     return ChildPage(
-      title: video?.title ?? ActivityType.videos.label,
+      title:
+          video?.title(context.strings) ??
+          ActivityType.videos.label(context.strings),
       emoji: video?.emoji ?? ActivityType.videos.emoji,
       trackAs: ActivityType.videos,
       trackItem: video?.id,
       body: video == null
-          ? const ChildMessage(emoji: '🎬', title: 'Video bulunamadı')
+          ? ChildMessage(emoji: '🎬', title: context.strings.videoMissing)
           : ListView(
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.lg,
@@ -99,7 +104,10 @@ class _VideoPlayerScreenState extends ConsumerState<VideoPlayerScreen> {
                             onTap: _togglePlay,
                             child: VideoPlayer(c),
                           )
-                        : Image.asset(video.thumbnailAsset, fit: BoxFit.cover),
+                        : Image.asset(
+                            video.thumbnailAsset(context.strings),
+                            fit: BoxFit.cover,
+                          ),
                   ),
                 ),
                 if (ready) ...[
@@ -124,10 +132,10 @@ class _VideoPlayerScreenState extends ConsumerState<VideoPlayerScreen> {
                     Expanded(
                       child: ChildButton(
                         label: done
-                            ? 'Tekrar izle'
+                            ? context.strings.videoAgain
                             : playing
-                            ? 'Durdur'
-                            : 'Oynat',
+                            ? context.strings.videoPause
+                            : context.strings.videoPlay,
                         icon: done
                             ? Icons.replay_rounded
                             : playing
@@ -140,7 +148,7 @@ class _VideoPlayerScreenState extends ConsumerState<VideoPlayerScreen> {
                     const SizedBox(width: AppSpacing.md),
                     ChildRoundButton(
                       icon: Icons.replay_rounded,
-                      label: 'Baştan başlat',
+                      label: context.strings.videoRestart,
                       onTap: ready
                           ? () {
                               c.seekTo(Duration.zero);
@@ -152,7 +160,7 @@ class _VideoPlayerScreenState extends ConsumerState<VideoPlayerScreen> {
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 Text(
-                  video.summary,
+                  video.summary(context.strings),
                   style: Theme.of(context).textTheme.bodyLarge,
                 ),
               ],

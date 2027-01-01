@@ -10,6 +10,7 @@ import 'package:otizm_destek/backend/models/parent_user.dart';
 import 'package:otizm_destek/backend/models/verification.dart';
 import 'package:otizm_destek/backend/repositories/auth_repository.dart';
 import 'package:otizm_destek/backend/utils/app_exception.dart';
+import 'package:otizm_destek/l10n/app_strings.dart';
 
 import 'firestore_refs.dart';
 
@@ -21,7 +22,7 @@ import 'firestore_refs.dart';
 /// - E-postayla şifre sıfırlama: Firebase'in e-postasındaki bağlantı, yeni
 ///   şifrenin yazılacağı sayfayı açar.
 class FirebaseAuthRepository implements AuthRepository {
-  FirebaseAuthRepository(this._auth, this._refs);
+  FirebaseAuthRepository(this._auth, this._refs, this._strings);
 
   /// Telefonla şifre sıfırlama ayrı bir Firebase oturumunda yapılır; böylece
   /// doğrulama sırasında ana oturum açılıp kapanmaz.
@@ -29,6 +30,9 @@ class FirebaseAuthRepository implements AuthRepository {
 
   final FirebaseAuth _auth;
   final FirestoreRefs _refs;
+
+  /// Hata mesajları, telefonda o an seçili dilde.
+  final AppStrings Function() _strings;
 
   @override
   ParentUser? get currentUser => _toParent(_auth.currentUser);
@@ -67,7 +71,7 @@ class FirebaseAuthRepository implements AuthRepository {
     required String email,
     required String password,
   }) => _guard(() async {
-    final problem = CredentialRules.passwordProblem(password);
+    final problem = CredentialRules.passwordProblem(password, _strings());
     if (problem != null) throw AppException(problem);
     final credential = await _auth.createUserWithEmailAndPassword(
       email: email.trim(),
@@ -95,7 +99,7 @@ class FirebaseAuthRepository implements AuthRepository {
 
   @override
   Future<void> updateName(String name) => _guard(() async {
-    if (name.trim().isEmpty) throw const AppException('Ad boş olamaz.');
+    if (name.trim().isEmpty) throw AppException(_strings().nameEmpty);
     final user = _requireUser();
     await user.updateDisplayName(name.trim());
     await _refs.parents.doc(user.uid).set({
@@ -109,7 +113,7 @@ class FirebaseAuthRepository implements AuthRepository {
     required String currentPassword,
   }) => _guard(() async {
     if (!CredentialRules.isEmail(newEmail)) {
-      throw const AppException('Geçerli bir e-posta adresi girin.');
+      throw AppException(_strings().emailInvalid);
     }
     final user = await _reauthenticate(currentPassword);
     await _auth.setLanguageCode('tr');
@@ -123,7 +127,7 @@ class FirebaseAuthRepository implements AuthRepository {
     required String currentPassword,
     required String newPassword,
   }) => _guard(() async {
-    final problem = CredentialRules.passwordProblem(newPassword);
+    final problem = CredentialRules.passwordProblem(newPassword, _strings());
     if (problem != null) throw AppException(problem);
     final user = await _reauthenticate(currentPassword);
     await user.updatePassword(newPassword);
@@ -163,7 +167,7 @@ class FirebaseAuthRepository implements AuthRepository {
       case CodeChannel.email:
         final email = destination.trim().toLowerCase();
         if (!CredentialRules.isEmail(email)) {
-          throw const AppException('Geçerli bir e-posta adresi girin.');
+          throw AppException(_strings().emailInvalid);
         }
         await _auth.setLanguageCode('tr');
         try {
@@ -195,7 +199,7 @@ class FirebaseAuthRepository implements AuthRepository {
     String code,
     String newPassword,
   ) => _guard(() async {
-    final problem = CredentialRules.passwordProblem(newPassword);
+    final problem = CredentialRules.passwordProblem(newPassword, _strings());
     if (problem != null) throw AppException(problem);
     final auth = await _resetAuth();
     final user = await _ownerOfPhone(auth, challenge, code);
@@ -222,10 +226,7 @@ class FirebaseAuthRepository implements AuthRepository {
     // hesabı açar; onu hemen silip açıklama gösteriyoruz.
     if (user.email == null) {
       await user.delete();
-      throw const AppException(
-        'Bu telefon numarasına bağlı bir hesap yok. E-postanızla giriş yapın; '
-        'numaranızı Ayarlar → Bilgilerimi güncelle\'den ekleyebilirsiniz.',
-      );
+      throw AppException(_strings().phoneNoAccount);
     }
     return user;
   }
@@ -279,7 +280,7 @@ class FirebaseAuthRepository implements AuthRepository {
       );
     } on FirebaseAuthException catch (e) {
       if (e.code == 'wrong-password' || e.code == 'invalid-credential') {
-        throw const AppException('Mevcut şifre hatalı.');
+        throw AppException(_strings().currentPasswordWrong);
       }
       rethrow;
     }
@@ -289,7 +290,7 @@ class FirebaseAuthRepository implements AuthRepository {
   User _requireUser() {
     final user = _auth.currentUser;
     if (user == null || user.isAnonymous) {
-      throw const AppException('Önce giriş yapın.');
+      throw AppException(_strings().signInFirst);
     }
     return user;
   }
@@ -297,9 +298,7 @@ class FirebaseAuthRepository implements AuthRepository {
   String _phone(String input) {
     final normalized = CredentialRules.normalizeTrPhone(input);
     if (normalized == null) {
-      throw const AppException(
-        'Geçerli bir cep telefonu girin (ör. 0555 123 45 67).',
-      );
+      throw AppException(_strings().phoneInvalidExample);
     }
     return normalized;
   }
@@ -328,27 +327,22 @@ class FirebaseAuthRepository implements AuthRepository {
   String _message(FirebaseAuthException e) => switch (e.code) {
     'invalid-credential' ||
     'wrong-password' ||
-    'user-not-found' => 'E-posta veya şifre hatalı.',
-    'invalid-email' => 'Geçerli bir e-posta adresi girin.',
-    'email-already-in-use' => 'Bu e-posta ile zaten bir hesap var.',
-    'weak-password' =>
-      'Şifre çok zayıf; en az 8 karakter, harf ve rakam kullanın.',
-    'requires-recent-login' => 'Güvenlik için çıkış yapıp tekrar giriş yapın.',
-    'invalid-verification-code' => 'Kod hatalı. Tekrar deneyin.',
-    'session-expired' ||
-    'code-expired' => 'Kodun süresi doldu. Yeni kod isteyin.',
-    'expired-action-code' => 'Bağlantının süresi doldu. Yeni kod isteyin.',
-    'invalid-action-code' =>
-      'Bağlantı/kod geçersiz veya daha önce kullanılmış.',
-    'invalid-phone-number' => 'Geçerli bir cep telefonu girin.',
-    'credential-already-in-use' || 'account-exists-with-different-credential' =>
-      'Bu numara başka bir hesaba bağlı.',
-    'operation-not-allowed' =>
-      'Telefonla doğrulama henüz açık değil. E-postanızı kullanın.',
-    'quota-exceeded' => 'SMS sınırına ulaşıldı. Biraz sonra tekrar deneyin.',
-    'network-request-failed' => 'İnternet bağlantısı yok.',
-    'too-many-requests' =>
-      'Çok fazla deneme yapıldı. Biraz sonra tekrar deneyin.',
-    _ => 'Bir sorun oluştu (${e.code}).',
+    'user-not-found' => _strings().signInWrong,
+    'invalid-email' => _strings().emailInvalid,
+    'email-already-in-use' => _strings().emailInUse,
+    'weak-password' => _strings().passwordWeak,
+    'requires-recent-login' => _strings().signInAgainError,
+    'invalid-verification-code' => _strings().codeWrong,
+    'session-expired' || 'code-expired' => _strings().codeExpired,
+    'expired-action-code' => _strings().linkExpired,
+    'invalid-action-code' => _strings().linkInvalid,
+    'invalid-phone-number' => _strings().phoneInvalid,
+    'credential-already-in-use' ||
+    'account-exists-with-different-credential' => _strings().phoneInUse,
+    'operation-not-allowed' => _strings().phoneSignInOff,
+    'quota-exceeded' => _strings().smsLimit,
+    'network-request-failed' => _strings().noInternet,
+    'too-many-requests' => _strings().tooManyTries,
+    _ => _strings().unknownProblem(e.code),
   };
 }

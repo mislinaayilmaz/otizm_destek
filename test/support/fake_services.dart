@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:otizm_destek/backend/logic/geo.dart';
 import 'package:otizm_destek/backend/mock/mock_auth_repository.dart';
+import 'package:otizm_destek/backend/mock/mock_database.dart';
 import 'package:otizm_destek/backend/models/models.dart';
 import 'package:otizm_destek/backend/services/biometric_service.dart';
 import 'package:otizm_destek/backend/services/listening_service.dart';
@@ -13,6 +14,8 @@ import 'package:otizm_destek/backend/services/notification_service.dart';
 import 'package:otizm_destek/backend/services/phone_call_service.dart';
 import 'package:otizm_destek/backend/services/secret_store.dart';
 import 'package:otizm_destek/backend/services/voice_audio_service.dart';
+
+import 'texts.dart';
 
 /// Testler için ayarlanabilir sahte doğrulama.
 class FakeBiometricAuth implements BiometricAuth {
@@ -240,7 +243,11 @@ class FakeMapService implements MapService {
 
   @override
   Future<String?> addressOf(GeoPoint at, {required String language}) async =>
-      works ? 'Bağdat Cd. 12, Kadıköy' : null;
+      !works
+      ? null
+      : language == 'tr'
+      ? 'Bağdat Cd. 12, Kadıköy'
+      : '12 Baker Street, London';
 
   @override
   Future<List<FoundPlace>> search(String query, {GeoPoint? near}) async =>
@@ -342,7 +349,7 @@ class FakeVoicePlayer implements VoicePlayer {
 
 /// Firebase gibi: şifre, e-postadaki bağlantının açtığı sayfada değişir.
 class FakeEmailLinkAuth extends MockAuthRepository {
-  FakeEmailLinkAuth(super.db);
+  FakeEmailLinkAuth(MockDatabase db) : super(db, () => turkish);
 
   final asked = <String>[];
 

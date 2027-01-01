@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:otizm_destek/backend/models/models.dart';
 
 import 'package:otizm_destek/frontend/theme/app_colors.dart';
+import 'package:otizm_destek/l10n/app_strings.dart';
 
 /// Çocuğun telefonundaki konum izninin ebeveyne nasıl anlatılacağı.
 class LocationSharing {
@@ -33,57 +34,48 @@ class LocationSharing {
       color = AppColors.danger,
       background = AppColors.dangerSoft;
 
-  factory LocationSharing.of(ChildStatus? status) {
+  factory LocationSharing.of(ChildStatus? status, AppStrings strings) {
     final access = status?.locationAccess;
     if (status == null || access == null) {
-      return const LocationSharing(
+      return LocationSharing(
         icon: Icons.help_outline_rounded,
         color: AppColors.textSecondary,
         background: AppColors.background,
-        title: 'Bilinmiyor',
-        detail:
-            'Çocuğun cihazında uygulama açılınca izin durumu burada görünür.',
+        title: strings.sharingUnknown,
+        detail: strings.sharingUnknownHint,
       );
     }
     if (status.sharedPhone) {
-      return const LocationSharing(
+      return LocationSharing(
         icon: Icons.phone_iphone_rounded,
         color: AppColors.primary,
         background: AppColors.primarySoft,
-        title: 'Bu telefon',
-        detail:
-            'Çocuk modu sizin telefonunuzda açılıyor; gösterilen yer bu '
-            'telefonun konumu.',
+        title: strings.sharingThisPhone,
+        detail: strings.sharingThisPhoneHint,
       );
     }
     if (access.granted && status.locationPrecise == false) {
-      return const LocationSharing._warning(
-        'Yaklaşık konum',
-        'Konum kilometreler düzeyinde. Çocuğun cihazında Ayarlar → Otizm '
-            'Destek → Konum → "Kesin Konum"u açın.',
+      return LocationSharing._warning(
+        strings.sharingApproximate,
+        strings.sharingApproximateHint,
       );
     }
     return switch (access) {
-      LocationAccess.always ||
-      LocationAccess.whileInUse => const LocationSharing._ok(
-        'Açık · Kesin',
-        'Çocuk modu açıkken, ekran kilitlense de gelir. Çocuk uygulamayı '
-            'kaydırıp tamamen kapatırsa durur.',
+      LocationAccess.always || LocationAccess.whileInUse => LocationSharing._ok(
+        strings.sharingPrecise,
+        strings.sharingPreciseHint,
       ),
-      LocationAccess.notAsked => const LocationSharing._warning(
-        'İzin henüz verilmedi',
-        'Çocuğun cihazında uygulamayı açın ve "Konum paylaşımı" ekranında '
-            '"İzinleri ver"e dokunun.',
+      LocationAccess.notAsked => LocationSharing._warning(
+        strings.sharingNotAsked,
+        strings.sharingNotAskedHint,
       ),
-      LocationAccess.denied => const LocationSharing._off(
-        'Konum izni kapalı',
-        'Çocuğun cihazında Ayarlar → Otizm Destek → Konum → '
-            '"Uygulamayı Kullanırken"i seçin.',
+      LocationAccess.denied => LocationSharing._off(
+        strings.locationDenied,
+        strings.sharingDeniedHint,
       ),
-      LocationAccess.servicesOff => const LocationSharing._off(
-        'Konum Servisleri kapalı',
-        'Çocuğun cihazında Ayarlar → Gizlilik ve Güvenlik → Konum '
-            'Servisleri\'ni açın.',
+      LocationAccess.servicesOff => LocationSharing._off(
+        strings.locationServicesOff,
+        strings.sharingServicesHint,
       ),
     };
   }

@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:otizm_destek/backend/mock/mock_auth_repository.dart';
+import 'package:otizm_destek/backend/mock/mock_database.dart';
 import 'package:otizm_destek/backend/models/models.dart';
 import 'package:otizm_destek/backend/repositories/repository_providers.dart';
 
 import 'test_app.dart';
+import '../support/texts.dart';
 
 /// Firebase gibi: oturum haberi yayınlandıktan sonra işlem biraz daha sürer.
 class _SlowAuth extends MockAuthRepository {
-  _SlowAuth(super.db);
+  _SlowAuth(MockDatabase db) : super(db, () => turkish);
 
   @override
   Future<ParentUser> signIn({

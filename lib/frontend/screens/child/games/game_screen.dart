@@ -4,6 +4,7 @@ import 'package:otizm_destek/backend/logic/games/game_kind.dart';
 import 'package:otizm_destek/backend/models/activity_type.dart';
 
 import 'package:otizm_destek/frontend/screens/child/widgets/child_widgets.dart';
+import 'package:otizm_destek/frontend/utils/strings.dart';
 
 import 'choice_game_view.dart';
 import 'memory_game_view.dart';
@@ -19,7 +20,7 @@ class GameScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ChildPage(
-      title: kind.title,
+      title: kind.title(context.strings),
       emoji: kind.emoji,
       trackAs: ActivityType.games,
       trackItem: kind.name,

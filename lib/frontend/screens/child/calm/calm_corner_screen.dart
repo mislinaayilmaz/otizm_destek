@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:otizm_destek/backend/local/language.dart';
 import 'package:otizm_destek/backend/logic/calm_guide.dart';
 import 'package:otizm_destek/backend/logic/companion_brain.dart';
 import 'package:otizm_destek/backend/logic/help_call_policy.dart';
@@ -45,6 +46,7 @@ class _CalmCornerScreenState extends ConsumerState<CalmCornerScreen>
   );
   late final AppLifecycleListener _lifecycle;
   late final CalmGuide _guide = CalmGuide(
+    strings: ref.read(stringsProvider),
     childName: ref.read(currentChildProvider).value?.name ?? '',
     canTalkToFamily: ref
         .read(childSettingsProvider)
@@ -215,7 +217,7 @@ class _CalmCornerScreenState extends ConsumerState<CalmCornerScreen>
 
   Future<void> _breatheTogether(int round) async {
     setState(() => _mode = OrbMode.breathing);
-    for (final step in CompanionBrain.breathing) {
+    for (final step in CompanionBrain.breathing(ref.read(stringsProvider))) {
       if (_isOver(round)) return;
       setState(() => _breath = step);
       await Future.wait([

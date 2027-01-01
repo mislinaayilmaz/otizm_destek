@@ -1,14 +1,15 @@
-"""Otizm Destek — eğitici videoları üretir.
+"""Autism Support — eğitici videoları üretir.
 
 Her video sakin pastel sahnelerden oluşur: büyük emoji resimler, altta büyük
-altyazı, yavaş ve yumuşak Türkçe anlatım (macOS "Yelda" sesi). Ani geçiş,
-müzik veya yanıp sönen öğe yoktur; sahneler yumuşakça solarak değişir.
+altyazı, yavaş ve yumuşak anlatım (macOS sesi). Her video iki dilde üretilir. Ani
+geçiş, müzik veya yanıp sönen öğe yoktur; sahneler yumuşakça solarak değişir.
 
 Gerekenler: macOS (`say`), ffmpeg, Python Pillow.
 Kullanım (proje kökünden):
     python3 tools/videos/generate_videos.py            # hepsi
-    python3 tools/videos/generate_videos.py nefes      # yalnızca biri
-Çıktı: assets/videos/<id>.mp4 ve assets/videos/thumbs/<id>.jpg
+    python3 tools/videos/generate_videos.py en         # yalnızca bir dil
+    python3 tools/videos/generate_videos.py en nefes   # yalnızca biri
+Çıktı: assets/videos/<dil>/<id>.mp4 ve <id>.jpg
 """
 
 import json
@@ -22,7 +23,6 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "assets", "videos")
-THUMBS = os.path.join(OUT, "thumbs")
 
 W, H = 1280, 720
 EMOJI_FONT = "/System/Library/Fonts/Apple Color Emoji.ttc"
@@ -30,7 +30,6 @@ TEXT_FONT = "/System/Library/Fonts/SFNSRounded.ttf"
 TEXT_COLOR = (52, 64, 79)
 SOFT_TEXT = (110, 120, 135)
 
-VOICE = "Yelda"
 # Kelime/dakika: varsayılan ~180; çocuklar için yavaş ve sakin.
 RATE = 135
 
@@ -57,7 +56,7 @@ def pause(ms: int) -> str:
     return f" [[slnc {ms}]] "
 
 
-VIDEOS = [
+TURKISH = [
     Video("el_yikama", "Ellerimizi Yıkayalım", (214, 236, 250), (240, 248, 255), [
         Scene("👋🙂", "Merhaba! Bugün birlikte ellerimizi yıkayacağız."),
         Scene("🚰💧", "Önce musluğu açalım ve ellerimizi ıslatalım."),
@@ -110,6 +109,63 @@ VIDEOS = [
         Scene("🌟", "Selam vermek arkadaş edinmenin güzel bir yoludur."),
     ]),
 ]
+
+ENGLISH = [
+    Video("el_yikama", "Let's Wash Our Hands", (214, 236, 250), (240, 248, 255), [
+        Scene("👋🙂", "Hello! Today we will wash our hands together."),
+        Scene("🚰💧", "First, let's turn on the tap and wet our hands."),
+        Scene("🧼", "Then let's take the soap."),
+        Scene("🙌✨", "Let's rub our hands slowly. One, two, three, four, five.",
+              "Let's rub our hands slowly." + pause(500) + "One," + pause(400) + "two,"
+              + pause(400) + "three," + pause(400) + "four," + pause(400) + "five."),
+        Scene("💧🙌", "Now let's rinse the soap off with water."),
+        Scene("🚰✋", "Let's turn off the tap."),
+        Scene("🧻", "Let's dry our hands with a towel."),
+        Scene("🌟😊", "Great! Our hands are nice and clean."),
+    ]),
+    Video("dis_fircalama", "Let's Brush Our Teeth", (220, 240, 230), (246, 252, 248), [
+        Scene("🪥😊", "Let's brush our teeth."),
+        Scene("🪥💧", "Let's wet our toothbrush a little."),
+        Scene("🧴", "Let's put on some toothpaste. The size of a pea is enough."),
+        Scene("😁", "First, let's brush our front teeth slowly."),
+        Scene("🦷", "Then let's brush our back teeth."),
+        Scene("🥛", "Let's rinse our mouth with water."),
+        Scene("✨😁", "Great! Our teeth are sparkling clean."),
+    ]),
+    Video("duygular", "Let's Learn About Feelings", (250, 236, 200), (255, 250, 240), [
+        Scene("🙂", "Everyone has feelings. Let's get to know them."),
+        Scene("😊", "This face is happy. We smile when we are happy."),
+        Scene("😢", "This face is sad. We may cry when we are sad. That is okay."),
+        Scene("😠", "This face is angry. Breathing slowly helps when we are angry."),
+        Scene("😨", "This face is scared. We can tell a grown-up when we are scared."),
+        Scene("😌", "This face is calm. We feel comfortable when we are calm."),
+        Scene("💛", "All feelings are okay. It is good to say how you feel."),
+    ]),
+    Video("nefes", "Let's Breathe Together", (212, 238, 234), (244, 251, 250), [
+        Scene("🫧", "Now let's breathe together. Sit comfortably."),
+        Scene("👃🌸", "Breathe in slowly through your nose. One… two… three…",
+              "Breathe in slowly through your nose." + pause(600) + "One." + pause(900)
+              + "Two." + pause(900) + "Three." + pause(900)),
+        Scene("🌬️", "Now breathe out slowly through your mouth. One… two… three…",
+              "Now breathe out slowly through your mouth." + pause(600) + "One." + pause(900)
+              + "Two." + pause(900) + "Three." + pause(900)),
+        Scene("👃🌸", "Once more. Breathe in slowly through your nose.",
+              "Once more." + pause(500) + "Breathe in slowly through your nose." + pause(2500)),
+        Scene("🌬️", "And breathe out slowly through your mouth.",
+              "And breathe out slowly through your mouth." + pause(3000)),
+        Scene("😌", "Very good. You can sit quietly for a while."),
+    ]),
+    Video("merhaba", "Saying Hello", (236, 228, 250), (250, 247, 255), [
+        Scene("🧒🧑", "When we meet someone, we can say hello."),
+        Scene("🙂", "We can look at their face. We do not have to look at their eyes."),
+        Scene("👋", "We wave our hand and say hello."),
+        Scene("😊👋", "The other person may say hello to us too."),
+        Scene("🌟", "Saying hello is a nice way to make friends."),
+    ]),
+]
+
+# Dil kodu: (macOS sesi, videolar)
+LANGUAGES = {"tr": ("Yelda", TURKISH), "en": ("Samantha", ENGLISH)}
 
 
 def text_font(size: int) -> ImageFont.FreeTypeFont:
@@ -232,7 +288,7 @@ def audio_seconds(path: str) -> float:
     return float(out.stdout.strip())
 
 
-def build(video: Video, work: str) -> float:
+def build(video: Video, voice: str, out_dir: str, work: str) -> float:
     background = gradient(video.top, video.bottom)
     clips = []
     for i, scene in enumerate(video.scenes):
@@ -243,9 +299,9 @@ def build(video: Video, work: str) -> float:
         frame.save(png)
         if i == 0:
             frame.resize((640, 360), Image.LANCZOS).save(
-                os.path.join(THUMBS, f"{video.id}.jpg"), quality=82)
+                os.path.join(out_dir, f"{video.id}.jpg"), quality=82)
 
-        run(["say", "-v", VOICE, "-r", str(RATE), "-o", aiff, scene.narration or scene.caption])
+        run(["say", "-v", voice, "-r", str(RATE), "-o", aiff, scene.narration or scene.caption])
         lead, tail = 0.5, 1.2  # sahne başında ve sonunda nefes payı
         duration = lead + audio_seconds(aiff) + tail
         fade = 0.45
@@ -266,23 +322,29 @@ def build(video: Video, work: str) -> float:
     with open(concat, "w") as f:
         for clip in clips:
             f.write(f"file '{clip}'\n")
-    out = os.path.join(OUT, f"{video.id}.mp4")
+    out = os.path.join(out_dir, f"{video.id}.mp4")
     run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", concat,
          "-c", "copy", "-movflags", "+faststart", out])
     return audio_seconds(out)
 
 
 def main():
-    os.makedirs(THUMBS, exist_ok=True)
     wanted = set(sys.argv[1:])
+    languages = wanted & LANGUAGES.keys() or LANGUAGES.keys()
+    ids = wanted - LANGUAGES.keys()
     durations = {}
     with tempfile.TemporaryDirectory() as work:
-        for video in VIDEOS:
-            if wanted and video.id not in wanted:
-                continue
-            durations[video.id] = round(build(video, work))
-            size_kb = os.path.getsize(os.path.join(OUT, f"{video.id}.mp4")) // 1024
-            print(f"✓ {video.id}: {durations[video.id]} sn, {size_kb} KB", flush=True)
+        for language in sorted(languages):
+            voice, videos = LANGUAGES[language]
+            out_dir = os.path.join(OUT, language)
+            os.makedirs(out_dir, exist_ok=True)
+            for video in videos:
+                if ids and video.id not in ids:
+                    continue
+                seconds = round(build(video, voice, out_dir, work))
+                durations.setdefault(language, {})[video.id] = seconds
+                size_kb = os.path.getsize(os.path.join(out_dir, f"{video.id}.mp4")) // 1024
+                print(f"✓ {language}/{video.id}: {seconds} sn, {size_kb} KB", flush=True)
     print(json.dumps(durations))
 
 

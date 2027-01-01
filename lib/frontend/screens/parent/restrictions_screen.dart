@@ -35,7 +35,8 @@ class _RestrictionsScreenState extends ConsumerState<RestrictionsScreen>
     final strings = context.strings;
     final closed = [
       for (final section in ActivityType.homeTiles)
-        if (!settings.enabledActivities.contains(section)) section.label,
+        if (!settings.enabledActivities.contains(section))
+          section.label(strings),
     ].join(', ');
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -64,7 +65,7 @@ class _RestrictionsScreenState extends ConsumerState<RestrictionsScreen>
     return UnsavedGuard(
       changed: changed && !loading,
       child: Scaffold(
-        appBar: AppBar(title: const Text('Kısıtlamalar')),
+        appBar: AppBar(title: Text(context.strings.restrictions)),
         bottomNavigationBar: SaveBar(
           note: changed ? null : strings.nothingChanged,
           loading: loading,
@@ -75,12 +76,10 @@ class _RestrictionsScreenState extends ConsumerState<RestrictionsScreen>
             : ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
-                  const SectionHeader('Ekran süresi'),
+                  SectionHeader(context.strings.screenTime),
                   SwitchListTile(
-                    title: const Text('Günlük süre sınırı'),
-                    subtitle: const Text(
-                      'Oyunlar, Videolar ve Konuşalım sayılır',
-                    ),
+                    title: Text(context.strings.dailyLimit),
+                    subtitle: Text(context.strings.dailyLimitHint),
                     value: s.dailyLimitMinutes != null,
                     onChanged: (on) => _update(
                       on
@@ -89,20 +88,23 @@ class _RestrictionsScreenState extends ConsumerState<RestrictionsScreen>
                     ),
                   ),
                   if (s.dailyLimitMinutes != null) ...[
-                    Text('Günde ${s.dailyLimitMinutes} dakika'),
+                    Text(context.strings.dailyLimitValue(s.dailyLimitMinutes!)),
                     Slider(
                       value: s.dailyLimitMinutes!.toDouble(),
                       min: 15,
                       max: 180,
                       divisions: 11,
-                      label: '${s.dailyLimitMinutes} dk',
+                      label: context.strings.minutesShort(s.dailyLimitMinutes!),
                       onChanged: (v) =>
                           _update(s.copyWith(dailyLimitMinutes: v.round())),
                     ),
                   ],
                   const SizedBox(height: 8),
                   Text(
-                    'Kullanım saatleri: ${s.allowedFromHour}:00 – ${s.allowedToHour}:00',
+                    context.strings.allowedHours(
+                      s.allowedFromHour,
+                      s.allowedToHour,
+                    ),
                   ),
                   RangeSlider(
                     values: RangeValues(
@@ -134,7 +136,7 @@ class _RestrictionsScreenState extends ConsumerState<RestrictionsScreen>
                         activity.emoji,
                         style: const TextStyle(fontSize: 24),
                       ),
-                      title: Text(activity.label),
+                      title: Text(activity.label(context.strings)),
                       subtitle: Text(
                         s.enabledActivities.contains(activity)
                             ? strings.sectionOpen
@@ -152,34 +154,38 @@ class _RestrictionsScreenState extends ConsumerState<RestrictionsScreen>
                       ),
                     ),
                   const Divider(height: AppSpacing.xl),
-                  const SectionHeader('Oyun zorluğu'),
+                  SectionHeader(context.strings.difficulty),
                   const SizedBox(height: 8),
                   SegmentedButton<int>(
-                    segments: const [
-                      ButtonSegment(value: 1, label: Text('Kolay')),
-                      ButtonSegment(value: 2, label: Text('Orta')),
-                      ButtonSegment(value: 3, label: Text('Zor')),
+                    segments: [
+                      ButtonSegment(
+                        value: 1,
+                        label: Text(context.strings.difficultyEasy),
+                      ),
+                      ButtonSegment(
+                        value: 2,
+                        label: Text(context.strings.difficultyMedium),
+                      ),
+                      ButtonSegment(
+                        value: 3,
+                        label: Text(context.strings.difficultyHard),
+                      ),
                     ],
                     selected: {s.difficulty},
                     onSelectionChanged: (v) =>
                         _update(s.copyWith(difficulty: v.first)),
                   ),
                   const Divider(height: AppSpacing.xl),
-                  const SectionHeader('Duyusal ayarlar'),
+                  SectionHeader(context.strings.sensorySettings),
                   SwitchListTile(
-                    title: const Text('Sesler'),
-                    subtitle: const Text(
-                      'Bulut, yönergeler ve videolar. Kapalıyken de Kartlar '
-                      'konuşur: çocuğunuzun kendi sözüdür.',
-                    ),
+                    title: Text(context.strings.sounds),
+                    subtitle: Text(context.strings.soundsHint),
                     value: s.soundEnabled,
                     onChanged: (v) => _update(s.copyWith(soundEnabled: v)),
                   ),
                   SwitchListTile(
-                    title: const Text('Animasyonlar'),
-                    subtitle: const Text(
-                      'Kapalıyken ekranlar tamamen durağan olur',
-                    ),
+                    title: Text(context.strings.animations),
+                    subtitle: Text(context.strings.animationsHint),
                     value: s.animationsEnabled,
                     onChanged: (v) => _update(s.copyWith(animationsEnabled: v)),
                   ),

@@ -6,6 +6,7 @@ import 'package:otizm_destek/backend/models/activity_type.dart';
 import 'package:otizm_destek/frontend/routes.dart';
 import 'package:otizm_destek/frontend/theme/app_colors.dart';
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
+import 'package:otizm_destek/frontend/utils/strings.dart';
 
 import 'activity_scope.dart';
 
@@ -17,7 +18,7 @@ import 'activity_scope.dart';
 class ChildPage extends StatelessWidget {
   const ChildPage({
     super.key,
-    required this.title,
+    required String this.title,
     required this.emoji,
     required this.body,
     this.trackAs,
@@ -32,13 +33,14 @@ class ChildPage extends StatelessWidget {
     super.key,
     required this.body,
     this.trailing,
-  }) : title = activity.label,
+  }) : title = null,
        emoji = activity.emoji,
        trackAs = activity,
        trackItem = null,
        showBack = true;
 
-  final String title;
+  /// Verilmezse [trackAs] bölümünün adı yazılır.
+  final String? title;
   final String emoji;
   final Widget body;
   final ActivityType? trackAs;
@@ -69,7 +71,7 @@ class ChildPage extends StatelessWidget {
                   if (showBack)
                     ChildRoundButton(
                       icon: Icons.arrow_back_rounded,
-                      label: 'Geri',
+                      label: context.strings.back,
                       onTap: () => context.canPop()
                           ? context.pop()
                           : context.go(Routes.childHome),
@@ -80,7 +82,7 @@ class ChildPage extends StatelessWidget {
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(
-                        '$emoji  $title',
+                        '$emoji  ${title ?? trackAs!.label(context.strings)}',
                         textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.titleLarge,
                         maxLines: 1,

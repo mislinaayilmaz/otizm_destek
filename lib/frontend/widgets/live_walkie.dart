@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:otizm_destek/backend/models/walkie.dart';
 import 'package:otizm_destek/backend/repositories/repository_providers.dart';
 import 'package:otizm_destek/backend/services/walkie_service.dart';
+import 'package:otizm_destek/frontend/utils/strings.dart';
 
 import 'talk_button.dart';
 
@@ -122,14 +123,12 @@ class WalkieLabels {
   const WalkieLabels({
     required this.waiting,
     required this.peerTalking,
-    this.idle = 'Basılı tut ve konuş',
-    this.talking = 'Konuşuyorsun… bırakınca biter',
-    this.joining = 'Telsiz açılıyor…',
-    this.connecting = 'Bağlanıyor…',
-    this.unavailable = 'Bağlantı kurulamadı',
-    this.noMicrophone =
-        'Mikrofon izni yok · yalnızca dinleyebilirsin '
-        '(Ayarlar → Otizm Destek → Mikrofon)',
+    required this.idle,
+    required this.talking,
+    required this.joining,
+    required this.connecting,
+    required this.unavailable,
+    required this.noMicrophone,
   });
 
   final String waiting;
@@ -224,7 +223,7 @@ class _LiveTalkButtonState extends State<LiveTalkButton>
         Semantics(
           button: true,
           enabled: enabled,
-          label: 'Bas-konuş düğmesi',
+          label: context.strings.talkButtonLabel,
           hint: _statusLabel(),
           child: Listener(
             onPointerDown: (_) => _down(),

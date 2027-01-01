@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:otizm_destek/backend/content/interests.dart';
+import 'package:otizm_destek/backend/local/language.dart';
 import 'package:otizm_destek/backend/logic/games/choice_games.dart';
 import 'package:otizm_destek/backend/logic/games/game_kind.dart';
 import 'package:otizm_destek/backend/state/data_providers.dart';
@@ -11,6 +12,7 @@ import 'package:otizm_destek/backend/state/data_providers.dart';
 import 'package:otizm_destek/frontend/screens/child/widgets/child_widgets.dart';
 import 'package:otizm_destek/frontend/theme/app_colors.dart';
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
+import 'package:otizm_destek/frontend/utils/strings.dart';
 
 import 'game_mixin.dart';
 import 'game_widgets.dart';
@@ -27,12 +29,17 @@ class ChoiceGameView extends ConsumerStatefulWidget {
 
 class _ChoiceGameViewState extends ConsumerState<ChoiceGameView>
     with GameHelpers {
+  late final _strings = ref.read(stringsProvider);
   late final ChoiceGame _game = switch (widget.kind) {
-    GameKind.colors => ColorGame(difficulty: difficulty),
-    GameKind.emotions => EmotionGame(difficulty: difficulty),
-    GameKind.counting => CountingGame(difficulty: difficulty),
+    GameKind.colors => ColorGame(difficulty: difficulty, strings: _strings),
+    GameKind.emotions => EmotionGame(difficulty: difficulty, strings: _strings),
+    GameKind.counting => CountingGame(
+      difficulty: difficulty,
+      strings: _strings,
+    ),
     _ => MatchingGame(
       difficulty: difficulty,
+      strings: _strings,
       favorites: Interests.pictures(
         ref.read(currentChildProvider).value?.interests ?? const [],
       ),
@@ -69,18 +76,18 @@ class _ChoiceGameViewState extends ConsumerState<ChoiceGameView>
       // Ceza yok, hata sesi yok: yalnızca nazik bir yönlendirme.
       setState(() {
         _wrongPicks.add(option.id);
-        _feedback = 'Tekrar deneyelim';
+        _feedback = context.strings.gameTryAgain;
       });
-      speak('Tekrar deneyelim');
+      speak(context.strings.gameTryAgain);
       return;
     }
 
     recordCorrect();
     if (_roundNumber == roundsPerGame) tracker?.recordCompleted();
-    speak('Harika!');
+    speak(context.strings.gameGreat);
     setState(() {
       _stars++;
-      _feedback = 'Harika! 🌟';
+      _feedback = context.strings.gameGreatStar;
       _waiting = true;
     });
     _next = Timer(ChildUi.pauseAfterCorrect, () {

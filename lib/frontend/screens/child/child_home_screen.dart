@@ -11,6 +11,7 @@ import 'package:otizm_destek/frontend/routes.dart';
 import 'package:otizm_destek/frontend/screens/child/widgets/child_widgets.dart';
 import 'package:otizm_destek/frontend/theme/app_colors.dart';
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
+import 'package:otizm_destek/frontend/utils/strings.dart';
 import 'package:otizm_destek/frontend/widgets/widgets.dart';
 
 /// Çocuğun ana ekranı.
@@ -59,8 +60,8 @@ class ChildHomeScreen extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Merhaba',
+                        Text(
+                          context.strings.hello,
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w600,
@@ -120,7 +121,7 @@ class _StarRow extends StatelessWidget {
           borderRadius: BorderRadius.circular(100),
         ),
         child: Text(
-          '⭐ $stars yıldızın var',
+          context.strings.childStars(stars),
           style: const TextStyle(
             fontSize: 17,
             fontWeight: FontWeight.w700,
@@ -174,8 +175,8 @@ class _MoodCardState extends ConsumerState<_MoodCard> {
               Expanded(
                 child: Text(
                   _logged == null
-                      ? 'Bugün nasıl hissediyorsun?'
-                      : 'Ailen nasıl hissettiğini görebilir.',
+                      ? context.strings.moodQuestion
+                      : context.strings.moodShared,
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
               ),
@@ -195,7 +196,7 @@ class _MoodCardState extends ConsumerState<_MoodCard> {
               for (final mood in Emotion.values)
                 Semantics(
                   button: true,
-                  label: mood.label,
+                  label: mood.label(context.strings),
                   selected: _logged == mood,
                   child: Material(
                     color: _logged == mood
@@ -219,7 +220,7 @@ class _MoodCardState extends ConsumerState<_MoodCard> {
                             ),
                             const SizedBox(height: AppSpacing.xs),
                             Text(
-                              mood.label,
+                              mood.label(context.strings),
                               style: const TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700,
@@ -249,7 +250,7 @@ class _HomeTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: activity.label,
+      label: activity.label(context.strings),
       child: Material(
         color: activity.color,
         borderRadius: BorderRadius.circular(AppRadius.xl),
@@ -282,7 +283,7 @@ class _HomeTile extends StatelessWidget {
                   ),
                   const SizedBox(height: AppSpacing.sm + 4),
                   Text(
-                    activity.label,
+                    activity.label(context.strings),
                     style: const TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.w800,
@@ -290,7 +291,7 @@ class _HomeTile extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    activity.hint,
+                    activity.hint(context.strings),
                     textAlign: TextAlign.center,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

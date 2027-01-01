@@ -5,6 +5,8 @@ import 'package:otizm_destek/backend/firebase/firestore_child_repository.dart';
 import 'package:otizm_destek/backend/firebase/firestore_refs.dart';
 import 'package:otizm_destek/backend/models/models.dart';
 
+import '../support/texts.dart';
+
 /// Eşleştirmenin Firestore'daki biçimi. Kimin neyi yazabildiğini
 /// firebase/test/kural_testi.py dener.
 void main() {
@@ -14,8 +16,16 @@ void main() {
 
   setUp(() async {
     db = FakeFirebaseFirestore();
-    parent = FirestoreChildRepository(FirestoreRefs(db), () async => 'anne');
-    phone = FirestoreChildRepository(FirestoreRefs(db), () async => 'telefon');
+    parent = FirestoreChildRepository(
+      FirestoreRefs(db),
+      () async => 'anne',
+      () => turkish,
+    );
+    phone = FirestoreChildRepository(
+      FirestoreRefs(db),
+      () async => 'telefon',
+      () => turkish,
+    );
     await db.doc('children/c1').set({
       'parentIds': ['anne'],
       'name': 'Ada',
@@ -63,6 +73,7 @@ void main() {
     final other = FirestoreChildRepository(
       FirestoreRefs(db),
       () async => 'baska',
+      () => turkish,
     );
     expect(await other.requestPairing(code.code), isNull);
   });

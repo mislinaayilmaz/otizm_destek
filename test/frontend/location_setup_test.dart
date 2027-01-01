@@ -7,6 +7,7 @@ import 'package:otizm_destek/frontend/screens/parent/location/location_sharing.d
 
 import '../support/fake_services.dart';
 import 'test_app.dart';
+import '../support/texts.dart';
 
 /// Eşleşmiş ama konum kurulumu yapılmamış çocuk cihazı.
 const _newChildDevice = {
@@ -216,7 +217,7 @@ void main() {
       locationPrecise: precise,
       sharedPhone: shared,
     );
-    String title(ChildStatus? s) => LocationSharing.of(s).title;
+    String title(ChildStatus? s) => LocationSharing.of(s, turkish).title;
 
     test('her durum için başlık', () {
       expect(title(null), 'Bilinmiyor');

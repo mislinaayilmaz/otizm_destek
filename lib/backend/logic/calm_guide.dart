@@ -2,6 +2,7 @@ import 'package:otizm_destek/backend/content/calm_scenes.dart';
 import 'package:otizm_destek/backend/models/calm_scene.dart';
 import 'package:otizm_destek/backend/models/companion_action.dart';
 import 'package:otizm_destek/backend/models/emotion.dart';
+import 'package:otizm_destek/l10n/app_strings.dart';
 
 import 'child_words.dart';
 
@@ -45,12 +46,21 @@ class CalmTurn {
 /// ekranı değiştirmesin diye Yardım ve Telsiz önce sorulur; çocuk resme
 /// dokununca veya "evet" deyince açılır.
 class CalmGuide {
-  CalmGuide({required this.childName, required this.canTalkToFamily});
+  CalmGuide({
+    required this.childName,
+    required this.canTalkToFamily,
+    required this.strings,
+  });
 
   final String childName;
 
   /// Ebeveyn Telsiz'i kapattıysa önerilmez, yalnızca Yardım gösterilir.
   final bool canTalkToFamily;
+
+  /// Bulut'un konuştuğu dil; sahneler ve çocuğun sözleri de bu dildedir.
+  final AppStrings strings;
+  late final _words = ChildWords.of(strings.localeName);
+  late final _scenes = calmScenesIn(strings.localeName);
 
   String _id = calmMenu;
 
@@ -61,26 +71,18 @@ class CalmGuide {
   /// Yardım veya Telsiz'i öneren sahneler.
   static const _offers = {'yardim', 'aile', 'ihtiyac'};
 
-  static const _quietWords = [
-    'sus',
-    'susar',
-    'sessiz',
-    'sessizlik',
-    'konuşma',
-    'dur',
-    'yeter',
-  ];
-
-  CalmScene get _scene => calmScenes[_id]!;
+  CalmScene get _scene => _scenes[_id]!;
 
   CalmTurn start({bool waitingForFamily = false}) {
     _id = calmMenu;
     return _turn(
       [
-        childName.isEmpty ? 'Merhaba.' : 'Merhaba $childName.',
-        'Ben Bulut. Yanındayım.',
-        if (waitingForFamily) 'Ailen gelene kadar birlikte vakit geçirelim.',
-        'Ne yapalım?',
+        childName.isEmpty
+            ? strings.guideHello
+            : strings.guideHelloName(childName),
+        strings.guideIAmHere,
+        if (waitingForFamily) strings.guideUntilFamily,
+        strings.guideWhatNow,
       ].join(' '),
     );
   }
@@ -93,28 +95,28 @@ class CalmGuide {
 
   /// Çocuk konuştu.
   CalmTurn answer(String said) {
-    final sentence = ChildWords.normalize(said);
+    final sentence = _words.normalize(said);
     if (sentence.isEmpty) return goOn();
-    if (ChildWords.needsHelp(sentence)) {
+    if (_words.needsHelp(sentence)) {
       return _offer(CompanionAction.askForHelp);
     }
 
-    final (rest, negated) = ChildWords.splitNegated(sentence);
-    if (ChildWords.saysExactly(rest, _quietWords)) return beQuiet();
+    final (rest, negated) = _words.splitNegated(sentence);
+    if (_words.saysExactly(rest, _words.quiet)) return beQuiet();
 
     final choice = _matching(_choices, rest);
     if (choice != null) return _pick(choice);
 
-    if (ChildWords.wantsFamily(rest)) {
+    if (_words.wantsFamily(rest)) {
       return _offer(CompanionAction.talkToParent);
     }
-    if (ChildWords.isHungry(rest) ||
-        ChildWords.isThirsty(rest) ||
-        ChildWords.needsToilet(rest)) {
+    if (_words.isHungry(rest) ||
+        _words.isThirsty(rest) ||
+        _words.needsToilet(rest)) {
       return _understood('ihtiyac');
     }
-    if (ChildWords.isOverwhelmed(rest)) return _understood('gurultu');
-    final mood = ChildWords.feeling(rest);
+    if (_words.isOverwhelmed(rest)) return _understood('gurultu');
+    final mood = _words.feeling(rest);
     final comfort = switch (mood) {
       Emotion.sad => 'uzgun',
       Emotion.scared => 'korkmus',
@@ -125,22 +127,22 @@ class CalmGuide {
     if (comfort != null) return _understood(comfort, mood: mood);
     if (mood == Emotion.happy) {
       _quiet = 0;
-      return _go(_scene.next ?? _id, before: 'Bunu duyduğuma sevindim.');
+      return _go(_scene.next ?? _id, before: strings.guideGlad);
     }
 
     // Masalın ortasında "nefes alalım" da denebilir.
-    final wish = _matching(calmScenes[calmMenu]!.choices, rest);
+    final wish = _matching(_scenes[calmMenu]!.choices, rest);
     if (wish != null) return _pick(wish);
 
-    if (negated.isNotEmpty || ChildWords.saysNo(rest)) return _refused();
-    if (ChildWords.saysYes(rest) && _choices.isNotEmpty) {
+    if (negated.isNotEmpty || _words.saysNo(rest)) return _refused();
+    if (_words.saysYes(rest) && _choices.isNotEmpty) {
       return _pick(_choices.first);
     }
 
     // Anlaşılmayan söz yanlış sayılmaz; sohbet sürer.
     final next = _scene.next;
     if (next == null) return goOn();
-    return _go(next, before: _scene.heard ?? 'Seni duydum.');
+    return _go(next, before: _scene.heard ?? strings.guideHeard);
   }
 
   /// Çocuk cevap vermedi veya cevap beklenmiyordu.
@@ -148,14 +150,14 @@ class CalmGuide {
     final next = _scene.next;
     if (next != null) return _go(next);
     _quiet++;
-    if (_quiet == 1) return _turn('Acele yok. Ben buradayım.');
+    if (_quiet == 1) return _turn(strings.guideNoHurry);
     // Yardım gibi bir öneri beklerken masala geçilmez; resimleri ekranda kalır.
     if (_id != calmMenu) {
-      return _turn('Ben sessizce yanındayım.', resting: true);
+      return _turn(strings.guideQuietly, resting: true);
     }
     if (_quiet == 2) {
       final story = calmStories[_storiesTold++ % calmStories.length];
-      return _go(story, before: 'Sana bir masal anlatayım. Dinlemen yeter.');
+      return _go(story, before: strings.guideStory);
     }
     return beQuiet();
   }
@@ -169,10 +171,8 @@ class CalmGuide {
   }
 
   /// Ebeveyn "geliyorum" dedi: haber verilir, sohbet kaldığı yerden sürer.
-  CalmTurn familyIsComing() => _turn(
-    'Ailen geliyor! Haberini gördüler ve yanına geliyorlar.',
-    resting: _scene.resting,
-  );
+  CalmTurn familyIsComing() =>
+      _turn(strings.familyComingSpoken, resting: _scene.resting);
 
   CalmTurn _understood(String id, {Emotion? mood}) {
     _quiet = 0;
@@ -200,13 +200,13 @@ class CalmGuide {
     }
     if (_id == calmMenu) return beQuiet();
     _quiet = 0;
-    return _go(calmMenu, before: 'Tamam, sorun değil.');
+    return _go(calmMenu, before: strings.guideOkay);
   }
 
-  static CalmChoice? _matching(List<CalmChoice> choices, String sentence) {
+  CalmChoice? _matching(List<CalmChoice> choices, String sentence) {
     for (final choice in choices) {
-      final label = ChildWords.normalize(choice.label);
-      if (ChildWords.says(sentence, [label, ...choice.words])) return choice;
+      final label = _words.normalize(choice.label);
+      if (_words.says(sentence, [label, ...choice.words])) return choice;
     }
     return null;
   }

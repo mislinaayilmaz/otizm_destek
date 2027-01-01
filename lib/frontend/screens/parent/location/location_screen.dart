@@ -24,9 +24,9 @@ class LocationScreen extends ConsumerWidget {
     final status = child == null
         ? null
         : ref.watch(childStatusProvider(child.id)).value;
-    final sharing = LocationSharing.of(status);
+    final sharing = LocationSharing.of(status, context.strings);
     final sharingSection = [
-      const SectionHeader('Konum paylaşımı'),
+      SectionHeader(context.strings.locationSharing),
       _SharingCard(sharing),
     ];
 
@@ -34,10 +34,10 @@ class LocationScreen extends ConsumerWidget {
       child: ListView(
         padding: AppSpacing.page,
         children: [
-          const ParentTabHeader('Konum'),
+          ParentTabHeader(context.strings.location),
           const SizedBox(height: AppSpacing.lg),
           if (child == null)
-            const EmptyState(emoji: '📍', message: 'Önce bir çocuk ekleyin.')
+            EmptyState(emoji: '📍', message: context.strings.addChildFirst)
           else ...[
             LocationCard(child: child),
             if (sharing.needsAction) ...sharingSection,

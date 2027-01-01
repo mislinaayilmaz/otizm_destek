@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:otizm_destek/backend/state/data_providers.dart';
 import 'package:otizm_destek/backend/local/local_storage.dart';
 import 'package:otizm_destek/backend/models/models.dart';
 import 'package:otizm_destek/backend/repositories/repository_providers.dart';
@@ -8,6 +9,7 @@ import 'package:otizm_destek/frontend/router.dart';
 import 'package:otizm_destek/frontend/routes.dart';
 
 import 'test_app.dart';
+import '../support/texts.dart';
 
 const _childPrefs = {
   'paired_child_id': 'child_demo',
@@ -66,6 +68,15 @@ Future<void> _parentAnswers(ProviderContainer container) => container
       AlertStatus.acknowledged,
     );
 
+/// Aynı telefonda mod değişmiş gibi: çağrılar ekran açılırken zaten bellekte.
+Future<void> _keepCallsLoaded(
+  WidgetTester tester,
+  ProviderContainer container,
+) async {
+  container.listen(openAlertsProvider('child_demo'), (_, _) {});
+  await tester.pumpAndSettle();
+}
+
 void main() {
   group('mola ekranı yardım yolunu kapatmaz', () {
     for (final section in [
@@ -74,7 +85,9 @@ void main() {
       ActivityType.walkie,
       ActivityType.calm,
     ]) {
-      testWidgets('süre dolunca da ${section.label} açılır', (tester) async {
+      testWidgets('süre dolunca da ${section.label(turkish)} açılır', (
+        tester,
+      ) async {
         final (container, _) = await pumpApp(
           tester,
           prefs: _childPrefs,
@@ -285,14 +298,14 @@ void main() {
       for (final section in ActivityType.values) {
         await _goTo(tester, container, Routes.childActivity(section));
         final banner = find.textContaining('Ailen geliyor');
-        expect(banner, findsOneWidget, reason: section.label);
+        expect(banner, findsOneWidget, reason: section.label(turkish));
         final back = find.byIcon(Icons.arrow_back_rounded).first;
         expect(
           tester.getRect(banner).bottom,
           lessThan(tester.getRect(back).top),
-          reason: section.label,
+          reason: section.label(turkish),
         );
-        expect(tester.takeException(), isNull, reason: section.label);
+        expect(tester.takeException(), isNull, reason: section.label(turkish));
       }
       await _closeApp(tester);
     });
@@ -358,6 +371,40 @@ void main() {
       await _advance(tester);
       expect(find.textContaining('Ailen geliyor'), findsNothing);
     });
+  });
+
+  testWidgets('ebeveyn girmeden önce gelmiş çağrı girince hemen çıkar', (
+    tester,
+  ) async {
+    final (container, device) = await pumpApp(tester);
+    await container
+        .read(communicationRepositoryProvider)
+        .raiseAlert('child_demo');
+    await _keepCallsLoaded(tester, container);
+    await signInAsDemoParent(tester);
+
+    expect(find.text('Gördüm, geliyorum'), findsOneWidget);
+    expect(device.notifier.shown.single, contains('yardım istiyor'));
+  });
+
+  testWidgets('"Ailen geliyor" çocuk ekranı sonradan açılınca da söylenir', (
+    tester,
+  ) async {
+    final (container, device) = await pumpApp(tester, prefs: _childPrefs);
+    final calls = container.read(communicationRepositoryProvider);
+    final alert = await calls.raiseAlert('child_demo');
+    await calls.updateAlertStatus(
+      'child_demo',
+      alert.id,
+      AlertStatus.acknowledged,
+    );
+    await _keepCallsLoaded(tester, container);
+    await choose(tester, 'Çocuk');
+    await _advance(tester);
+
+    expect(find.textContaining('Ailen geliyor'), findsOneWidget);
+    expect(device.speech.spoken, contains(contains('Ailen geliyor')));
+    await _closeApp(tester);
   });
 
   group('çocuk "Yanlışlıkla bastım" deyince', () {

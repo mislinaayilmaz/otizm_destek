@@ -30,7 +30,7 @@ class ReportTimeline extends StatelessWidget {
               initiallyExpanded: i == 0,
               shape: const Border(),
               title: Text(
-                TimeFormat.day(log.day),
+                context.strings.day(log.day),
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               children: [
@@ -59,11 +59,11 @@ class _SessionRow extends StatelessWidget {
     return ExpansionTile(
       shape: const Border(),
       leading: Text(session.emoji, style: const TextStyle(fontSize: 26)),
-      title: Text(session.title),
+      title: Text(session.title(context.strings)),
       subtitle: Text(
         [
           '${start == end ? start : '$start – $end'}'
-              ' · ${TimeFormat.precise(session.duration)}',
+              ' · ${context.strings.precise(session.duration)}',
           ?result,
         ].join('\n'),
       ),

@@ -38,9 +38,9 @@ void main() {
     final question = tester
         .widget<Text>(find.textContaining('Kaç tane').first)
         .data!;
-    final object = CountingGame.objects.entries
-        .firstWhere((o) => question.contains(o.value))
-        .key;
+    final object = CountingGame.objects.firstWhere(
+      (o) => find.text(o).evaluate().isNotEmpty,
+    );
     final answer = '${find.text(object).evaluate().length}';
     final wrongCard = tester
         .widgetList<BigCardButton>(find.byType(BigCardButton))

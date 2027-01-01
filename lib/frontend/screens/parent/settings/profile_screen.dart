@@ -5,6 +5,7 @@ import 'package:otizm_destek/backend/logic/credential_rules.dart';
 import 'package:otizm_destek/backend/state/auth_controller.dart';
 
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
+import 'package:otizm_destek/frontend/utils/strings.dart';
 import 'package:otizm_destek/frontend/widgets/widgets.dart';
 
 import 'profile_forms.dart';
@@ -38,7 +39,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with FormSubmit {
           .read(authControllerProvider.notifier)
           .attempt((repo) => repo.updateName(_name.text)),
     );
-    if (mounted) _toast(saved ? 'Adınız güncellendi.' : error!);
+    if (mounted) _toast(saved ? context.strings.nameUpdated : error!);
   }
 
   Future<void> _sheet(Widget child) => showModalBottomSheet<void>(
@@ -58,7 +59,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with FormSubmit {
     final parent = ref.watch(authControllerProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Bilgilerimi güncelle')),
+      appBar: AppBar(title: Text(context.strings.updateMyDetails)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.lg,
@@ -67,7 +68,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with FormSubmit {
           AppSpacing.xl,
         ),
         children: [
-          const SectionHeader('Ad soyad'),
+          SectionHeader(context.strings.fullName),
           AppCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -76,8 +77,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with FormSubmit {
                   controller: _name,
                   textCapitalization: TextCapitalization.words,
                   inputFormatters: Typing.name,
-                  decoration: const InputDecoration(
-                    labelText: 'Ad soyad',
+                  decoration: InputDecoration(
+                    labelText: context.strings.fullName,
                     prefixIcon: Icon(Icons.person_outline_rounded),
                   ),
                 ),
@@ -88,7 +89,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with FormSubmit {
                     final name = value.text.trim();
                     final changed = name.isNotEmpty && name != parent?.name;
                     return PrimaryButton(
-                      label: 'Kaydet',
+                      label: context.strings.save,
                       loading: loading,
                       onPressed: changed ? _saveName : null,
                     );
@@ -97,47 +98,49 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with FormSubmit {
               ],
             ),
           ),
-          const SectionHeader('Giriş bilgileri'),
+          SectionHeader(context.strings.signInDetails),
           AppCard(
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
             child: Column(
               children: [
                 ListTile(
                   leading: const Icon(Icons.mail_outline_rounded),
-                  title: const Text('E-posta'),
+                  title: Text(context.strings.email),
                   subtitle: Text(parent?.email ?? ''),
-                  trailing: const Text('Değiştir'),
+                  trailing: Text(context.strings.change),
                   onTap: () => _sheet(EmailForm(onDone: _toast)),
                 ),
                 const Divider(indent: 56),
                 ListTile(
                   leading: const Icon(Icons.phone_iphone_rounded),
-                  title: const Text('Telefon'),
+                  title: Text(context.strings.phone),
                   subtitle: Text(
                     parent?.phone == null
-                        ? 'Eklenmedi · şifremi unuttum için ekleyin'
-                        : '${CredentialRules.formatTrPhone(parent!.phone!)} · doğrulandı',
+                        ? context.strings.phoneNotAdded
+                        : context.strings.phoneVerified(
+                            CredentialRules.formatTrPhone(parent!.phone!),
+                          ),
                   ),
-                  trailing: Text(parent?.phone == null ? 'Ekle' : 'Değiştir'),
+                  trailing: Text(
+                    parent?.phone == null
+                        ? context.strings.add
+                        : context.strings.change,
+                  ),
                   onTap: () => _sheet(PhoneForm(onDone: _toast)),
                 ),
                 const Divider(indent: 56),
                 ListTile(
                   leading: const Icon(Icons.lock_outline_rounded),
-                  title: const Text('Şifre'),
+                  title: Text(context.strings.password),
                   subtitle: const Text('••••••••'),
-                  trailing: const Text('Değiştir'),
+                  trailing: Text(context.strings.change),
                   onTap: () => _sheet(PasswordForm(onDone: _toast)),
                 ),
               ],
             ),
           ),
           const SizedBox(height: AppSpacing.md),
-          Text(
-            'E-posta ve şifre değişikliklerinde güvenliğiniz için mevcut şifreniz '
-            'sorulur. Telefon numarası SMS koduyla doğrulanmadan eklenmez.',
-            style: text.bodyMedium,
-          ),
+          Text(context.strings.profileSecurityNote, style: text.bodyMedium),
         ],
       ),
     );

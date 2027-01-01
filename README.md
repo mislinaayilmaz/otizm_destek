@@ -1,4 +1,4 @@
-# Otizm Destek
+# Autism Support
 
 Otizmli çocuklar ve aileleri için Flutter ile geliştirilen bitirme projesi (iOS).
 Tek uygulama iki modda çalışır; aynı telefonda iki mod arasında geçilebilir ya da
@@ -28,7 +28,7 @@ Tek uygulama iki modda çalışır; aynı telefonda iki mod arasında geçilebil
 | Bölüm | Açıklama |
 | --- | --- |
 | Modunu seç | Ana ekranda Bulut "Bugün nasıl hissediyorsun?" diye sorar; seçilen duygu sohbeti başlatır ve ebeveyn raporuna yazılır |
-| Konuşalım (Bulut) | Sesli sohbet arkadaşı: yavaş, yumuşak Türkçe ses; konuşamayan çocuklar için resimli cevaplar; birlikte nefes egzersizi |
+| Konuşalım (Bulut) | Sesli sohbet arkadaşı: yavaş, yumuşak ses (İngilizcede adı Cloudy); konuşamayan çocuklar için resimli cevaplar; birlikte nefes egzersizi |
 | Oyunlar | Aynısını Bul, Renkler, Duygular, Sayalım, Sırala, Hafıza — yanlışta ceza yok |
 | Videolar | 5 eğitici video: el yıkama, diş fırçalama, duygular, nefes, selamlaşma |
 | Günüm, Kartlar, Telsiz | Görsel program, konuşma kartları (AAC), ailesiyle canlı bas-konuş |
@@ -51,7 +51,7 @@ flutter test
 > `android/` ve `web/` klasörleri ileride gerekirse diye duruyor ama bakımı yapılmıyor.
 
 VS Code'da aynı iki seçenek **Çalıştır ve Hata Ayıkla** menüsünde hazır:
-"Otizm Destek (Firebase)" ve "Otizm Destek (Demo verisi)".
+"Autism Support (Firebase)" ve "Autism Support (Demo verisi)".
 
 Demo modunda uygulama her açılışta aynı örnek veriyle başlar:
 
@@ -171,7 +171,11 @@ Yeni metinler baştan iki dilde yazılır: [app_tr.arb](lib/l10n/app_tr.arb) (as
 - Dil [language.dart](lib/backend/local/language.dart) içindeki `languageProvider`'dadır; Bulut'un sesi ve dinlemesi de ona uyar
 - `language_test.dart` her metnin iki dilde de bulunduğunu denetler
 
-Eski ekranların metinleri henüz yalnızca Türkçe olduğu için dil seçimi Ayarlar'da gösterilmiyor.
+Uygulama **İngilizce açılır**; Türkçe, ilk ekrandan veya Ayarlar → Dil'den seçilir ve o telefonda
+kalır. ARB dışında iki dilde duran içerik: Sakinleş'in sahneleri (`calm_scenes_tr/en.dart`), çocuğun
+sözlerini tanıyan sözcükler (`child_words_tr/en.dart`), videolar (`assets/videos/tr`, `en`) ve iPhone'un
+izin yazıları (`Info.plist`, `tr.lproj/InfoPlist.strings`). `english_test.dart` ekranları İngilizce
+açar ve Türkçe yazı kalırsa düşer. Testlerin çoğu Türkçe metinlerle yazılmıştır.
 
 ### Yönlendirme
 
@@ -244,7 +248,7 @@ altında aynı yerde Yardım düğmesi. Bulut, uygulamanın kodla çizilmiş sak
 | Öngörülebilirlik | `ChildPage` ile sabit başlık/geri yeri, "Şimdi → Sonra", her etkinliğin sabit rengi |
 | Ceza yok | Eşleştirmede yanlış cevapta "Tekrar deneyelim", hata sesi yok |
 | Kontrollü çıkış | "Ebeveyn" düğmesi Face ID (yoksa PIN) ister; geri tuşu ana ekranda devre dışı |
-| Sakin ses | Bulut ve yönergeler normalden yavaş, hafif düşük perdeli, cümle arası duraklamalı Türkçe ses |
+| Sakin ses | Bulut ve yönergeler normalden yavaş, hafif düşük perdeli, cümle arası duraklamalı ses |
 | Konuşmadan iletişim | Bulut ile sohbette resimli hazır cevaplar; Kartlar bölümü (AAC) |
 | Her zaman yardım | Yardım düğmesi mola ekranı dahil her ekranda |
 
@@ -260,11 +264,12 @@ altında aynı yerde Yardım düğmesi. Bulut, uygulamanın kodla çizilmiş sak
 
 ```bash
 python3 tools/videos/generate_videos.py          # hepsi
-python3 tools/videos/generate_videos.py nefes    # yalnızca biri
+python3 tools/videos/generate_videos.py en       # yalnızca bir dil
+python3 tools/videos/generate_videos.py en nefes # yalnızca biri
 ```
 
-macOS `say` (Türkçe "Yelda" sesi), ffmpeg ve Pillow gerekir. Senaryolar betiğin içindedir;
-çıktı `assets/videos/` altına yazılır. Süre değişirse
+macOS `say` (Türkçe "Yelda", İngilizce "Samantha" sesi), ffmpeg ve Pillow gerekir. Senaryolar betiğin içindedir;
+çıktı `assets/videos/<dil>/` altına yazılır. Süre değişirse
 [video_catalog.dart](lib/backend/content/video_catalog.dart) güncellenir.
 
 ## Firebase

@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:otizm_destek/backend/models/emotion.dart';
 import 'package:otizm_destek/backend/models/mistake.dart';
+import 'package:otizm_destek/l10n/app_strings.dart';
 
 /// Seçmeli bir turdaki seçenek: resim, yazı veya renk.
 class ChoiceOption {
@@ -54,11 +55,14 @@ class ChoiceRound {
 int optionCountFor(int difficulty) => difficulty.clamp(1, 3) + 1;
 
 abstract class ChoiceGame {
-  ChoiceGame({required int difficulty, Random? random})
+  ChoiceGame({required int difficulty, required this.strings, Random? random})
     : difficulty = difficulty.clamp(1, 3),
       random = random ?? Random();
 
   final int difficulty;
+
+  /// Yönergeler bu dilde okunur ve yazılır.
+  final AppStrings strings;
   final Random random;
 
   int get optionCount => optionCountFor(difficulty);
@@ -74,6 +78,7 @@ abstract class ChoiceGame {
 class MatchingGame extends ChoiceGame {
   MatchingGame({
     required super.difficulty,
+    required super.strings,
     super.random,
     this.favorites = const [],
   });
@@ -115,7 +120,7 @@ class MatchingGame extends ChoiceGame {
       ...pick([...others]..remove(target), optionCount - 1),
     ]..shuffle(random);
     return ChoiceRound(
-      instruction: 'Aynısını bul',
+      instruction: strings.gameMatchAsk,
       promptEmoji: target,
       options: [for (final p in options) ChoiceOption(id: p, emoji: p)],
       correctId: target,
@@ -125,55 +130,74 @@ class MatchingGame extends ChoiceGame {
 
 /// Renkler: gösterilen renkteki nesneyi seç.
 class ColorGame extends ChoiceGame {
-  ColorGame({required super.difficulty, super.random});
+  ColorGame({required super.difficulty, required super.strings, super.random});
 
-  /// Renk adı → (renk değeri, o renkteki nesneler).
+  /// Renk → (renk değeri, o renkteki nesneler).
   /// Tonlar yumuşak ama birbirinden net ayırt edilir.
   static const colors = <String, (int, List<String>)>{
-    'Kırmızı': (0xFFE57373, ['🍎', '🍓', '🍒']),
-    'Mavi': (0xFF64B5F6, ['🫐', '🐳', '🧢']),
-    'Yeşil': (0xFF81C784, ['🍀', '🥦', '🐸']),
-    'Sarı': (0xFFFFD54F, ['🍌', '🌻', '🐤']),
-    'Turuncu': (0xFFFFB74D, ['🍊', '🥕', '🦊']),
-    'Mor': (0xFFBA68C8, ['🍇', '🍆', '☂️']),
+    'red': (0xFFE57373, ['🍎', '🍓', '🍒']),
+    'blue': (0xFF64B5F6, ['🫐', '🐳', '🧢']),
+    'green': (0xFF81C784, ['🍀', '🥦', '🐸']),
+    'yellow': (0xFFFFD54F, ['🍌', '🌻', '🐤']),
+    'orange': (0xFFFFB74D, ['🍊', '🥕', '🦊']),
+    'purple': (0xFFBA68C8, ['🍇', '🍆', '☂️']),
+  };
+
+  String _name(String color) => switch (color) {
+    'red' => strings.colorRed,
+    'blue' => strings.colorBlue,
+    'green' => strings.colorGreen,
+    'yellow' => strings.colorYellow,
+    'orange' => strings.colorOrange,
+    _ => strings.colorPurple,
   };
 
   @override
   ChoiceRound nextRound() {
-    final names = pick(colors.keys.toList(), optionCount);
-    final target = names[random.nextInt(names.length)];
-    final options = [
-      for (final name in names)
-        ChoiceOption(
-          id: name,
-          emoji: pick(colors[name]!.$2, 1).single,
-          name: name,
-        ),
-    ];
+    final shown = pick(colors.keys.toList(), optionCount);
+    final target = shown[random.nextInt(shown.length)];
     return ChoiceRound(
-      instruction: '$target olanı bul',
+      instruction: strings.gameColorsAsk(_midSentence(strings, _name(target))),
       promptColor: colors[target]!.$1,
-      promptLabel: target,
-      options: options,
+      promptLabel: _name(target),
+      options: [
+        for (final color in shown)
+          ChoiceOption(
+            id: color,
+            emoji: pick(colors[color]!.$2, 1).single,
+            name: _name(color),
+          ),
+      ],
       correctId: target,
     );
   }
 }
 
+/// Türkçe yönergede ad başta durur ("Mavi olanı bul"), İngilizcede ortada
+/// ("Find the blue one").
+String _midSentence(AppStrings strings, String name) =>
+    strings.localeName == 'tr' ? name : name.toLowerCase();
+
 /// Duygular: söylenen duyguyu gösteren yüzü seç.
 class EmotionGame extends ChoiceGame {
-  EmotionGame({required super.difficulty, super.random});
+  EmotionGame({
+    required super.difficulty,
+    required super.strings,
+    super.random,
+  });
 
   @override
   ChoiceRound nextRound() {
     final emotions = pick(Emotion.values, optionCount);
     final target = emotions[random.nextInt(emotions.length)];
     return ChoiceRound(
-      instruction: '${target.label} olan yüzü bul',
-      promptLabel: target.label,
+      instruction: strings.gameEmotionsAsk(
+        _midSentence(strings, target.label(strings)),
+      ),
+      promptLabel: target.label(strings),
       options: [
         for (final e in emotions)
-          ChoiceOption(id: e.name, emoji: e.emoji, name: e.label),
+          ChoiceOption(id: e.name, emoji: e.emoji, name: e.label(strings)),
       ],
       correctId: target.name,
     );
@@ -182,15 +206,21 @@ class EmotionGame extends ChoiceGame {
 
 /// Sayalım: kaç tane nesne olduğunu bul.
 class CountingGame extends ChoiceGame {
-  CountingGame({required super.difficulty, super.random});
+  CountingGame({
+    required super.difficulty,
+    required super.strings,
+    super.random,
+  });
 
-  static const objects = <String, String>{
-    '🍎': 'elma',
-    '⭐': 'yıldız',
-    '🐟': 'balık',
-    '🎈': 'balon',
-    '🌸': 'çiçek',
-    '🚗': 'araba',
+  static const objects = ['🍎', '⭐', '🐟', '🎈', '🌸', '🚗'];
+
+  String _question(String emoji) => switch (emoji) {
+    '🍎' => strings.countApples,
+    '⭐' => strings.countStars,
+    '🐟' => strings.countFish,
+    '🎈' => strings.countBalloons,
+    '🌸' => strings.countFlowers,
+    _ => strings.countCars,
   };
 
   /// Kolay: en fazla 3, orta: 5, zor: 7.
@@ -198,7 +228,7 @@ class CountingGame extends ChoiceGame {
 
   @override
   ChoiceRound nextRound() {
-    final emoji = pick(objects.keys.toList(), 1).single;
+    final emoji = pick(objects, 1).single;
     final answer = 1 + random.nextInt(maxCount);
     final numbers = <int>{answer};
     while (numbers.length < optionCount) {
@@ -206,7 +236,7 @@ class CountingGame extends ChoiceGame {
     }
     final sorted = numbers.toList()..sort();
     return ChoiceRound(
-      instruction: 'Kaç tane ${objects[emoji]} var?',
+      instruction: _question(emoji),
       promptEmoji: List.filled(answer, emoji).join(' '),
       options: [for (final n in sorted) ChoiceOption(id: '$n', label: '$n')],
       correctId: '$answer',

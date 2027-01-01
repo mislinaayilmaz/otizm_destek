@@ -9,6 +9,7 @@ import 'package:otizm_destek/backend/state/pairing_controller.dart';
 import 'package:otizm_destek/frontend/screens/child/widgets/child_widgets.dart';
 import 'package:otizm_destek/frontend/theme/app_colors.dart';
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
+import 'package:otizm_destek/frontend/utils/strings.dart';
 import 'package:otizm_destek/frontend/widgets/widgets.dart';
 
 /// Görsel günlük program: "Şimdi" ve "Sonra" kartlarıyla günün adımları.
@@ -23,11 +24,12 @@ class VisualScheduleScreen extends ConsumerWidget {
     final schedule = ref.watch(scheduleProvider(childId));
 
     Future<void> complete(ScheduleItem item) async {
+      final done = context.strings.scheduleStepSpoken(item.title);
       await ref
           .read(scheduleRepositoryProvider)
           .setDone(childId, item.id, done: true);
       await ref.read(childRepositoryProvider).addStars(childId, 1);
-      await ref.read(guideSpeechProvider).speak('Aferin! ${item.title} bitti.');
+      await ref.read(guideSpeechProvider).speak(done);
     }
 
     return ChildPage.activity(
@@ -45,25 +47,33 @@ class VisualScheduleScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (now == null)
-                  const Expanded(
+                  Expanded(
                     child: ChildMessage(
                       emoji: '🌟',
-                      title: 'Harika!',
-                      message: 'Bugünkü adımların bitti.',
+                      title: context.strings.gameGreat,
+                      message: context.strings.scheduleAllDone,
                     ),
                   )
                 else ...[
-                  _StepCard(label: 'Şimdi', item: now, large: true),
+                  _StepCard(
+                    label: context.strings.scheduleNow,
+                    item: now,
+                    large: true,
+                  ),
                   const SizedBox(height: AppSpacing.md),
                   ChildButton(
-                    label: 'Bitti',
+                    label: context.strings.scheduleDone,
                     icon: Icons.check_rounded,
                     color: AppColors.childSuccess,
                     onPressed: () => complete(now),
                   ),
                   if (next != null) ...[
                     const SizedBox(height: AppSpacing.lg),
-                    _StepCard(label: 'Sonra', item: next, large: false),
+                    _StepCard(
+                      label: context.strings.scheduleNext,
+                      item: next,
+                      large: false,
+                    ),
                   ],
                   const Spacer(),
                 ],

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:otizm_destek/backend/state/auth_controller.dart';
 
 import 'package:otizm_destek/frontend/routes.dart';
+import 'package:otizm_destek/frontend/utils/strings.dart';
 import 'package:otizm_destek/frontend/widgets/widgets.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
@@ -31,7 +32,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
 
   Future<void> _submit() async {
     if (_name.text.trim().isEmpty) {
-      return showError('Lütfen adınızı yazın.');
+      return showError(context.strings.nameMissing);
     }
     final registered = await submit(
       () => ref
@@ -45,7 +46,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Kayıt Ol'),
+        title: Text(context.strings.registerTitle),
         leading: BackButton(onPressed: () => context.go(Routes.login)),
       ),
       body: ListView(
@@ -55,7 +56,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
             controller: _name,
             textCapitalization: TextCapitalization.words,
             inputFormatters: Typing.name,
-            decoration: const InputDecoration(labelText: 'Ad Soyad'),
+            decoration: InputDecoration(labelText: context.strings.fullName),
           ),
           const SizedBox(height: 16),
           TextField(
@@ -63,13 +64,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
             keyboardType: TextInputType.emailAddress,
             autocorrect: false,
             inputFormatters: Typing.email,
-            decoration: const InputDecoration(labelText: 'E-posta'),
+            decoration: InputDecoration(labelText: context.strings.email),
           ),
           const SizedBox(height: 16),
           PasswordField(
             controller: _password,
             newPassword: true,
-            helper: 'En az 8 karakter; en az bir harf ve bir rakam',
+            helper: context.strings.passwordRule,
           ),
           const SizedBox(height: 8),
           // KVKK: çocuk verisi işlendiği için açık rıza zorunlu.
@@ -79,15 +80,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
                 setState(() => _consentGiven = value ?? false),
             contentPadding: EdgeInsets.zero,
             controlAffinity: ListTileControlAffinity.leading,
-            title: const Text(
-              'Aydınlatma metnini okudum; çocuğumun verilerinin ve konumunun '
-              'işlenmesine onay veriyorum.',
-            ),
+            title: Text(context.strings.registerConsent),
           ),
           ErrorText(error),
           const SizedBox(height: 24),
           PrimaryButton(
-            label: 'Hesap oluştur',
+            label: context.strings.createAccount,
             loading: loading,
             // KVKK onayı verilmeden hesap açılamaz.
             onPressed: _consentGiven ? _submit : null,

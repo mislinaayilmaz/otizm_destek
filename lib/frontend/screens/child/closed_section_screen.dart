@@ -7,6 +7,7 @@ import 'package:otizm_destek/frontend/routes.dart';
 import 'package:otizm_destek/frontend/screens/child/widgets/child_widgets.dart';
 import 'package:otizm_destek/frontend/theme/app_colors.dart';
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
+import 'package:otizm_destek/frontend/utils/strings.dart';
 
 /// Ebeveynin kapattığı bölüme bir yoldan gelinirse (ör. bölüm açıkken
 /// kapatıldıysa) gösterilir: ne olduğunu söyler, ana sayfaya döndürür.
@@ -18,17 +19,17 @@ class ClosedSectionScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ChildPage(
-      title: section.label,
+      title: section.label(context.strings),
       emoji: section.emoji,
       body: Padding(
         padding: const EdgeInsets.only(bottom: ChildUi.dockClearance),
         child: ChildMessage(
           emoji: '☁️',
-          title: 'Bu bölüm şu an kapalı',
-          message: 'Ana sayfada başka bir şey seçebilirsin.',
+          title: context.strings.sectionClosedTitle,
+          message: context.strings.sectionClosedHint,
           actions: [
             ChildButton(
-              label: 'Ana sayfa',
+              label: context.strings.homePage,
               color: AppColors.sky,
               onPressed: () => context.go(Routes.childHome),
             ),

@@ -15,7 +15,10 @@ extension SessionText on ActivitySession {
   String get emoji => _game?.emoji ?? _video?.emoji ?? activity.emoji;
 
   /// Oyunun veya videonun adı; yoksa bölümün adı.
-  String get title => _game?.title ?? _video?.title ?? activity.label;
+  String title(AppStrings strings) =>
+      _game?.title(strings) ??
+      _video?.title(strings) ??
+      activity.label(strings);
 
   /// Oyunun sonucu: "5 doğru, 1 yanlış · sonuna kadar oynadı".
   String? result(AppStrings strings) {

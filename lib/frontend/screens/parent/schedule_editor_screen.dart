@@ -21,17 +21,17 @@ class ScheduleEditorScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Günlük Program'),
+        title: Text(context.strings.dailySchedule),
         actions: [
           IconButton(
-            tooltip: 'Yeni gün: tüm adımları sıfırla',
+            tooltip: context.strings.scheduleReset,
             icon: const Icon(Icons.restart_alt),
             onPressed: () => repository.resetDay(childId),
           ),
         ],
       ),
       floatingActionButton: FloatingActionButton(
-        tooltip: 'Adım ekle',
+        tooltip: context.strings.scheduleAddStep,
         onPressed: () => showDialog<void>(
           context: context,
           builder: (_) => _AddStepDialog(childId: childId),
@@ -42,9 +42,9 @@ class ScheduleEditorScreen extends ConsumerWidget {
         value: schedule,
         data: (items) {
           if (items.isEmpty) {
-            return const EmptyState(
+            return EmptyState(
               emoji: '📅',
-              message: 'Programda adım yok.',
+              message: context.strings.scheduleEmpty,
             );
           }
           return ListView(
@@ -60,11 +60,13 @@ class ScheduleEditorScreen extends ConsumerWidget {
                   subtitle: Text(
                     [
                       ?item.timeLabel,
-                      item.done ? 'Tamamlandı' : 'Bekliyor',
+                      item.done
+                          ? context.strings.stepCompleted
+                          : context.strings.stepWaiting,
                     ].join(' · '),
                   ),
                   trailing: IconButton(
-                    tooltip: 'Sil',
+                    tooltip: context.strings.delete,
                     icon: const Icon(Icons.delete_outline),
                     onPressed: () => repository.removeItem(childId, item.id),
                   ),
@@ -144,7 +146,7 @@ class _AddStepDialogState extends ConsumerState<_AddStepDialog>
     final text = Theme.of(context).textTheme;
     final time = _time;
     return AlertDialog(
-      title: const Text('Adım ekle'),
+      title: Text(context.strings.scheduleAddStep),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -154,9 +156,7 @@ class _AddStepDialogState extends ConsumerState<_AddStepDialog>
               controller: _title,
               textCapitalization: TextCapitalization.sentences,
               inputFormatters: Typing.title(),
-              decoration: const InputDecoration(
-                labelText: 'Adım (ör. Elini yıka)',
-              ),
+              decoration: InputDecoration(labelText: context.strings.stepName),
               onChanged: (_) => setState(() {}),
             ),
             const SizedBox(height: AppSpacing.md),
@@ -192,11 +192,11 @@ class _AddStepDialogState extends ConsumerState<_AddStepDialog>
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Vazgeç'),
+          child: Text(context.strings.cancel),
         ),
         FilledButton(
           onPressed: loading || _title.text.trim().isEmpty ? null : _add,
-          child: const Text('Ekle'),
+          child: Text(context.strings.add),
         ),
       ],
     );

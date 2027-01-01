@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:otizm_destek/backend/local/language.dart';
 import 'package:otizm_destek/backend/models/models.dart';
 import 'package:otizm_destek/backend/services/notification_service.dart';
 import 'package:otizm_destek/backend/state/data_providers.dart';
@@ -9,7 +10,8 @@ import 'package:otizm_destek/backend/state/place_news.dart';
 
 import 'package:otizm_destek/frontend/routes.dart';
 import 'package:otizm_destek/frontend/screens/parent/location/place_event_text.dart';
-import 'package:otizm_destek/frontend/utils/strings.dart';
+
+import 'package:otizm_destek/l10n/app_strings.dart';
 
 import 'device_approval.dart';
 import 'emergency.dart';
@@ -77,6 +79,9 @@ class _ChildWatcherState extends ConsumerState<_ChildWatcher> {
 
   AlertNotifier get _notifier => ref.read(alertNotifierProvider);
 
+  /// Dinleyiciler ekran kurulurken de çalışır; orada `context.strings` okunamaz.
+  AppStrings get _strings => ref.read(stringsProvider);
+
   void _onAlerts(List<EmergencyAlert> alerts) {
     // Ebeveyn bir çağrıyı ancak "geliyorum" dedikten sonra kapatabilir. Cevap
     // beklerken kaybolan çağrıyı çocuk "Yanlışlıkla bastım" ile iptal etmiştir.
@@ -91,8 +96,8 @@ class _ChildWatcherState extends ConsumerState<_ChildWatcher> {
       if (!_shownAlerts.add(alert.id)) continue;
       _notifier.notify(
         id: alert.id.hashCode,
-        title: '🆘 ${widget.child.name} yardım istiyor',
-        body: 'Uygulamayı açıp çocuğunuza gördüğünüzü bildirin.',
+        title: _strings.helpNoticeTitle(widget.child.name),
+        body: _strings.helpNoticeBody,
         urgent: true,
       );
       // Dinleyici çizim sırasında tetiklenebilir; pencere bir sonraki karede açılır.
@@ -107,16 +112,16 @@ class _ChildWatcherState extends ConsumerState<_ChildWatcher> {
 
   /// Aynı kimlikli bildirim "yardım istiyor" bildiriminin yerine geçer.
   void _onMistake(String alertId) {
-    final title = '${widget.child.name} yanlışlıkla bastı';
+    final title = _strings.helpMistakeTitle(widget.child.name);
     _notifier.notify(
       id: alertId.hashCode,
       title: title,
-      body: 'Yardım çağrısını kendisi iptal etti.',
+      body: _strings.helpMistakeBody,
     );
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         duration: const Duration(seconds: 10),
-        content: Text('$title. Yardım çağrısını kendisi iptal etti.'),
+        content: Text(_strings.helpMistakeToast(title)),
       ),
     );
   }
@@ -128,8 +133,8 @@ class _ChildWatcherState extends ConsumerState<_ChildWatcher> {
       if (!_shownRequests.add('${device.id}/${device.checkNumber}')) continue;
       _notifier.notify(
         id: device.id.hashCode,
-        title: '${widget.child.name} için yeni telefon',
-        body: 'Bağlanmak istiyor. Onaylamak için uygulamayı açın.',
+        title: _strings.newPhoneNotice(widget.child.name),
+        body: _strings.newPhoneNoticeBody,
       );
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
@@ -146,7 +151,7 @@ class _ChildWatcherState extends ConsumerState<_ChildWatcher> {
 
   /// Çocuk kayıtlı bir yerden çıktı, girdi veya yer değiştirdi.
   void _onStatus(ChildStatus status) {
-    final strings = context.strings;
+    final strings = _strings;
     final child = widget.child;
     final seenAt = ref.read(placeNewsSeenProvider(child.id));
     final lifecycle = WidgetsBinding.instance.lifecycleState;
@@ -168,7 +173,7 @@ class _ChildWatcherState extends ConsumerState<_ChildWatcher> {
       // Ebeveyn haritaya bakıyorken her adım için ayrıca haber verilmez.
       if (!wanted || (isMove && onScreen)) continue;
 
-      final what = placeEventText(context, event);
+      final what = placeEventText(strings, event);
       final locked =
           event.kind == PlaceEventKind.left &&
           child.places.any((p) => p.id == event.placeId && p.lockOutside);
@@ -198,7 +203,7 @@ class _ChildWatcherState extends ConsumerState<_ChildWatcher> {
       if (ref.read(awayNewsProvider(child.id)).length <= 1) {
         ref.read(placeNewsSeenProvider(child.id).notifier).markSeen(at);
       }
-      _showNotice(title, context.strings.seeLocation, Routes.parentLocation);
+      _showNotice(title, _strings.seeLocation, Routes.parentLocation);
     });
   }
 
@@ -230,12 +235,12 @@ class _ChildWatcherState extends ConsumerState<_ChildWatcher> {
     if (!arrived || widget.onWalkieTab) return;
     _notifier.notify(
       id: '${widget.child.id}_telsiz'.hashCode,
-      title: '📻 ${widget.child.name} telsizde',
-      body: 'Konuşmak için telsizi açın.',
+      title: _strings.walkieNotice(widget.child.name),
+      body: _strings.walkieNoticeBody,
     );
     _showNotice(
-      '📻 ${widget.child.name} telsizde, sizi bekliyor',
-      'Konuş',
+      _strings.walkieNoticeToast(widget.child.name),
+      _strings.talk,
       Routes.parentWalkie,
     );
   }

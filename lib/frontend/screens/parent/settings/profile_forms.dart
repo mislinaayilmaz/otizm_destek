@@ -7,6 +7,7 @@ import 'package:otizm_destek/backend/state/auth_controller.dart';
 
 import 'package:otizm_destek/frontend/theme/app_colors.dart';
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
+import 'package:otizm_destek/frontend/utils/strings.dart';
 import 'package:otizm_destek/frontend/widgets/widgets.dart';
 
 // Bilgilerimi güncelle ekranından açılan formlar: e-posta, telefon, şifre.
@@ -93,15 +94,15 @@ class _EmailFormState extends ConsumerState<EmailForm> with FormSubmit {
     Navigator.of(context).pop();
     widget.onDone(
       result == EmailChange.pendingVerification
-          ? 'Yeni adrese onay bağlantısı gönderdik; onaylayınca e-postanız değişir.'
-          : 'E-postanız güncellendi.',
+          ? context.strings.emailLinkSent
+          : context.strings.emailUpdated,
     );
   }
 
   @override
   Widget build(BuildContext context) {
     return _FormSheet(
-      title: 'E-postayı değiştir',
+      title: context.strings.changeEmail,
       children: [
         TextField(
           controller: _email,
@@ -109,18 +110,21 @@ class _EmailFormState extends ConsumerState<EmailForm> with FormSubmit {
           autofillHints: const [AutofillHints.email],
           autocorrect: false,
           inputFormatters: Typing.email,
-          decoration: const InputDecoration(
-            labelText: 'Yeni e-posta',
+          decoration: InputDecoration(
+            labelText: context.strings.newEmail,
             prefixIcon: Icon(Icons.mail_outline_rounded),
           ),
         ),
         const SizedBox(height: AppSpacing.md),
-        PasswordField(controller: _password, label: 'Mevcut şifre'),
+        PasswordField(
+          controller: _password,
+          label: context.strings.currentPassword,
+        ),
         ErrorText(error),
         const SizedBox(height: AppSpacing.lg),
         _FilledFormButton(
           fields: [_email, _password],
-          label: 'Kaydet',
+          label: context.strings.save,
           loading: loading,
           onPressed: _submit,
         ),
@@ -167,20 +171,22 @@ class _PhoneFormState extends ConsumerState<PhoneForm> with FormSubmit {
     );
     if (!confirmed || !mounted) return;
     Navigator.of(context).pop();
-    widget.onDone('Telefon numaranız doğrulandı ve eklendi.');
+    widget.onDone(context.strings.phoneAdded);
   }
 
   @override
   Widget build(BuildContext context) {
     final challenge = _challenge;
     return _FormSheet(
-      title: challenge == null ? 'Telefon numarası' : 'SMS kodunu girin',
+      title: challenge == null
+          ? context.strings.phoneNumber
+          : context.strings.enterSmsCode,
       children: [
         if (challenge == null)
           PhoneField(controller: _phone)
         else ...[
           Text(
-            '${challenge.maskedDestination} numarasına gönderilen 6 haneli kodu girin.',
+            context.strings.smsCodeSentTo(challenge.maskedDestination),
             style: const TextStyle(color: AppColors.textSecondary),
           ),
           const SizedBox(height: AppSpacing.md),
@@ -190,7 +196,9 @@ class _PhoneFormState extends ConsumerState<PhoneForm> with FormSubmit {
         const SizedBox(height: AppSpacing.lg),
         _FilledFormButton(
           fields: [_phone],
-          label: challenge == null ? 'Kod gönder' : 'Doğrula',
+          label: challenge == null
+              ? context.strings.sendCode
+              : context.strings.verify,
           loading: loading,
           onPressed: challenge == null ? _send : _confirm,
         ),
@@ -223,7 +231,7 @@ class _PasswordFormState extends ConsumerState<PasswordForm> with FormSubmit {
 
   Future<void> _submit() async {
     if (_next.text != _repeat.text) {
-      return showError('Yeni şifreler aynı değil.');
+      return showError(context.strings.newPasswordsDiffer);
     }
     final changed = await submit(
       () => ref
@@ -237,33 +245,36 @@ class _PasswordFormState extends ConsumerState<PasswordForm> with FormSubmit {
     );
     if (!changed || !mounted) return;
     Navigator.of(context).pop();
-    widget.onDone('Şifreniz değiştirildi.');
+    widget.onDone(context.strings.passwordChangedShort);
   }
 
   @override
   Widget build(BuildContext context) {
     return _FormSheet(
-      title: 'Şifreyi değiştir',
+      title: context.strings.changePassword,
       children: [
-        PasswordField(controller: _current, label: 'Mevcut şifre'),
+        PasswordField(
+          controller: _current,
+          label: context.strings.currentPassword,
+        ),
         const SizedBox(height: AppSpacing.md),
         PasswordField(
           controller: _next,
-          label: 'Yeni şifre',
+          label: context.strings.newPassword,
           newPassword: true,
-          helper: 'En az 8 karakter; en az bir harf ve bir rakam',
+          helper: context.strings.passwordRule,
         ),
         const SizedBox(height: AppSpacing.md),
         PasswordField(
           controller: _repeat,
-          label: 'Yeni şifre (tekrar)',
+          label: context.strings.newPasswordAgain,
           newPassword: true,
         ),
         ErrorText(error),
         const SizedBox(height: AppSpacing.lg),
         _FilledFormButton(
           fields: [_current, _next, _repeat],
-          label: 'Şifreyi değiştir',
+          label: context.strings.changePassword,
           loading: loading,
           onPressed: _submit,
         ),

@@ -163,9 +163,10 @@ class _ChooserScreenState extends ConsumerState<ChooserScreen> {
         child: ListView(
           padding: AppSpacing.page,
           children: [
-            const SizedBox(height: AppSpacing.xl),
+            const Center(child: LanguageSwitch()),
+            const SizedBox(height: AppSpacing.lg),
             Text(
-              'Otizm Destek',
+              'Autism Support',
               textAlign: TextAlign.center,
               style: text.displaySmall,
             ),

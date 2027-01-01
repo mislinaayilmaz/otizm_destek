@@ -8,6 +8,7 @@ import 'package:otizm_destek/backend/services/speech_service.dart';
 import 'package:otizm_destek/frontend/screens/child/widgets/child_widgets.dart';
 import 'package:otizm_destek/frontend/theme/app_colors.dart';
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
+import 'package:otizm_destek/frontend/utils/strings.dart';
 
 /// Konuşma kartları: dokunulan kart sesli okunur ve cümle şeridine eklenir.
 class CommunicationBoardScreen extends ConsumerStatefulWidget {
@@ -58,7 +59,7 @@ class _CommunicationBoardScreenState
               mainAxisSpacing: 12,
               crossAxisSpacing: 12,
               children: [
-                for (final card in defaultCommunicationCards)
+                for (final card in communicationCards(context.strings))
                   BigCardButton(
                     emoji: card.emoji,
                     label: card.text,
@@ -100,8 +101,8 @@ class _SentenceStrip extends StatelessWidget {
         children: [
           Expanded(
             child: cards.isEmpty
-                ? const Text(
-                    'Kartlara dokun',
+                ? Text(
+                    context.strings.cardsTouch,
                     style: TextStyle(
                       fontSize: 20,
                       color: AppColors.childTextSoft,
@@ -123,13 +124,13 @@ class _SentenceStrip extends StatelessWidget {
           ),
           IconButton(
             iconSize: 40,
-            tooltip: 'Söyle',
+            tooltip: context.strings.cardsSay,
             onPressed: onSpeak,
             icon: const Icon(Icons.volume_up_rounded),
           ),
           IconButton(
             iconSize: 40,
-            tooltip: 'Temizle',
+            tooltip: context.strings.cardsClear,
             onPressed: onClear,
             icon: const Icon(Icons.backspace_outlined),
           ),

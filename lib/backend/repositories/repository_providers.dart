@@ -10,6 +10,7 @@ import 'package:otizm_destek/backend/firebase/firestore_communication_repository
 import 'package:otizm_destek/backend/firebase/firestore_refs.dart';
 import 'package:otizm_destek/backend/firebase/firestore_schedule_repository.dart';
 import 'package:otizm_destek/backend/firebase/webrtc_walkie_service.dart';
+import 'package:otizm_destek/backend/local/language.dart';
 import 'package:otizm_destek/backend/mock/mock_activity_repository.dart';
 import 'package:otizm_destek/backend/mock/mock_auth_repository.dart';
 import 'package:otizm_destek/backend/mock/mock_child_repository.dart';
@@ -30,7 +31,7 @@ import 'schedule_repository.dart';
 // Hangi uygulamanın kullanılacağına burada, AppConfig.backend'e göre karar verilir.
 
 final mockDatabaseProvider = Provider<MockDatabase>(
-  (ref) => MockDatabase.seeded(),
+  (ref) => MockDatabase.seeded(ref.read(languageProvider)),
 );
 
 final firestoreRefsProvider = Provider<FirestoreRefs>(
@@ -41,21 +42,22 @@ final authRepositoryProvider = Provider<AuthRepository>(
   (ref) => switch (AppConfig.backend) {
     Backend.mock => MockAuthRepository(
       ref.watch(mockDatabaseProvider),
+      () => ref.read(stringsProvider),
       // Demo: kod, telefona SMS / e-posta gelmiş gibi bildirimle görünür.
       onCodeSent: (destination, code) => ref
           .read(alertNotifierProvider)
           .notify(
             id: code.hashCode,
             title: destination.contains('@')
-                ? '📧 Yeni e-posta'
-                : '💬 Yeni SMS',
-            body:
-                'Otizm Destek doğrulama kodunuz: $code. Bu kodu kimseyle paylaşmayın.',
+                ? ref.read(stringsProvider).demoNewEmail
+                : ref.read(stringsProvider).demoNewSms,
+            body: ref.read(stringsProvider).demoCodeBody(code),
           ),
     ),
     Backend.firebase => FirebaseAuthRepository(
       FirebaseAuth.instance,
       ref.watch(firestoreRefsProvider),
+      () => ref.read(stringsProvider),
     ),
   },
 );
@@ -69,6 +71,7 @@ final childRepositoryProvider = Provider<ChildRepository>(
         final auth = FirebaseAuth.instance;
         return (auth.currentUser ?? (await auth.signInAnonymously()).user!).uid;
       },
+      () => ref.read(stringsProvider),
     ),
   },
 );

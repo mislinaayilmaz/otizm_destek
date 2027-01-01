@@ -51,14 +51,15 @@ final class NativeMapPlugin: NSObject, FlutterPlugin {
 
   private func address(_ args: [String: Any], _ result: @escaping FlutterResult) {
     guard let point = coordinate(args["at"]) else { return result(nil) }
-    let locale = Locale(identifier: args["language"] as? String ?? "tr")
+    let language = args["language"] as? String ?? "en"
     CLGeocoder().reverseGeocodeLocation(
       CLLocation(latitude: point.latitude, longitude: point.longitude),
-      preferredLocale: locale
+      preferredLocale: Locale(identifier: language)
     ) { places, _ in
       guard let place = places?.first else { return result(nil) }
-      let street = [place.thoroughfare, place.subThoroughfare]
-        .compactMap { $0 }.joined(separator: " ")
+      // Türkçede numara sokaktan sonra, İngilizcede önce yazılır.
+      let road = [place.thoroughfare, place.subThoroughfare].compactMap { $0 }
+      let street = (language == "tr" ? road : road.reversed()).joined(separator: " ")
       let parts = [street, place.subLocality, place.locality]
         .compactMap { $0 }.filter { !$0.isEmpty }
       result(parts.isEmpty ? place.name : parts.joined(separator: ", "))

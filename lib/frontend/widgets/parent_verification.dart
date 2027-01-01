@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:otizm_destek/backend/local/local_storage.dart';
 import 'package:otizm_destek/backend/services/biometric_service.dart';
 
+import 'package:otizm_destek/frontend/utils/strings.dart';
+
 import 'pin_dialog.dart';
 
 /// Ebeveyn olduğunu doğrular: önce Face ID, olmazsa (kapalı, cihazda yok,
@@ -14,11 +16,8 @@ import 'pin_dialog.dart';
 ///
 /// Çocuk modundan ebeveyn moduna geçişte ve ebeveyn alanının kilidini açarken
 /// kullanılır.
-Future<bool> verifyParent(
-  BuildContext context,
-  WidgetRef ref, {
-  String reason = 'Ebeveyn alanına geçmek için kimliğinizi doğrulayın',
-}) async {
+Future<bool> verifyParent(BuildContext context, WidgetRef ref) async {
+  final reason = context.strings.parentAreaReason;
   final biometric = ref.read(biometricAuthProvider);
   final storage = ref.read(localStorageProvider);
   if (!storage.isChildsOwnPhone &&

@@ -13,6 +13,7 @@ import 'package:otizm_destek/frontend/routes.dart';
 import 'package:otizm_destek/frontend/screens/child/widgets/child_widgets.dart';
 import 'package:otizm_destek/frontend/theme/app_colors.dart';
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
+import 'package:otizm_destek/frontend/utils/strings.dart';
 import 'package:otizm_destek/frontend/widgets/widgets.dart';
 
 /// Ayrı çocuk cihazında eşleşmeden sonra bir kez açılan "Konum paylaşımı".
@@ -122,31 +123,27 @@ class _LocationSetupScreenState extends ConsumerState<LocationSetupScreen>
     final access = _access;
     final (title, message, primaryLabel, primaryAction) = switch (access) {
       LocationAccess.denied => (
-        'Konum izni kapalı',
-        'Çocuğunuzun yerini görebilmeniz için iPhone Ayarları\'nda '
-            'Otizm Destek → Konum bölümünden "Uygulamayı Kullanırken"i seçin '
-            've "Kesin Konum"u açın.',
-        'Ayarları aç',
+        context.strings.locationDenied,
+        context.strings.locationSetupDenied,
+        context.strings.openSettings,
         _location.openSettings,
       ),
       LocationAccess.servicesOff => (
-        'Konum Servisleri kapalı',
-        'Bu telefonda konum tamamen kapalı. Ayarlar → Gizlilik ve Güvenlik → '
-            'Konum Servisleri\'ni açın.',
-        'Ayarları aç',
+        context.strings.locationServicesOff,
+        context.strings.locationSetupServices,
+        context.strings.openSettings,
         _location.openSettings,
       ),
       _ => (
-        'Ebeveyn için',
-        'Çocuğunuzun yerini yalnızca siz görürsünüz. iPhone sorduğunda '
-            '"Uygulamayı Kullanırken İzin Ver"i seçin; "Kesin Konum" açık kalsın.',
-        'İzinleri ver',
+        context.strings.forParent,
+        context.strings.locationSetupAsk,
+        context.strings.locationAllow,
         _allow,
       ),
     };
 
     return ChildPage(
-      title: 'Konum paylaşımı',
+      title: context.strings.locationSharing,
       emoji: '📍',
       showBack: false,
       body: access == null
@@ -166,7 +163,7 @@ class _LocationSetupScreenState extends ConsumerState<LocationSetupScreen>
                     onPressed: _busy ? null : primaryAction,
                   ),
                   ChildButton(
-                    label: 'Şimdi değil',
+                    label: context.strings.notNow,
                     secondary: true,
                     onPressed: _busy ? null : _later,
                   ),
@@ -186,7 +183,7 @@ class _ExitPinStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ChildPage(
-      title: 'Ebeveyn için',
+      title: context.strings.forParent,
       emoji: '🔒',
       showBack: false,
       body: SingleChildScrollView(
@@ -198,12 +195,9 @@ class _ExitPinStep extends StatelessWidget {
         ),
         child: Column(
           children: [
-            const Text(
-              'Çocuk modundan çıkarken bu PIN sorulur. Çocuğunuza söylemeyin.',
-              textAlign: TextAlign.center,
-            ),
+            Text(context.strings.exitPinHint, textAlign: TextAlign.center),
             const SizedBox(height: AppSpacing.md),
-            NewPinEntry(title: 'Çıkış PIN\'i belirleyin', onSaved: onSaved),
+            NewPinEntry(title: context.strings.exitPinTitle, onSaved: onSaved),
           ],
         ),
       ),

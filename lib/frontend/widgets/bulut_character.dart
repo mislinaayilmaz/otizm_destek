@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import 'package:otizm_destek/frontend/theme/app_colors.dart';
+import 'package:otizm_destek/frontend/utils/strings.dart';
 
 enum BulutFace {
   /// Gözler açık, hafif gülümseme (varsayılan).
@@ -36,7 +37,7 @@ class BulutCharacter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: 'Bulut',
+      label: context.strings.bulut,
       image: true,
       child: CustomPaint(
         size: Size(size, size * 0.78),

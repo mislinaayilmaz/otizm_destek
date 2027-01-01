@@ -5,6 +5,7 @@ import 'package:otizm_destek/backend/state/mode_switcher.dart';
 
 import 'package:otizm_destek/frontend/theme/app_colors.dart';
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
+import 'package:otizm_destek/frontend/utils/strings.dart';
 import 'package:otizm_destek/frontend/widgets/widgets.dart';
 
 /// Çocuk ekranındaki "Ebeveyn" düğmesi: Face ID (yoksa PIN) ile ebeveyn moduna geçer.
@@ -23,14 +24,14 @@ class ParentSwitchButton extends ConsumerWidget {
 
     return Semantics(
       button: true,
-      label: 'Ebeveyn moduna geç',
+      label: context.strings.switchToParent,
       child: Material(
         color: AppColors.childSurface,
         borderRadius: BorderRadius.circular(100),
         child: InkWell(
           borderRadius: BorderRadius.circular(100),
           onTap: open,
-          child: const Padding(
+          child: Padding(
             padding: EdgeInsets.symmetric(
               horizontal: AppSpacing.md,
               vertical: AppSpacing.sm + 2,
@@ -45,7 +46,7 @@ class ParentSwitchButton extends ConsumerWidget {
                 ),
                 SizedBox(width: 6),
                 Text(
-                  'Ebeveyn',
+                  context.strings.parent,
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,

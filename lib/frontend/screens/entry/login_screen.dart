@@ -103,7 +103,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with FormSubmit {
             const Center(child: BulutCharacter(size: 112)),
             const SizedBox(height: AppSpacing.md),
             Text(
-              'Otizm Destek',
+              'Autism Support',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.displaySmall,
             ),

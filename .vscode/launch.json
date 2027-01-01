@@ -3,14 +3,14 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Otizm Destek (Firebase)",
+      "name": "Autism Support (Firebase)",
       "request": "launch",
       "type": "dart",
       "program": "lib/main.dart",
       "args": ["--dart-define=BACKEND=firebase"]
     },
     {
-      "name": "Otizm Destek (Demo verisi)",
+      "name": "Autism Support (Demo verisi)",
       "request": "launch",
       "type": "dart",
       "program": "lib/main.dart"

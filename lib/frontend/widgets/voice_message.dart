@@ -7,6 +7,7 @@ import 'package:otizm_destek/backend/models/voice_message.dart';
 import 'package:otizm_destek/backend/services/voice_audio_service.dart';
 
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
+import 'package:otizm_destek/frontend/utils/strings.dart';
 import 'package:otizm_destek/frontend/utils/time_format.dart';
 
 import 'talk_button.dart';
@@ -20,7 +21,6 @@ class PushToTalkButton extends ConsumerStatefulWidget {
     required this.color,
     required this.activeColor,
     this.size = 120,
-    this.idleLabel = 'Basılı tut ve konuş',
     this.labelStyle,
   });
 
@@ -28,7 +28,6 @@ class PushToTalkButton extends ConsumerStatefulWidget {
   final Color color;
   final Color activeColor;
   final double size;
-  final String idleLabel;
   final TextStyle? labelStyle;
 
   @override
@@ -76,9 +75,7 @@ class _PushToTalkButtonState extends ConsumerState<PushToTalkButton>
   Future<void> _start() async {
     if (_state != _PttState.idle) return;
     if (!await _recorder.hasPermission()) {
-      setState(
-        () => _message = 'Mikrofon izni gerekiyor (Ayarlar → Otizm Destek).',
-      );
+      setState(() => _message = context.strings.micNeeded);
       return;
     }
     // İzin penceresi açıldıysa parmak çoktan kalkmıştır: yeniden bassın.
@@ -109,7 +106,7 @@ class _PushToTalkButtonState extends ConsumerState<PushToTalkButton>
       if (mounted) {
         setState(() {
           _state = _PttState.idle;
-          _message = 'Konuşmak için düğmeyi basılı tut.';
+          _message = context.strings.holdToTalkHint;
         });
       }
       return;
@@ -131,9 +128,11 @@ class _PushToTalkButtonState extends ConsumerState<PushToTalkButton>
   Widget build(BuildContext context) {
     final recording = _state == _PttState.recording;
     final label = switch (_state) {
-      _PttState.idle => widget.idleLabel,
-      _PttState.recording => 'Dinliyorum… ${TimeFormat.clock(_elapsed)}',
-      _PttState.sending => 'Gönderiliyor…',
+      _PttState.idle => context.strings.holdToTalk,
+      _PttState.recording => context.strings.recording(
+        TimeFormat.clock(_elapsed),
+      ),
+      _PttState.sending => context.strings.sending,
     };
 
     return Column(
@@ -141,7 +140,7 @@ class _PushToTalkButtonState extends ConsumerState<PushToTalkButton>
       children: [
         Semantics(
           button: true,
-          label: widget.idleLabel,
+          label: context.strings.holdToTalk,
           child: Listener(
             onPointerDown: (_) => _down(),
             onPointerUp: (_) => _up(),
@@ -254,7 +253,7 @@ class VoiceMessageBubble extends StatelessWidget {
                   Text(
                     '${TimeFormat.clock(message.duration)} · '
                     '${TimeFormat.hourMinute(message.createdAt)}'
-                    '${mine && message.heard ? ' · dinlendi' : ''}',
+                    '${mine && message.heard ? ' · ${context.strings.voiceHeard}' : ''}',
                     style: text.bodyMedium,
                   ),
                 ],

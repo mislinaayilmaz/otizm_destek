@@ -5,8 +5,13 @@ import 'package:otizm_destek/backend/models/calm_scene.dart';
 import 'package:otizm_destek/backend/models/companion_action.dart';
 import 'package:otizm_destek/backend/models/emotion.dart';
 
-CalmGuide _guide({bool canTalkToFamily = true}) =>
-    CalmGuide(childName: 'Deniz', canTalkToFamily: canTalkToFamily);
+import '../../support/texts.dart';
+
+CalmGuide _guide({bool canTalkToFamily = true}) => CalmGuide(
+  childName: 'Deniz',
+  canTalkToFamily: canTalkToFamily,
+  strings: turkish,
+);
 
 List<String> _labels(CalmTurn turn) => [for (final c in turn.choices) c.label];
 
@@ -104,7 +109,11 @@ void main() {
     });
 
     test('adı bilinmiyorsa selamda boşluk kalmaz', () {
-      final turn = CalmGuide(childName: '', canTalkToFamily: true).start();
+      final turn = CalmGuide(
+        childName: '',
+        canTalkToFamily: true,
+        strings: turkish,
+      ).start();
       expect(turn.text, startsWith('Merhaba. Ben Bulut.'));
     });
 
@@ -223,64 +232,68 @@ void main() {
     });
   });
 
-  group('içerik', () {
-    test(
-      'her geçiş var olan bir sahneye gider, sahnelerin hepsine ulaşılır',
-      () {
-        final reached = {
-          calmMenu,
-          ...calmEntryScenes,
-          for (final scene in calmScenes.values) ...[
-            ?scene.next,
-            for (final choice in scene.choices) ?choice.goTo,
-          ],
-        };
-        expect(calmScenes.keys, containsAll(reached));
-        expect(reached, containsAll(calmScenes.keys));
-      },
-    );
+  for (final language in ['tr', 'en']) {
+    group('içerik ($language)', () {
+      final calmScenes = calmScenesIn(language);
 
-    test('kendiliğinden akan sahneler her zaman bir durakta biter', () {
-      for (final start in calmScenes.keys) {
-        String? id = start;
-        var steps = 0;
-        while (id != null) {
-          id = calmScenes[id]!.next;
-          expect(++steps, lessThan(12), reason: start);
-        }
-      }
-    });
+      test(
+        'her geçiş var olan bir sahneye gider, sahnelerin hepsine ulaşılır',
+        () {
+          final reached = {
+            calmMenu,
+            ...calmEntryScenes,
+            for (final scene in calmScenes.values) ...[
+              ?scene.next,
+              for (final choice in scene.choices) ?choice.goTo,
+            ],
+          };
+          expect(calmScenes.keys, containsAll(reached));
+          expect(reached, containsAll(calmScenes.keys));
+        },
+      );
 
-    test('kısa cümleler, en fazla dört resim, sesli okunabilir metin', () {
-      calmScenes.forEach((id, scene) {
-        expect(scene.choices.length, lessThanOrEqualTo(4), reason: id);
-        final lines = [
-          scene.text,
-          ?scene.heard,
-          for (final choice in scene.choices) ?choice.says,
-        ];
-        for (final line in lines) {
-          for (final sentence in line.split(RegExp(r'(?<=[.?!])\s+'))) {
-            expect(
-              sentence.split(' ').length,
-              lessThanOrEqualTo(12),
-              reason: '$id: $sentence',
-            );
+      test('kendiliğinden akan sahneler her zaman bir durakta biter', () {
+        for (final start in calmScenes.keys) {
+          String? id = start;
+          var steps = 0;
+          while (id != null) {
+            id = calmScenes[id]!.next;
+            expect(++steps, lessThan(12), reason: start);
           }
-          expect(
-            RegExp(r'^[\p{L}\s.,:?!]+$', unicode: true).hasMatch(line),
-            isTrue,
-            reason: '$id: yalnızca harf ve noktalama',
-          );
-        }
-        for (final CalmChoice choice in scene.choices) {
-          expect(
-            (choice.goTo != null) ^ (choice.action != null),
-            isTrue,
-            reason: '$id: ${choice.label}',
-          );
         }
       });
+
+      test('kısa cümleler, en fazla dört resim, sesli okunabilir metin', () {
+        calmScenes.forEach((id, scene) {
+          expect(scene.choices.length, lessThanOrEqualTo(4), reason: id);
+          final lines = [
+            scene.text,
+            ?scene.heard,
+            for (final choice in scene.choices) ?choice.says,
+          ];
+          for (final line in lines) {
+            for (final sentence in line.split(RegExp(r'(?<=[.?!])\s+'))) {
+              expect(
+                sentence.split(' ').length,
+                lessThanOrEqualTo(12),
+                reason: '$id: $sentence',
+              );
+            }
+            expect(
+              RegExp(r"^[\p{L}\s.,:?!']+$", unicode: true).hasMatch(line),
+              isTrue,
+              reason: '$id: yalnızca harf ve noktalama',
+            );
+          }
+          for (final CalmChoice choice in scene.choices) {
+            expect(
+              (choice.goTo != null) ^ (choice.action != null),
+              isTrue,
+              reason: '$id: ${choice.label}',
+            );
+          }
+        });
+      });
     });
-  });
+  }
 }

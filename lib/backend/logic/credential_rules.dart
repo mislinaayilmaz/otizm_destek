@@ -1,4 +1,5 @@
 import 'package:otizm_destek/backend/models/verification.dart';
+import 'package:otizm_destek/l10n/app_strings.dart';
 
 /// E-posta, telefon ve şifre kuralları; kayıt, profil ve şifre sıfırlama ortak kullanır.
 abstract final class CredentialRules {
@@ -54,13 +55,13 @@ abstract final class CredentialRules {
   }
 
   /// Şifre uygunsa `null`, değilse ne eksik olduğunu söyleyen mesaj.
-  static String? passwordProblem(String password) {
-    if (password.length < 8) return 'Şifre en az 8 karakter olmalı.';
+  static String? passwordProblem(String password, AppStrings strings) {
+    if (password.length < 8) return strings.passwordShort;
     if (!password.contains(RegExp(r'[A-Za-zÇĞİÖŞÜçğıöşü]'))) {
-      return 'Şifrede en az bir harf olmalı.';
+      return strings.passwordNoLetter;
     }
     if (!password.contains(RegExp(r'[0-9]'))) {
-      return 'Şifrede en az bir rakam olmalı.';
+      return strings.passwordNoDigit;
     }
     return null;
   }

@@ -3,6 +3,8 @@ import 'package:otizm_destek/backend/logic/credential_rules.dart';
 import 'package:otizm_destek/backend/models/verification.dart';
 import 'package:otizm_destek/backend/logic/verification_code.dart';
 
+import '../../support/texts.dart';
+
 void main() {
   group('doğrulama kodu', () {
     late DateTime now;
@@ -79,14 +81,14 @@ void main() {
 
     test('adres ekranda maskelenir', () {
       expect(CredentialRules.mask('+905551234567'), '+90 5•• ••• •• 67');
-      expect(CredentialRules.mask('mislina@gmail.com'), 'm•••••a@gmail.com');
+      expect(CredentialRules.mask('ebeveyn@example.com'), 'e•••••n@example.com');
     });
 
     test('şifre en az 8 karakter, harf ve rakam içerir', () {
-      expect(CredentialRules.passwordProblem('123456'), isNotNull);
-      expect(CredentialRules.passwordProblem('abcdefgh'), isNotNull);
-      expect(CredentialRules.passwordProblem('12345678'), isNotNull);
-      expect(CredentialRules.passwordProblem('yeniSifre1'), isNull);
+      expect(CredentialRules.passwordProblem('123456', turkish), isNotNull);
+      expect(CredentialRules.passwordProblem('abcdefgh', turkish), isNotNull);
+      expect(CredentialRules.passwordProblem('12345678', turkish), isNotNull);
+      expect(CredentialRules.passwordProblem('yeniSifre1', turkish), isNull);
     });
   });
 

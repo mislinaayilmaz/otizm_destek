@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:otizm_destek/frontend/screens/child/widgets/child_widgets.dart';
 import 'package:otizm_destek/frontend/theme/app_colors.dart';
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
+import 'package:otizm_destek/frontend/utils/strings.dart';
 
 /// Turun neresinde olunduğunu gösteren noktalar: çocuk oyunun ne zaman
 /// biteceğini görür (öngörülebilirlik).
@@ -17,7 +18,7 @@ class RoundDots extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: '$total turdan $current.',
+      label: context.strings.gameRound(total, current),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -64,7 +65,7 @@ class GameInstruction extends StatelessWidget {
         ),
         ChildRoundButton(
           icon: Icons.volume_up_rounded,
-          label: 'Tekrar dinle',
+          label: context.strings.calmReplay,
           onTap: onListen,
         ),
       ],
@@ -110,14 +111,17 @@ class GameFinished extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: ChildUi.dockClearance),
       child: ChildMessage(
         emoji: '🎉',
-        title: 'Harika oynadın!',
+        title: context.strings.gameDoneTitle,
         message: stars > 0
-            ? '⭐ × $stars yıldız kazandın'
-            : 'Çok güzel denedin.',
+            ? context.strings.gameStarsWon(stars)
+            : context.strings.gameTriedWell,
         actions: [
-          ChildButton(label: 'Tekrar oyna', onPressed: onReplay),
           ChildButton(
-            label: 'Başka oyun',
+            label: context.strings.gamePlayAgain,
+            onPressed: onReplay,
+          ),
+          ChildButton(
+            label: context.strings.gameOther,
             secondary: true,
             onPressed: () => context.pop(),
           ),

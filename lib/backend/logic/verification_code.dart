@@ -1,3 +1,5 @@
+import 'package:otizm_destek/l10n/app_strings.dart';
+
 import 'dart:math';
 
 /// Doğrulama kodu kuralları (şifre sıfırlama, telefon doğrulama).
@@ -88,10 +90,10 @@ class VerificationCodeIssuer {
 }
 
 /// Kod denetim sonucunun kullanıcıya gösterilecek açıklaması.
-String codeCheckMessage(CodeCheck check) => switch (check) {
+String codeCheckMessage(CodeCheck check, AppStrings strings) => switch (check) {
   CodeCheck.ok => '',
-  CodeCheck.wrong => 'Kod hatalı. Tekrar deneyin.',
-  CodeCheck.expired => 'Kodun süresi doldu. Yeni kod isteyin.',
-  CodeCheck.locked => 'Çok fazla yanlış deneme. Yeni kod isteyin.',
-  CodeCheck.unknown => 'Kod geçersiz. Yeni kod isteyin.',
+  CodeCheck.wrong => strings.codeWrong,
+  CodeCheck.expired => strings.codeExpired,
+  CodeCheck.locked => strings.codeLocked,
+  CodeCheck.unknown => strings.codeInvalid,
 };

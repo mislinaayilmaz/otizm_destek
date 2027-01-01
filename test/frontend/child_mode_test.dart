@@ -32,7 +32,7 @@ void main() {
     final emotions = container
         .read(mockDatabaseProvider)
         .emotions['child_demo']!;
-    expect(emotions.last.emotion.label, 'Üzgün');
+    expect(emotions.last.emotion, Emotion.sad);
   });
 
   testWidgets('konuşamayan çocuk resimli cevapla sohbet edebilir', (

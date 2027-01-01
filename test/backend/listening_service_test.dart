@@ -82,14 +82,19 @@ void main() {
 
   test('ses yalnızca telefonda yazıya çevrilir', () async {
     final speech = _FakeSpeech(onDeviceSupported: true);
-    await DeviceListeningService(speech: speech)
-        .listen(onResult: (_, _) {}, onDone: () => fail('dinleme sürüyor'));
+    await DeviceListeningService(
+      speech: speech,
+      language: AppLanguage.turkish,
+    ).listen(onResult: (_, _) {}, onDone: () => fail('dinleme sürüyor'));
     expect(speech.options!.onDevice, isTrue);
   });
 
   test('telefon desteklemiyorsa dinleme durur ve mikrofon kapanır', () async {
     final speech = _FakeSpeech(onDeviceSupported: false);
-    final ears = DeviceListeningService(speech: speech);
+    final ears = DeviceListeningService(
+      speech: speech,
+      language: AppLanguage.turkish,
+    );
     expect(await ears.initialize(), isTrue);
 
     var done = 0;
@@ -104,7 +109,10 @@ void main() {
     'ilk söz için sabırla beklenir, konuşma başlayınca süre kısalır',
     () async {
       final speech = _FakeSpeech(onDeviceSupported: true);
-      await DeviceListeningService(speech: speech).listen(
+      await DeviceListeningService(
+        speech: speech,
+        language: AppLanguage.turkish,
+      ).listen(
         patience: const Duration(seconds: 20),
         onResult: (_, _) {},
         onDone: () {},
@@ -122,8 +130,10 @@ void main() {
   test('ses seviyesi 0 ile 1 arasında verilir', () async {
     final speech = _FakeSpeech(onDeviceSupported: true);
     final levels = <double>[];
-    await DeviceListeningService(speech: speech)
-        .listen(onResult: (_, _) {}, onDone: () {}, onLevel: levels.add);
+    await DeviceListeningService(
+      speech: speech,
+      language: AppLanguage.turkish,
+    ).listen(onResult: (_, _) {}, onDone: () {}, onLevel: levels.add);
     for (final decibel in [double.negativeInfinity, -50.0, -30.0, 0.0]) {
       speech.onLevel!(decibel);
     }
@@ -134,7 +144,10 @@ void main() {
 
   test('izin olup olmadığı pencere açılmadan öğrenilir', () async {
     final speech = _FakeSpeech(onDeviceSupported: true);
-    final ears = DeviceListeningService(speech: speech);
+    final ears = DeviceListeningService(
+      speech: speech,
+      language: AppLanguage.turkish,
+    );
     expect(await ears.isAllowed(), isFalse);
     speech.permitted = true;
     expect(await ears.isAllowed(), isTrue);

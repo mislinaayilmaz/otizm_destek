@@ -6,6 +6,7 @@ import 'package:otizm_destek/backend/repositories/repository_providers.dart';
 import 'package:otizm_destek/backend/state/data_providers.dart';
 
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
+import 'package:otizm_destek/frontend/utils/strings.dart';
 import 'package:otizm_destek/frontend/widgets/widgets.dart';
 
 /// Kodu giren telefonu ebeveyne sorar. Kodu tahmin eden bir yabancı da istek
@@ -71,31 +72,28 @@ class _DeviceApprovalDialogState extends ConsumerState<_DeviceApprovalDialog>
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Yeni telefon bağlanmak istiyor'),
+      title: Text(context.strings.newPhoneTitle),
       scrollable: true,
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            'Bir telefon ${widget.child.name} profilinin kodunu girdi. '
-            'O telefonun ekranında bu sayı yazıyor mu?',
-          ),
+          Text(context.strings.newPhoneAsk(widget.child.name)),
           const SizedBox(height: AppSpacing.md),
           BigCode(widget.device.checkNumber ?? ''),
           const SizedBox(height: AppSpacing.md),
-          const Text('Kodu siz girmediyseniz reddedin.'),
+          Text(context.strings.newPhoneWarning),
           ErrorText(error),
         ],
       ),
       actions: [
         TextButton(
           onPressed: loading ? null : () => _answer(approve: false),
-          child: const Text('Farklı, reddet'),
+          child: Text(context.strings.newPhoneReject),
         ),
         FilledButton(
           style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
           onPressed: loading ? null : () => _answer(approve: true),
-          child: const Text('Aynı, onayla'),
+          child: Text(context.strings.newPhoneApprove),
         ),
       ],
     );

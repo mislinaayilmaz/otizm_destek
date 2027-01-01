@@ -61,7 +61,7 @@ class _AccountConfirmDialogState extends ConsumerState<_AccountConfirmDialog>
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Ebeveyn hesabınızı doğrulayın'),
+      title: Text(context.strings.confirmAccount),
       scrollable: true,
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -73,13 +73,13 @@ class _AccountConfirmDialogState extends ConsumerState<_AccountConfirmDialog>
               autofillHints: const [AutofillHints.email],
               inputFormatters: Typing.email,
               autocorrect: false,
-              decoration: const InputDecoration(labelText: 'E-posta'),
+              decoration: InputDecoration(labelText: context.strings.email),
             ),
             const SizedBox(height: AppSpacing.md),
           ],
           PasswordField(
             controller: _password,
-            label: 'Hesap şifresi',
+            label: context.strings.accountPassword,
             onSubmitted: (_) => loading ? null : _submit(),
           ),
           Align(
@@ -98,12 +98,12 @@ class _AccountConfirmDialogState extends ConsumerState<_AccountConfirmDialog>
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Vazgeç'),
+          child: Text(context.strings.cancel),
         ),
         FilledButton(
           style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
           onPressed: loading ? null : _submit,
-          child: const Text('Onayla'),
+          child: Text(context.strings.confirm),
         ),
       ],
     );

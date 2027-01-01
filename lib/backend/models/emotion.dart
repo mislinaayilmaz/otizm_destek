@@ -1,15 +1,25 @@
+import 'package:otizm_destek/l10n/app_strings.dart';
+
 enum Emotion {
-  happy('Mutlu', '😊'),
-  calm('Sakin', '😌'),
-  sad('Üzgün', '😢'),
-  angry('Kızgın', '😠'),
-  scared('Korkmuş', '😨'),
-  tired('Yorgun', '😴');
+  happy('😊'),
+  calm('😌'),
+  sad('😢'),
+  angry('😠'),
+  scared('😨'),
+  tired('😴');
 
-  const Emotion(this.label, this.emoji);
+  const Emotion(this.emoji);
 
-  final String label;
   final String emoji;
+
+  String label(AppStrings strings) => switch (this) {
+    happy => strings.moodHappy,
+    calm => strings.moodCalm,
+    sad => strings.moodSad,
+    angry => strings.moodAngry,
+    scared => strings.moodScared,
+    tired => strings.moodTired,
+  };
 }
 
 /// Duygu günlüğündeki bir kayıt ("Bugün nasıl hissediyorsun?").

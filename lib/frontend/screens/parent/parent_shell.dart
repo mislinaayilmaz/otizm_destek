@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:otizm_destek/backend/state/parent_lock_controller.dart';
 
 import 'package:otizm_destek/frontend/routes.dart';
+import 'package:otizm_destek/frontend/utils/strings.dart';
 
 import 'widgets/parent_watchers.dart';
 
@@ -75,26 +76,26 @@ class _ParentShellState extends ConsumerState<ParentShell>
       bottomNavigationBar: NavigationBar(
         selectedIndex: index < 0 ? 0 : index,
         onDestinationSelected: (i) => context.go(_tabs[i]),
-        destinations: const [
+        destinations: [
           NavigationDestination(
             icon: Icon(Icons.home_outlined),
             selectedIcon: Icon(Icons.home_rounded),
-            label: 'Ana Sayfa',
+            label: context.strings.tabHome,
           ),
           NavigationDestination(
             icon: Icon(Icons.location_on_outlined),
             selectedIcon: Icon(Icons.location_on_rounded),
-            label: 'Konum',
+            label: context.strings.location,
           ),
           NavigationDestination(
             icon: Icon(Icons.mic_none_rounded),
             selectedIcon: Icon(Icons.mic_rounded),
-            label: 'Telsiz',
+            label: context.strings.walkie,
           ),
           NavigationDestination(
             icon: Icon(Icons.settings_outlined),
             selectedIcon: Icon(Icons.settings_rounded),
-            label: 'Ayarlar',
+            label: context.strings.settings,
           ),
         ],
       ),

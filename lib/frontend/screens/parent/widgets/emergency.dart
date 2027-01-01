@@ -10,6 +10,7 @@ import 'package:otizm_destek/backend/state/data_providers.dart';
 import 'package:otizm_destek/frontend/routes.dart';
 import 'package:otizm_destek/frontend/theme/app_colors.dart';
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
+import 'package:otizm_destek/frontend/utils/strings.dart';
 import 'package:otizm_destek/frontend/utils/time_format.dart';
 import 'package:otizm_destek/frontend/widgets/widgets.dart';
 
@@ -96,12 +97,12 @@ class _EmergencyDialogState extends ConsumerState<_EmergencyDialog> {
         ),
         child: const Icon(Icons.sos_rounded, color: AppColors.danger, size: 40),
       ),
-      title: Text('${_child.name} yardım istiyor'),
+      title: Text(context.strings.asksForHelp(_child.name)),
       content: Text(
         '${TimeFormat.hourMinute(_alert.createdAt)} · '
-        '${TimeFormat.ago(_alert.createdAt)}\n'
-        '${place == null ? 'Konum henüz gelmedi.' : 'Konum: ${TimeFormat.ago(place.at)}'}\n'
-        'Çocuğunuza gördüğünüzü bildirin; ekranında "Ailen geliyor" yazacak.',
+        '${context.strings.ago(_alert.createdAt)}\n'
+        '${place == null ? context.strings.helpNoLocation : context.strings.helpLocationAt(context.strings.ago(place.at))}\n'
+        '${context.strings.helpTellChild}',
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodyMedium,
       ),
@@ -111,7 +112,7 @@ class _EmergencyDialogState extends ConsumerState<_EmergencyDialog> {
           style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
           onPressed: _acknowledge,
           icon: const Icon(Icons.directions_run_rounded),
-          label: const Text('Gördüm, geliyorum'),
+          label: Text(context.strings.helpOnMyWay),
         ),
         if (place != null) ...[
           const SizedBox(height: AppSpacing.sm),
@@ -119,7 +120,7 @@ class _EmergencyDialogState extends ConsumerState<_EmergencyDialog> {
             onPressed: () =>
                 GoRouter.of(context).push(Routes.childDirections(_child.id)),
             icon: const Icon(Icons.directions_rounded),
-            label: const Text('Yol tarifi'),
+            label: Text(context.strings.routeTitle),
           ),
         ],
         const SizedBox(height: AppSpacing.sm),
@@ -131,7 +132,7 @@ class _EmergencyDialogState extends ConsumerState<_EmergencyDialog> {
             router.go(Routes.parentWalkie);
           },
           icon: const Icon(Icons.mic_none_rounded),
-          label: const Text('Telsizle konuş'),
+          label: Text(context.strings.talkByWalkie),
         ),
       ],
     );
@@ -171,14 +172,16 @@ class EmergencyBanner extends ConsumerWidget {
                 children: [
                   Text(
                     active
-                        ? '${child.name} yardım istiyor'
-                        : '${child.name} için yola çıktınız',
+                        ? context.strings.asksForHelp(child.name)
+                        : context.strings.onYourWay(child.name),
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   Text(
                     active
-                        ? '${TimeFormat.ago(alert.createdAt)} · Dokunun'
-                        : 'Yanına ulaşınca çağrıyı kapatın',
+                        ? context.strings.alertTapHint(
+                            context.strings.ago(alert.createdAt),
+                          )
+                        : context.strings.closeCallHint,
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                 ],
@@ -188,7 +191,7 @@ class EmergencyBanner extends ConsumerWidget {
               TextButton(
                 onPressed: () =>
                     _answerCalls(ref, child.id, AlertStatus.cancelled),
-                child: const Text('Kapat'),
+                child: Text(context.strings.close),
               ),
           ],
         ),

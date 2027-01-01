@@ -34,10 +34,8 @@ abstract class ListeningService {
 }
 
 class DeviceListeningService implements ListeningService {
-  DeviceListeningService({
-    SpeechToText? speech,
-    this._language = AppLanguage.turkish,
-  }) : _speech = speech ?? SpeechToText();
+  DeviceListeningService({SpeechToText? speech, required this._language})
+    : _speech = speech ?? SpeechToText();
 
   final AppLanguage _language;
   final SpeechToText _speech;

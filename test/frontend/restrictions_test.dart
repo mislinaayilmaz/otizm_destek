@@ -17,6 +17,7 @@ import 'package:otizm_destek/frontend/router.dart';
 import 'package:otizm_destek/frontend/routes.dart';
 
 import 'test_app.dart';
+import '../support/texts.dart';
 
 /// Ebeveynin kapattığı bölüm, çocuk moduna her geçişte gerçekten kapalı olmalı.
 void main() {
@@ -95,7 +96,11 @@ void main() {
       choice: 'Çocuk',
       overrides: [
         childRepositoryProvider.overrideWithValue(
-          FirestoreChildRepository(refs, () async => 'parent_demo'),
+          FirestoreChildRepository(
+            refs,
+            () async => 'parent_demo',
+            () => turkish,
+          ),
         ),
       ],
     );

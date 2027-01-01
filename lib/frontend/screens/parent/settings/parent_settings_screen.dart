@@ -33,16 +33,12 @@ class _ParentSettingsScreenState extends ConsumerState<ParentSettingsScreen> {
       // Açarken Face ID'nin gerçekten çalıştığını doğrula.
       final ok = await ref
           .read(biometricAuthProvider)
-          .authenticate('Face ID ile kilidi açmayı etkinleştirin');
+          .authenticate(context.strings.faceIdEnableReason);
       if (!ok) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                'Face ID doğrulanamadı. Cihaz ayarlarından Face ID\'yi kontrol edin.',
-              ),
-            ),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(context.strings.faceIdFailed)));
         }
         return;
       }
@@ -63,7 +59,7 @@ class _ParentSettingsScreenState extends ConsumerState<ParentSettingsScreen> {
       child: ListView(
         padding: AppSpacing.page,
         children: [
-          const ParentTabHeader('Ayarlar'),
+          ParentTabHeader(context.strings.settings),
           const SizedBox(height: AppSpacing.lg),
           AppCard(
             onTap: () => context.push(Routes.parentProfile),
@@ -99,8 +95,8 @@ class _ParentSettingsScreenState extends ConsumerState<ParentSettingsScreen> {
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
             child: ListTile(
               leading: const Icon(Icons.manage_accounts_outlined),
-              title: const Text('Bilgilerimi güncelle'),
-              subtitle: const Text('Ad, e-posta, telefon ve şifre'),
+              title: Text(context.strings.updateMyDetails),
+              subtitle: Text(context.strings.updateMyDetailsHint),
               trailing: const Icon(Icons.chevron_right_rounded),
               onTap: () => context.push(Routes.parentProfile),
             ),
@@ -127,25 +123,23 @@ class _ParentSettingsScreenState extends ConsumerState<ParentSettingsScreen> {
             ],
           ),
           if (child != null) ...[
-            const SectionHeader('Yardım'),
+            SectionHeader(context.strings.help),
             _Group(children: [HelpPhoneTile(child: child)]),
           ],
-          const SectionHeader('Güvenlik'),
+          SectionHeader(context.strings.security),
           _Group(
             children: [
               SwitchListTile(
                 secondary: const Icon(Icons.face_rounded),
-                title: const Text('Face ID ile kilit'),
-                subtitle: const Text(
-                  'Ebeveyn alanına geçerken Face ID sorulur',
-                ),
+                title: Text(context.strings.faceIdLock),
+                subtitle: Text(context.strings.faceIdLockHint),
                 value: _biometric,
                 onChanged: _toggleBiometric,
               ),
               ListTile(
                 leading: const Icon(Icons.pin_outlined),
-                title: const Text('Ebeveyn PIN\'ini değiştir'),
-                subtitle: const Text('Face ID kullanılamadığında sorulur'),
+                title: Text(context.strings.changePin),
+                subtitle: Text(context.strings.changePinHint),
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: () => showDialog<void>(
                   context: context,
@@ -154,32 +148,40 @@ class _ParentSettingsScreenState extends ConsumerState<ParentSettingsScreen> {
               ),
             ],
           ),
-          const SectionHeader('Bu cihaz'),
+          SectionHeader(context.strings.language),
+          AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const LanguageSwitch(),
+                const SizedBox(height: AppSpacing.sm),
+                Text(context.strings.languageHint, style: text.bodyMedium),
+              ],
+            ),
+          ),
+          SectionHeader(context.strings.thisDevice),
           _Group(
             children: [
               if (child != null)
                 ListTile(
                   leading: const Icon(Icons.child_care_rounded),
-                  title: Text('${child.name} için çocuk moduna geç'),
-                  subtitle: const Text('Geri dönmek için Face ID gerekir'),
+                  title: Text(context.strings.switchToChildFor(child.name)),
+                  subtitle: Text(context.strings.faceIdToReturn),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () =>
                       ref.read(modeSwitcherProvider).switchToChild(child.id),
                 ),
               ListTile(
                 leading: const Icon(Icons.swap_horiz_rounded),
-                title: const Text('Bu telefonu çocuğumun telefonu yap'),
-                subtitle: const Text('Başka bir telefondan kodla eşleştirilir'),
+                title: Text(context.strings.makeChildsPhone),
+                subtitle: Text(context.strings.makeChildsPhoneHint),
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: () async {
                   final ok = await showConfirmDialog(
                     context,
-                    title: 'Bu telefon çocuğunuzun telefonu olsun mu?',
-                    message:
-                        'Ebeveyn alanından çıkılacak ve eşleştirme kodu '
-                        'istenecek. Kodu, ebeveyn hesabınızın açık olduğu '
-                        'başka bir telefondan alabilirsiniz.',
-                    confirmLabel: 'Değiştir',
+                    title: context.strings.makeChildsPhoneAsk,
+                    message: context.strings.makeChildsPhoneDetail,
+                    confirmLabel: context.strings.change,
                   );
                   if (ok) {
                     await ref.read(modeSwitcherProvider).makeChildPhone();
@@ -188,14 +190,9 @@ class _ParentSettingsScreenState extends ConsumerState<ParentSettingsScreen> {
               ),
             ],
           ),
-          const SectionHeader('Gizlilik'),
+          SectionHeader(context.strings.privacy),
           AppCard(
-            child: Text(
-              'Bulut ile yapılan sohbetler kaydedilmez; yalnızca seçilen duygu '
-              'raporlarda görünür. Konum ve sesli mesajlar yalnızca sizin ve '
-              'eşleşmiş cihazın erişebildiği şekilde saklanır.',
-              style: text.bodyMedium,
-            ),
+            child: Text(context.strings.privacyDetail, style: text.bodyMedium),
           ),
           const SizedBox(height: AppSpacing.lg),
           OutlinedButton.icon(
@@ -203,18 +200,16 @@ class _ParentSettingsScreenState extends ConsumerState<ParentSettingsScreen> {
             onPressed: () async {
               final ok = await showConfirmDialog(
                 context,
-                title: 'Çıkış yapmak istediğinize emin misiniz?',
-                message:
-                    'Tekrar girmek için e-posta ve şifreniz, ardından Face ID '
-                    'gerekecek.',
-                confirmLabel: 'Çıkış yap',
+                title: context.strings.signOutAsk,
+                message: context.strings.signOutDetail,
+                confirmLabel: context.strings.signOut,
                 destructive: true,
               );
               if (!ok) return;
               await ref.read(modeSwitcherProvider).signOut();
             },
             icon: const Icon(Icons.logout_rounded),
-            label: const Text('Çıkış yap'),
+            label: Text(context.strings.signOut),
           ),
         ],
       ),
@@ -261,7 +256,7 @@ class _ChangePinDialogState extends State<_ChangePinDialog> {
   Widget build(BuildContext context) {
     return AlertDialog(
       title: Text(
-        _verified ? 'Yeni PIN' : 'Şimdiki PIN\'iniz',
+        _verified ? context.strings.newPin : context.strings.currentPin,
         textAlign: TextAlign.center,
       ),
       scrollable: true,
@@ -271,7 +266,7 @@ class _ChangePinDialogState extends State<_ChangePinDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Vazgeç'),
+          child: Text(context.strings.cancel),
         ),
       ],
     );

@@ -47,7 +47,11 @@ class ReportsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(child == null ? 'Raporlar' : '${child.name} · Raporlar'),
+        title: Text(
+          child == null
+              ? context.strings.reports
+              : context.strings.reportsOf(child.name),
+        ),
       ),
       body: AsyncValueView(
         value: report,
@@ -68,12 +72,10 @@ class _ReportBody extends StatelessWidget {
     final success = report.successRate;
 
     if (report.totalSessions == 0 && report.recentEmotions.isEmpty) {
-      return const EmptyState(
+      return EmptyState(
         emoji: '📊',
-        message: 'Son 7 günde kayıt yok',
-        detail:
-            'Çocuğunuz uygulamayı kullandıkça süreler, oyun sonuçları ve '
-            'duygular burada görünür.',
+        message: context.strings.reportsEmpty,
+        detail: context.strings.reportsEmptyHint,
       );
     }
 
@@ -85,33 +87,35 @@ class _ReportBody extends StatelessWidget {
         AppSpacing.xl,
       ),
       children: [
-        Text('Son 7 gün', style: text.bodyMedium),
+        Text(context.strings.lastSevenDays, style: text.bodyMedium),
         const SizedBox(height: AppSpacing.sm),
         Row(
           children: [
             Expanded(
               child: StatCard(
-                label: 'Toplam',
-                value: TimeFormat.precise(report.totalTime),
+                label: context.strings.reportTotal,
+                value: context.strings.precise(report.totalTime),
               ),
             ),
             const SizedBox(width: AppSpacing.sm + 4),
             Expanded(
               child: StatCard(
-                label: 'Günlük ort.',
-                value: TimeFormat.duration(report.dailyAverage),
+                label: context.strings.reportDailyAverage,
+                value: context.strings.duration(report.dailyAverage),
               ),
             ),
             const SizedBox(width: AppSpacing.sm + 4),
             Expanded(
               child: StatCard(
-                label: 'Oyunda doğru',
-                value: success == null ? '—' : '%${(success * 100).round()}',
+                label: context.strings.reportGameCorrect,
+                value: success == null
+                    ? '—'
+                    : context.strings.percent((success * 100).round()),
               ),
             ),
           ],
         ),
-        const SectionHeader('Günlük kullanım'),
+        SectionHeader(context.strings.reportDailyUse),
         AppCard(child: WeeklyUsageChart(daily: report.daily)),
         if (report.timeline.isNotEmpty) ...[
           SectionHeader(context.strings.reportTimeline),
@@ -119,9 +123,9 @@ class _ReportBody extends StatelessWidget {
         ],
         SectionHeader(context.strings.reportGames),
         ReportGames(games: report.games),
-        const SectionHeader('Bölümlere göre'),
+        SectionHeader(context.strings.reportBySection),
         if (report.byActivity.isEmpty)
-          Text('Bu hafta bölüm kullanımı yok.', style: text.bodyMedium)
+          Text(context.strings.reportNoSections, style: text.bodyMedium)
         else
           AppCard(
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
@@ -134,20 +138,20 @@ class _ReportBody extends StatelessWidget {
               ],
             ),
           ),
-        const SectionHeader('Duygu günlüğü'),
+        SectionHeader(context.strings.reportMoods),
         if (report.recentEmotions.isEmpty)
-          Text(
-            'Bu hafta duygu seçilmedi. Çocuğunuz ana ekranda '
-            '"Bugün nasıl hissediyorsun?" sorusuna cevap verince burada görünür.',
-            style: text.bodyMedium,
-          )
+          Text(context.strings.reportNoMoods, style: text.bodyMedium)
         else ...[
           Wrap(
             spacing: AppSpacing.sm,
             runSpacing: AppSpacing.sm,
             children: [
               for (final e in report.emotionCounts.entries)
-                Chip(label: Text('${e.key.emoji} ${e.key.label} × ${e.value}')),
+                Chip(
+                  label: Text(
+                    '${e.key.emoji} ${e.key.label(context.strings)} × ${e.value}',
+                  ),
+                ),
             ],
           ),
           const SizedBox(height: AppSpacing.md),
@@ -161,9 +165,9 @@ class _ReportBody extends StatelessWidget {
                       e.emotion.emoji,
                       style: const TextStyle(fontSize: 26),
                     ),
-                    title: Text(e.emotion.label),
+                    title: Text(e.emotion.label(context.strings)),
                     trailing: Text(
-                      '${TimeFormat.day(e.at)} ${TimeFormat.hourMinute(e.at)}',
+                      '${context.strings.day(e.at)} ${TimeFormat.hourMinute(e.at)}',
                       style: text.bodyMedium,
                     ),
                   ),
@@ -187,14 +191,17 @@ class _ActivityRow extends StatelessWidget {
     final rate = totals.successRate;
     return ListTile(
       leading: Text(activity.emoji, style: const TextStyle(fontSize: 28)),
-      title: Text(activity.label),
+      title: Text(activity.label(context.strings)),
       subtitle: Text(
-        '${totals.sessions} oturum · ${TimeFormat.precise(totals.time)}',
+        context.strings.reportSessions(
+          totals.sessions,
+          context.strings.precise(totals.time),
+        ),
       ),
       trailing: rate == null
           ? null
           : StatusPill(
-              label: '%${(rate * 100).round()} doğru',
+              label: context.strings.reportRate((rate * 100).round()),
               color: AppColors.success,
               background: AppColors.successSoft,
             ),

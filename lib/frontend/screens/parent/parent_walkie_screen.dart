@@ -7,8 +7,10 @@ import 'package:otizm_destek/backend/state/data_providers.dart';
 
 import 'package:otizm_destek/frontend/theme/app_colors.dart';
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
+import 'package:otizm_destek/frontend/utils/strings.dart';
 import 'package:otizm_destek/frontend/widgets/live_walkie.dart';
 import 'package:otizm_destek/frontend/widgets/widgets.dart';
+import 'package:otizm_destek/l10n/app_strings.dart';
 
 import 'widgets/parent_tab_header.dart';
 
@@ -24,7 +26,7 @@ class ParentWalkieScreen extends ConsumerWidget {
     final child = ref.watch(selectedChildProvider);
 
     if (child == null) {
-      return const SafeArea(
+      return SafeArea(
         child: Column(
           children: [
             Padding(
@@ -34,12 +36,12 @@ class ParentWalkieScreen extends ConsumerWidget {
                 AppSpacing.lg,
                 0,
               ),
-              child: ParentTabHeader('Telsiz'),
+              child: ParentTabHeader(context.strings.walkie),
             ),
             Expanded(
               child: EmptyState(
                 emoji: '📻',
-                message: 'Önce bir çocuk ekleyin.',
+                message: context.strings.addChildFirst,
               ),
             ),
           ],
@@ -62,12 +64,14 @@ class ParentWalkieScreen extends ConsumerWidget {
           activeColor: const Color(0xFFD9488F),
           labelStyle: Theme.of(context).textTheme.bodyLarge,
           labels: WalkieLabels(
-            waiting: '${child.name} telsizi açınca konuşabilirsiniz',
-            peerTalking: '${child.name} konuşuyor…',
-            talking: 'Konuşuyorsunuz… bırakınca biter',
-            noMicrophone:
-                'Mikrofon izni yok · yalnızca dinleyebilirsiniz '
-                '(Ayarlar → Otizm Destek → Mikrofon)',
+            idle: context.strings.holdToTalk,
+            joining: context.strings.walkieOpeningNow,
+            connecting: context.strings.connectingNow,
+            unavailable: context.strings.connectionNone,
+            waiting: context.strings.walkieParentWaiting(child.name),
+            peerTalking: context.strings.walkiePeerTalkingNow(child.name),
+            talking: context.strings.walkieParentTalking,
+            noMicrophone: context.strings.walkieParentNoMic,
           ),
         ),
       ),
@@ -89,7 +93,7 @@ class _ParentWalkieView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final (title, detail) = _describe();
+    final (title, detail) = _describe(context.strings);
 
     return SafeArea(
       child: Column(
@@ -102,7 +106,7 @@ class _ParentWalkieView extends StatelessWidget {
               AppSpacing.sm,
             ),
             child: ParentTabHeader(
-              'Telsiz',
+              context.strings.walkie,
               subtitle: child.name,
               trailing: _ChannelPill(state),
             ),
@@ -129,8 +133,7 @@ class _ParentWalkieView extends StatelessWidget {
                     if (!AppConfig.usesFirebase) ...[
                       const SizedBox(height: AppSpacing.md),
                       Text(
-                        'Demo modu: canlı ses için iki telefon ve Firebase '
-                        'bağlantısı gerekir.',
+                        context.strings.walkieDemo,
                         style: text.bodySmall?.copyWith(
                           color: AppColors.textSecondary,
                         ),
@@ -159,31 +162,30 @@ class _ParentWalkieView extends StatelessWidget {
     );
   }
 
-  (String, String) _describe() {
+  (String, String) _describe(AppStrings strings) {
     final name = child.name;
     if (state.talking) {
-      return ('Sizi duyuyor', 'Sesiniz $name\'in telefonundan anında çıkıyor.');
+      return (strings.walkieHearsYou, strings.walkieHearsYouHint(name));
     }
     if (state.peerTalking) {
-      return ('$name konuşuyor', 'Dinleyin; bitince siz konuşabilirsiniz.');
+      return (strings.walkiePeerTalks(name), strings.walkiePeerTalksHint);
     }
     return switch (state.status) {
-      WalkieStatus.joining ||
-      WalkieStatus.connecting => ('Bağlanıyor…', 'Ses bağlantısı kuruluyor.'),
+      WalkieStatus.joining || WalkieStatus.connecting => (
+        strings.connectingNow,
+        strings.walkieConnectingHint,
+      ),
       WalkieStatus.waitingForPeer => (
-        '$name henüz telsizde değil',
-        '$name\'in ekranında "Ailen telsizde" yazısı çıktı. Telsizi açınca '
-            'ikiniz de anında konuşabilirsiniz.',
+        strings.walkieNotYet(name),
+        strings.walkieNotYetHint(name),
       ),
       WalkieStatus.connected => (
-        'Kanal açık',
-        'Düğmeye basılı tutup konuşun; $name sizi anında duyar. '
-            'Bırakınca $name cevap verebilir.',
+        strings.walkieChannelOpen,
+        strings.walkieChannelHint(name),
       ),
       WalkieStatus.unavailable => (
-        'Ses bağlantısı kurulamadı',
-        'İki telefonun da internete bağlı olduğunu kontrol edin. Telsiz '
-            'denemeyi sürdürüyor.',
+        strings.walkieFailed,
+        strings.walkieFailedHint,
       ),
     };
   }
@@ -199,10 +201,10 @@ class _ChannelPill extends StatelessWidget {
     final connected = state.status == WalkieStatus.connected;
     return StatusPill(
       label: switch (state.status) {
-        WalkieStatus.connected => 'Bağlı',
-        WalkieStatus.waitingForPeer => 'Bekleniyor',
-        WalkieStatus.unavailable => 'Bağlanamadı',
-        _ => 'Bağlanıyor',
+        WalkieStatus.connected => context.strings.statusConnected,
+        WalkieStatus.waitingForPeer => context.strings.statusWaiting,
+        WalkieStatus.unavailable => context.strings.statusFailed,
+        _ => context.strings.connecting,
       },
       color: connected ? AppColors.success : AppColors.textSecondary,
       background: connected ? AppColors.successSoft : AppColors.surfaceMuted,

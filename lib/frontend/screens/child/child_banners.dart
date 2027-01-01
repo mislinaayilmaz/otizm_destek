@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:otizm_destek/backend/local/language.dart';
 import 'package:otizm_destek/backend/logic/help_call_policy.dart';
 import 'package:otizm_destek/backend/models/models.dart';
 import 'package:otizm_destek/backend/state/data_providers.dart';
@@ -12,6 +13,7 @@ import 'package:otizm_destek/backend/state/pairing_controller.dart';
 import 'package:otizm_destek/frontend/routes.dart';
 import 'package:otizm_destek/frontend/theme/app_colors.dart';
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
+import 'package:otizm_destek/frontend/utils/strings.dart';
 
 /// Çocuk ekranlarının üstündeki aile haberleri: "Ailen geliyor" ve
 /// "Ailen telsizde". Aynı anda tek şerit görünür ve ekranı aşağı iter;
@@ -75,7 +77,7 @@ class _ChildBannersState extends ConsumerState<ChildBanners> {
     if (_onWalkie || _onCalm) return;
     ref
         .read(guideSpeechProvider)
-        .speak('Ailen geliyor! Haberini gördüler ve yanına geliyorlar.');
+        .speak(ref.read(stringsProvider).familyComingSpoken);
   }
 
   Widget? _banner(BuildContext context) {
@@ -92,16 +94,16 @@ class _ChildBannersState extends ConsumerState<ChildBanners> {
       return _Banner(
         emoji: '📻',
         text: coming
-            ? 'Ailen geliyor · Konuşmak için dokun'
-            : 'Ailen telsizde · Konuşmak için dokun',
+            ? context.strings.bannerComingTalk
+            : context.strings.bannerWalkieTalk,
         color: AppColors.rose,
         onTap: () => context.go(Routes.childActivity(ActivityType.walkie)),
       );
     }
     if (coming) {
-      return const _Banner(
+      return _Banner(
         emoji: '💛',
-        text: 'Ailen geliyor',
+        text: context.strings.familyComing,
         color: AppColors.mint,
       );
     }

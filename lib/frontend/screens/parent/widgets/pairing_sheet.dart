@@ -9,6 +9,7 @@ import 'package:otizm_destek/backend/state/data_providers.dart';
 
 import 'package:otizm_destek/frontend/theme/app_colors.dart';
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
+import 'package:otizm_destek/frontend/utils/strings.dart';
 import 'package:otizm_destek/frontend/utils/time_format.dart';
 import 'package:otizm_destek/frontend/widgets/widgets.dart';
 
@@ -85,9 +86,7 @@ class _PairingSheetState extends ConsumerState<_PairingSheet> {
       _watchExpiry();
     } on Exception {
       if (!mounted) return;
-      setState(
-        () => _error = 'Kod alınamadı. İnternet bağlantınızı kontrol edin.',
-      );
+      setState(() => _error = context.strings.codeFailed);
     }
   }
 
@@ -107,11 +106,9 @@ class _PairingSheetState extends ConsumerState<_PairingSheet> {
     final name = widget.child.name;
     final confirmed = await showConfirmDialog(
       context,
-      title: 'Telefon kaldırılsın mı?',
-      message:
-          'Bu telefon $name profilinden çıkar ve artık yardım çağrısı '
-          'gönderemez. Yeniden bağlamak için yeni kod gerekir.',
-      confirmLabel: 'Kaldır',
+      title: context.strings.removePhoneAsk,
+      message: context.strings.removePhoneDetail(name),
+      confirmLabel: context.strings.remove,
       destructive: true,
     );
     if (!confirmed || !mounted) return;
@@ -122,10 +119,7 @@ class _PairingSheetState extends ConsumerState<_PairingSheet> {
           .timeout(_patience);
     } on Exception {
       if (!mounted) return;
-      setState(
-        () => _error =
-            'Telefon henüz kaldırılamadı. İnternet bağlantınızı kontrol edin.',
-      );
+      setState(() => _error = context.strings.removePhoneFailed);
     }
   }
 
@@ -146,7 +140,7 @@ class _PairingSheetState extends ConsumerState<_PairingSheet> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              '${widget.child.name} · Telefon bağla',
+              context.strings.connectPhoneFor(widget.child.name),
               style: text.titleLarge,
             ),
             const SizedBox(height: AppSpacing.md),
@@ -159,11 +153,15 @@ class _PairingSheetState extends ConsumerState<_PairingSheet> {
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.smartphone_rounded),
-                  title: const Text('Bağlı telefon'),
-                  subtitle: Text('${TimeFormat.day(phone.pairedAt)} bağlandı'),
+                  title: Text(context.strings.connectedPhone),
+                  subtitle: Text(
+                    context.strings.connectedOn(
+                      context.strings.day(phone.pairedAt),
+                    ),
+                  ),
                   trailing: TextButton(
                     onPressed: () => _remove(phone),
-                    child: const Text('Kaldır'),
+                    child: Text(context.strings.remove),
                   ),
                 ),
             ],
@@ -182,34 +180,37 @@ class _PairingSheetState extends ConsumerState<_PairingSheet> {
           color: AppColors.success,
         ),
         const SizedBox(height: AppSpacing.sm),
-        Text('Telefon bağlandı', style: text.titleMedium),
+        Text(context.strings.phoneConnected, style: text.titleMedium),
         const SizedBox(height: AppSpacing.xs),
         Text(
-          'Kuruluma çocuğun telefonunda devam edin.',
+          context.strings.phoneConnectedHint,
           textAlign: TextAlign.center,
           style: text.bodyMedium,
         ),
         const SizedBox(height: AppSpacing.md),
         PrimaryButton(
-          label: 'Tamam',
+          label: context.strings.ok,
           onPressed: () => Navigator.of(context).pop(),
         ),
       ];
     }
     if (_error != null && _code == null) {
       return [
-        OutlinedButton(onPressed: _newCode, child: const Text('Tekrar dene')),
+        OutlinedButton(
+          onPressed: _newCode,
+          child: Text(context.strings.tryAgain),
+        ),
       ];
     }
     if (_expired) {
       return [
         Text(
-          'Kodun süresi doldu.',
+          context.strings.codeExpiredShort,
           textAlign: TextAlign.center,
           style: text.bodyMedium,
         ),
         const SizedBox(height: AppSpacing.md),
-        PrimaryButton(label: 'Yeni kod al', onPressed: _newCode),
+        PrimaryButton(label: context.strings.newCode, onPressed: _newCode),
       ];
     }
     final code = _code;
@@ -223,8 +224,7 @@ class _PairingSheetState extends ConsumerState<_PairingSheet> {
     }
     return [
       Text(
-        'Çocuğun telefonunda uygulamayı açıp Çocuk\'u seçin ve bu kodu girin. '
-        'Sonra bağlantıyı buradan onaylayın.',
+        context.strings.pairingSteps,
         textAlign: TextAlign.center,
         style: text.bodyMedium,
       ),
@@ -233,7 +233,7 @@ class _PairingSheetState extends ConsumerState<_PairingSheet> {
       const SizedBox(height: AppSpacing.xs),
       CopyButton(text: code.code),
       Text(
-        'Kod 10 dakika geçerli ve tek kullanımlıktır.',
+        context.strings.pairingCodeNote,
         textAlign: TextAlign.center,
         style: text.bodyMedium,
       ),

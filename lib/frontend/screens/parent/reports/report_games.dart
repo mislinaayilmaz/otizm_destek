@@ -65,7 +65,7 @@ class _GameRow extends StatelessWidget {
     return ListTile(
       isThreeLine: true,
       leading: Text(kind.emoji, style: const TextStyle(fontSize: 28)),
-      title: Text(kind.title),
+      title: Text(kind.title(context.strings)),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -74,7 +74,7 @@ class _GameRow extends StatelessWidget {
               strings.reportPlays(totals.plays),
               if (totals.completed > 0)
                 strings.reportCompleted(totals.completed),
-              TimeFormat.precise(totals.time),
+              context.strings.precise(totals.time),
             ].join(' · '),
           ),
           Text(

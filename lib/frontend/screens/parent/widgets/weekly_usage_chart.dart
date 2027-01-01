@@ -4,6 +4,7 @@ import 'package:otizm_destek/backend/logic/report_summary.dart';
 
 import 'package:otizm_destek/frontend/theme/app_colors.dart';
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
+import 'package:otizm_destek/frontend/utils/strings.dart';
 import 'package:otizm_destek/frontend/utils/time_format.dart';
 
 /// Son 7 günün günlük kullanımı: tek seri, tek renk çubuk grafik.
@@ -23,7 +24,6 @@ class WeeklyUsageChart extends StatefulWidget {
 class _WeeklyUsageChartState extends State<WeeklyUsageChart> {
   static const _plotHeight = 140.0;
   static const _barWidth = 24.0;
-  static const _weekdays = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
 
   late int _selected = widget.daily.length - 1;
 
@@ -40,7 +40,7 @@ class _WeeklyUsageChartState extends State<WeeklyUsageChart> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '${_dayName(selected.day)} · ${TimeFormat.duration(selected.time)}',
+          '${_dayName(selected.day)} · ${context.strings.duration(selected.time)}',
           style: text.titleMedium,
         ),
         const SizedBox(height: AppSpacing.md),
@@ -60,7 +60,7 @@ class _WeeklyUsageChartState extends State<WeeklyUsageChart> {
                     ),
                     const SizedBox(width: AppSpacing.xs),
                     Text(
-                      '$ceiling dk',
+                      context.strings.minutesShort(ceiling),
                       style: text.bodySmall?.copyWith(
                         color: AppColors.textSecondary,
                       ),
@@ -100,7 +100,7 @@ class _WeeklyUsageChartState extends State<WeeklyUsageChart> {
     return Semantics(
       button: true,
       selected: isSelected,
-      label: '${_dayName(day.day)}: ${TimeFormat.duration(day.time)}',
+      label: '${_dayName(day.day)}: ${context.strings.duration(day.time)}',
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () => setState(() => _selected = index),
@@ -129,7 +129,7 @@ class _WeeklyUsageChartState extends State<WeeklyUsageChart> {
             ),
             const SizedBox(height: AppSpacing.xs),
             Text(
-              _weekdays[day.day.weekday - 1],
+              context.strings.weekdayNames.split(' ')[day.day.weekday - 1],
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
@@ -145,9 +145,9 @@ class _WeeklyUsageChartState extends State<WeeklyUsageChart> {
   }
 
   String _dayName(DateTime day) {
-    final label = TimeFormat.day(day);
-    return label == 'Bugün' || label == 'Dün'
+    final label = context.strings.day(day);
+    return label == context.strings.today || label == context.strings.yesterday
         ? label
-        : '${_weekdays[day.weekday - 1]}, $label';
+        : '${context.strings.weekdayNames.split(' ')[day.weekday - 1]}, $label';
   }
 }

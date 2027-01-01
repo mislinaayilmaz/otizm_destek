@@ -205,7 +205,7 @@ class _DirectionsScreenState extends ConsumerState<DirectionsScreen>
                     Text(
                       strings.routeChildSeen(
                         child.name,
-                        TimeFormat.ago(status!.locationUpdatedAt!),
+                        context.strings.ago(status!.locationUpdatedAt!),
                       ),
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
@@ -272,10 +272,10 @@ class _DirectionsScreenState extends ConsumerState<DirectionsScreen>
       };
     }
     return [
-      Text(TimeFormat.duration(route.duration), style: text.headlineSmall),
+      Text(context.strings.duration(route.duration), style: text.headlineSmall),
       Text(
         strings.routeSummary(
-          distanceText(context, route.distanceM),
+          distanceText(context.strings, route.distanceM),
           TimeFormat.hourMinute(DateTime.now().add(route.duration)),
         ),
         style: text.bodyMedium,
@@ -288,7 +288,7 @@ class _DirectionsScreenState extends ConsumerState<DirectionsScreen>
           trailing: step.distanceM < 1
               ? null
               : Text(
-                  distanceText(context, step.distanceM),
+                  distanceText(context.strings, step.distanceM),
                   style: text.bodyMedium,
                 ),
         ),

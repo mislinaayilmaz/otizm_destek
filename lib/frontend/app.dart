@@ -15,7 +15,7 @@ class OtizmDestekApp extends ConsumerWidget {
     final router = ref.watch(routerProvider);
 
     return MaterialApp.router(
-      title: 'Otizm Destek',
+      title: 'Autism Support',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.parent(),
       locale: Locale(ref.watch(languageProvider).code),

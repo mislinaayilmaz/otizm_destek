@@ -6,12 +6,17 @@ import 'package:otizm_destek/backend/logic/companion_brain.dart';
 import 'package:otizm_destek/backend/models/companion_action.dart';
 import 'package:otizm_destek/backend/models/emotion.dart';
 
+import '../../support/texts.dart';
+
 void main() {
   CompanionBrain brain() =>
-      CompanionBrain(childName: 'Deniz', random: Random(1));
+      CompanionBrain(childName: 'Deniz', strings: turkish, random: Random(1));
 
   test('Türkçe büyük harf ve noktalama normalize edilir', () {
-    expect(ChildWords.normalize('İYİYİM!  Işık çok.'), 'iyiyim ışık çok');
+    expect(
+      ChildWords.of('tr').normalize('İYİYİM!  Işık çok.'),
+      'iyiyim ışık çok',
+    );
   });
 
   test('her duygu için selamlama o duyguya uygun ve adını içerir', () {
@@ -36,7 +41,7 @@ void main() {
 
   test('hazır cevap kartlarının hepsi anlaşılır', () {
     final b = brain();
-    for (final quick in CompanionBrain.quickReplies) {
+    for (final quick in CompanionBrain.quickReplies(turkish)) {
       final reply = b.respond(quick.text);
       expect(
         reply.text,
@@ -76,6 +81,7 @@ void main() {
   test('kapalı bölümler ne önerilir ne de cümlede geçer', () {
     final b = CompanionBrain(
       childName: 'Deniz',
+      strings: turkish,
       random: Random(1),
       closed: {CompanionAction.games, CompanionAction.videos},
     );
@@ -101,6 +107,7 @@ void main() {
   test('Telsiz kapalıysa ihtiyaçlar Yardım\'a yönlendirilir', () {
     final b = CompanionBrain(
       childName: 'Deniz',
+      strings: turkish,
       closed: {CompanionAction.talkToParent},
     );
     final reply = b.respond('Tuvalete gitmem gerek');
@@ -134,7 +141,9 @@ void main() {
   });
 
   test('nefes egzersizi nefes alıp verme adımlarını içerir', () {
-    final phases = CompanionBrain.breathing.map((s) => s.phase).toSet();
+    final phases = CompanionBrain.breathing(turkish)
+        .map((s) => s.phase)
+        .toSet();
     expect(phases, containsAll(BreathPhase.values));
   });
 }

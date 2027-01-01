@@ -7,15 +7,17 @@ import 'package:otizm_destek/backend/models/verification.dart';
 import 'package:otizm_destek/backend/repositories/auth_repository.dart';
 import 'package:otizm_destek/backend/utils/app_exception.dart';
 import 'package:otizm_destek/backend/utils/id_generator.dart';
+import 'package:otizm_destek/l10n/app_strings.dart';
 
 import 'mock_database.dart';
 
 /// Demo hesap işlemleri. Doğrulama kodları gerçekten üretilir ve
 /// [onCodeSent] ile "SMS / e-posta gelmiş gibi" gösterilir.
 class MockAuthRepository implements AuthRepository {
-  MockAuthRepository(this._db, {this.onCodeSent});
+  MockAuthRepository(this._db, this._strings, {this.onCodeSent});
 
   final MockDatabase _db;
+  final AppStrings Function() _strings;
 
   /// Kodun "ulaştırılması" (demo: cihazda bildirim).
   final void Function(String destination, String code)? onCodeSent;
@@ -36,7 +38,7 @@ class MockAuthRepository implements AuthRepository {
   }) async {
     final normalized = email.trim().toLowerCase();
     if (_db.passwordsByEmail[normalized] != password) {
-      throw const AppException('E-posta veya şifre hatalı.');
+      throw AppException(_strings().signInWrong);
     }
     final user = _db.parents.values.firstWhere((p) => p.email == normalized);
     _setUser(user);
@@ -54,7 +56,7 @@ class MockAuthRepository implements AuthRepository {
   ) async {
     final user = _accountWithPhone(_verify(challenge, code));
     if (user == null) {
-      throw const AppException('Kod geçersiz. Yeni kod isteyin.');
+      throw AppException(_strings().codeInvalid);
     }
     _setUser(user);
     return user;
@@ -68,12 +70,12 @@ class MockAuthRepository implements AuthRepository {
   }) async {
     final normalized = email.trim().toLowerCase();
     if (!CredentialRules.isEmail(normalized)) {
-      throw const AppException('Geçerli bir e-posta adresi girin.');
+      throw AppException(_strings().emailInvalid);
     }
     if (_db.passwordsByEmail.containsKey(normalized)) {
-      throw const AppException('Bu e-posta ile zaten bir hesap var.');
+      throw AppException(_strings().emailInUse);
     }
-    final problem = CredentialRules.passwordProblem(password);
+    final problem = CredentialRules.passwordProblem(password, _strings());
     if (problem != null) throw AppException(problem);
     final user = ParentUser(
       id: IdGenerator.id('parent'),
@@ -98,7 +100,7 @@ class MockAuthRepository implements AuthRepository {
   @override
   Future<void> updateName(String name) async {
     final user = _requireUser();
-    if (name.trim().isEmpty) throw const AppException('Ad boş olamaz.');
+    if (name.trim().isEmpty) throw AppException(_strings().nameEmpty);
     _save(user.copyWith(name: name.trim()));
   }
 
@@ -111,10 +113,10 @@ class MockAuthRepository implements AuthRepository {
     _checkPassword(user, currentPassword);
     final normalized = newEmail.trim().toLowerCase();
     if (!CredentialRules.isEmail(normalized)) {
-      throw const AppException('Geçerli bir e-posta adresi girin.');
+      throw AppException(_strings().emailInvalid);
     }
     if (_db.passwordsByEmail.containsKey(normalized)) {
-      throw const AppException('Bu e-posta ile zaten bir hesap var.');
+      throw AppException(_strings().emailInUse);
     }
     _db.passwordsByEmail[normalized] = _db.passwordsByEmail.remove(user.email)!;
     _save(user.copyWith(email: normalized));
@@ -128,7 +130,7 @@ class MockAuthRepository implements AuthRepository {
   }) async {
     final user = _requireUser();
     _checkPassword(user, currentPassword);
-    final problem = CredentialRules.passwordProblem(newPassword);
+    final problem = CredentialRules.passwordProblem(newPassword, _strings());
     if (problem != null) throw AppException(problem);
     _db.passwordsByEmail[user.email] = newPassword;
   }
@@ -139,7 +141,7 @@ class MockAuthRepository implements AuthRepository {
     final normalized = _phone(phone);
     final owner = _accountWithPhone(normalized);
     if (owner != null && owner.id != user.id) {
-      throw const AppException('Bu numara başka bir hesaba bağlı.');
+      throw AppException(_strings().phoneInUse);
     }
     return _issue(CodeChannel.phone, normalized, deliver: true);
   }
@@ -163,7 +165,7 @@ class MockAuthRepository implements AuthRepository {
       CodeChannel.phone => _phone(destination),
     };
     if (channel == CodeChannel.email && !CredentialRules.isEmail(normalized)) {
-      throw const AppException('Geçerli bir e-posta adresi girin.');
+      throw AppException(_strings().emailInvalid);
     }
     final exists = switch (channel) {
       CodeChannel.email => _db.passwordsByEmail.containsKey(normalized),
@@ -180,7 +182,7 @@ class MockAuthRepository implements AuthRepository {
     String code,
     String newPassword,
   ) async {
-    final problem = CredentialRules.passwordProblem(newPassword);
+    final problem = CredentialRules.passwordProblem(newPassword, _strings());
     if (problem != null) throw AppException(problem);
     final destination = _verify(challenge, code);
     final email = switch (challenge.channel) {
@@ -188,7 +190,7 @@ class MockAuthRepository implements AuthRepository {
       CodeChannel.phone => _accountWithPhone(destination)?.email,
     };
     if (email == null || !_db.passwordsByEmail.containsKey(email)) {
-      throw const AppException('Kod geçersiz. Yeni kod isteyin.');
+      throw AppException(_strings().codeInvalid);
     }
     _db.passwordsByEmail[email] = newPassword;
   }
@@ -206,9 +208,7 @@ class MockAuthRepository implements AuthRepository {
       final wait = codes
           .resendAvailableAt(destination)
           .difference(DateTime.now());
-      throw AppException(
-        'Yeni kod için ${wait.inSeconds + 1} saniye bekleyin.',
-      );
+      throw AppException(_strings().codeWait(wait.inSeconds + 1));
     }
     if (deliver) {
       _db.sentCodes.add((destination: destination, code: issued.code));
@@ -227,16 +227,16 @@ class MockAuthRepository implements AuthRepository {
   String _verify(CodeChallenge challenge, String code) {
     final codes = _db.verificationCodes;
     final result = codes.check(challenge.id, code);
-    if (result != CodeCheck.ok) throw AppException(codeCheckMessage(result));
+    if (result != CodeCheck.ok) {
+      throw AppException(codeCheckMessage(result, _strings()));
+    }
     return codes.destinationOf(challenge.id)!;
   }
 
   String _phone(String input) {
     final normalized = CredentialRules.normalizeTrPhone(input);
     if (normalized == null) {
-      throw const AppException(
-        'Geçerli bir cep telefonu girin (ör. 0555 123 45 67).',
-      );
+      throw AppException(_strings().phoneInvalidExample);
     }
     return normalized;
   }
@@ -250,13 +250,13 @@ class MockAuthRepository implements AuthRepository {
 
   ParentUser _requireUser() {
     final user = _currentUser;
-    if (user == null) throw const AppException('Önce giriş yapın.');
+    if (user == null) throw AppException(_strings().signInFirst);
     return user;
   }
 
   void _checkPassword(ParentUser user, String password) {
     if (_db.passwordsByEmail[user.email] != password) {
-      throw const AppException('Mevcut şifre hatalı.');
+      throw AppException(_strings().currentPasswordWrong);
     }
   }
 

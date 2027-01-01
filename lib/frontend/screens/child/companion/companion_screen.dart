@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:otizm_destek/backend/local/language.dart';
 import 'package:otizm_destek/backend/logic/companion_brain.dart';
 import 'package:otizm_destek/backend/models/models.dart';
 import 'package:otizm_destek/backend/services/listening_service.dart';
@@ -13,6 +14,7 @@ import 'package:otizm_destek/frontend/routes.dart';
 import 'package:otizm_destek/frontend/screens/child/widgets/child_widgets.dart';
 import 'package:otizm_destek/frontend/theme/app_colors.dart';
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
+import 'package:otizm_destek/frontend/utils/strings.dart';
 
 enum _Phase { speaking, idle, listening, breathing }
 
@@ -79,6 +81,7 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen>
     final child = ref.read(currentChildProvider).value;
     final open = ref.read(childSettingsProvider).enabledActivities;
     _brain = CompanionBrain(
+      strings: ref.read(stringsProvider),
       childName: child?.name ?? '',
       closed: {
         for (final action in CompanionAction.values)
@@ -173,12 +176,13 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen>
 
   /// Bulut nefes alırken büyür, verirken küçülür; çocuk onu izler.
   Future<void> _breathe() async {
+    final strings = context.strings;
     await _ears.stop();
     setState(() {
       _phase = _Phase.breathing;
       _reply = null;
     });
-    for (final step in CompanionBrain.breathing) {
+    for (final step in CompanionBrain.breathing(strings)) {
       if (_disposed) return;
       setState(() {
         _breath = step.phase;
@@ -191,18 +195,15 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen>
     }
     if (_disposed) return;
     setState(() => _breath = null);
-    await _show(
-      const CompanionReply(
-        'Şimdi nasıl hissediyorsun? Bana söyleyebilir ya da bir resim seçebilirsin.',
-      ),
-    );
+    await _show(CompanionReply(strings.companionAskAgain));
   }
 
   @override
   Widget build(BuildContext context) {
     final busy = _phase == _Phase.breathing;
     final quickReplies =
-        _brain?.openQuickReplies ?? CompanionBrain.quickReplies;
+        _brain?.openQuickReplies ??
+        CompanionBrain.quickReplies(context.strings);
     final face = switch (_phase) {
       _Phase.breathing => BulutFace.calm,
       _Phase.listening => BulutFace.listening,
@@ -213,7 +214,7 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen>
       BreathPhase.exhale => 0.86,
       _ => 1.0,
     };
-    final breathStep = CompanionBrain.breathing
+    final breathStep = CompanionBrain.breathing(context.strings)
         .where((s) => s.phase == _breath)
         .firstOrNull;
 
@@ -221,7 +222,7 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen>
       ActivityType.companion,
       trailing: ChildRoundButton(
         icon: Icons.volume_up_rounded,
-        label: 'Tekrar dinle',
+        label: context.strings.calmReplay,
         onTap: _caption.isEmpty || busy ? null : () => _say(_caption),
       ),
       body: Padding(
@@ -272,7 +273,7 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen>
                       Padding(
                         padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                         child: Text(
-                          'Sen: $_childSaid',
+                          context.strings.calmHeard(_childSaid!),
                           style: const TextStyle(
                             fontSize: 16,
                             color: AppColors.childTextSoft,
@@ -281,7 +282,9 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen>
                       ),
                     _SpeechBubble(
                       text: _phase == _Phase.listening
-                          ? (_heard.isEmpty ? 'Seni dinliyorum…' : _heard)
+                          ? (_heard.isEmpty
+                                ? context.strings.companionListening
+                                : _heard)
                           : _caption,
                       listening: _phase == _Phase.listening,
                     ),
@@ -392,7 +395,7 @@ class _ActionPill extends StatelessWidget {
             vertical: AppSpacing.sm + 4,
           ),
           child: Text(
-            '${action.emoji}  ${action.label}',
+            '${action.emoji}  ${action.label(context.strings)}',
             style: const TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w700,
@@ -419,14 +422,16 @@ class _MicButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!available) {
-      return const Text(
-        'Resimlerden birini seçerek konuşabilirsin.',
+      return Text(
+        context.strings.companionPictures,
         style: TextStyle(fontSize: 16, color: AppColors.childTextSoft),
       );
     }
     return Semantics(
       button: true,
-      label: listening ? 'Dinlemeyi bitir' : 'Konuşmak için dokun',
+      label: listening
+          ? context.strings.companionStopListening
+          : context.strings.calmTapToTalk,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -449,7 +454,9 @@ class _MicButton extends StatelessWidget {
           const SizedBox(width: AppSpacing.md),
           Flexible(
             child: Text(
-              listening ? 'Bitirmek için dokun' : 'Konuşmak için dokun',
+              listening
+                  ? context.strings.companionTapToStop
+                  : context.strings.calmTapToTalk,
               style: const TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w700,

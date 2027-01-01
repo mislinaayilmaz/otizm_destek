@@ -7,6 +7,7 @@ import 'package:otizm_destek/backend/state/notification_access_controller.dart';
 
 import 'package:otizm_destek/frontend/theme/app_colors.dart';
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
+import 'package:otizm_destek/frontend/utils/strings.dart';
 import 'package:otizm_destek/frontend/widgets/widgets.dart';
 
 /// Yardım çağrısı bildirimlerinin izni.
@@ -51,12 +52,10 @@ class _NotificationReminderState extends ConsumerState<NotificationReminder>
     if (!mounted) return;
     final ok = await showConfirmDialog(
       context,
-      title: 'Yardım çağrısını kaçırmayın',
-      message:
-          'Çocuğunuz Yardım\'a basınca telefonunuza bildirim gelsin. Bunun '
-          'için bildirim izni gerekiyor.',
-      confirmLabel: 'İzin ver',
-      cancelLabel: 'Şimdi değil',
+      title: context.strings.notifyAskTitle,
+      message: context.strings.notifyAskDetail,
+      confirmLabel: context.strings.allow,
+      cancelLabel: context.strings.notNow,
     );
     if (ok && mounted) {
       await ref.read(notificationAccessProvider.notifier).request();
@@ -95,12 +94,8 @@ class _NotificationReminderState extends ConsumerState<NotificationReminder>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Bildirimler kapalı', style: text.titleMedium),
-                  Text(
-                    'Yardım çağrısını ancak uygulama açıkken görürsünüz. '
-                    'Açmak için dokunun.',
-                    style: text.bodyMedium,
-                  ),
+                  Text(context.strings.notifyOff, style: text.titleMedium),
+                  Text(context.strings.notifyOffHint, style: text.bodyMedium),
                 ],
               ),
             ),

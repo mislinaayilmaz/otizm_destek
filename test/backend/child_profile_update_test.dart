@@ -4,6 +4,8 @@ import 'package:otizm_destek/backend/firebase/firestore_child_repository.dart';
 import 'package:otizm_destek/backend/firebase/firestore_refs.dart';
 import 'package:otizm_destek/backend/models/models.dart';
 
+import '../support/texts.dart';
+
 void main() {
   test(
     'profil düzenlemesi ayarlara, yerlere ve ebeveynlere dokunmaz',
@@ -27,6 +29,7 @@ void main() {
       await FirestoreChildRepository(
         FirestoreRefs(db),
         () async => 'anne',
+        () => turkish,
       ).updateProfile(
         'c1',
         name: ' Deniz Su ',

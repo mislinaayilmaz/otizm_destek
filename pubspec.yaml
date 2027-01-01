@@ -86,8 +86,8 @@ flutter:
 
   # Eğitici videolar (tools/videos/generate_videos.py ile üretilir).
   assets:
-    - assets/videos/
-    - assets/videos/thumbs/
+    - assets/videos/en/
+    - assets/videos/tr/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

@@ -3,11 +3,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:otizm_destek/backend/local/language.dart';
 import 'package:otizm_destek/backend/logic/games/sequence_game.dart';
 
 import 'package:otizm_destek/frontend/screens/child/widgets/child_widgets.dart';
 import 'package:otizm_destek/frontend/theme/app_colors.dart';
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
+import 'package:otizm_destek/frontend/utils/strings.dart';
 
 import 'game_mixin.dart';
 import 'game_widgets.dart';
@@ -25,7 +27,10 @@ class _SequenceGameViewState extends ConsumerState<SequenceGameView>
     with GameHelpers {
   static const _rounds = 3;
 
-  late final SequenceGame _game = SequenceGame(difficulty: difficulty);
+  late final SequenceGame _game = SequenceGame(
+    difficulty: difficulty,
+    strings: ref.read(stringsProvider),
+  );
   late SequenceRound _round = _game.nextRound();
   int _roundNumber = 1;
   int _stars = 0;
@@ -33,7 +38,7 @@ class _SequenceGameViewState extends ConsumerState<SequenceGameView>
   bool _waiting = false;
   Timer? _next;
 
-  String get _instruction => '${_round.title}. Önce ne yapıyoruz?';
+  String get _instruction => context.strings.sequenceSpoken(_round.title);
 
   @override
   void initState() {
@@ -52,18 +57,18 @@ class _SequenceGameViewState extends ConsumerState<SequenceGameView>
     switch (_round.tap(step)) {
       case SequenceTapResult.wrong:
         tracker?.recordWrong(_round.mistake(step));
-        setState(() => _feedback = 'Tekrar deneyelim');
-        speak('Tekrar deneyelim');
+        setState(() => _feedback = context.strings.gameTryAgain);
+        speak(context.strings.gameTryAgain);
       case SequenceTapResult.correct:
         setState(() => _feedback = null);
         speak(step.label);
       case SequenceTapResult.completed:
         recordCorrect();
         if (_roundNumber == _rounds) tracker?.recordCompleted();
-        speak('${step.label}. Harika! Doğru sırayla yaptın.');
+        speak(context.strings.sequenceDone(step.label));
         setState(() {
           _stars++;
-          _feedback = 'Harika! 🌟';
+          _feedback = context.strings.gameGreatStar;
           _waiting = true;
         });
         _next = Timer(ChildUi.pauseAfterCorrect * 2, () {

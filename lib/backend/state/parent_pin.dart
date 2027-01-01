@@ -91,8 +91,7 @@ class ParentPin {
     final storage = _ref.read(localStorageProvider);
     final old = storage.oldParentPin;
     if (old != null) {
-      if (PinRules.problem(old) == null &&
-          await _secrets.read(_pinKey) == null) {
+      if (!PinRules.isEasy(old) && await _secrets.read(_pinKey) == null) {
         await _secrets.write(_pinKey, old);
       }
       await storage.removeOldParentPin();

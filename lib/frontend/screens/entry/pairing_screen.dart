@@ -47,14 +47,13 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
       _loading = true;
       _error = null;
     });
+    final strings = context.strings;
     final children = ref.read(childRepositoryProvider);
     try {
       final request = await children.requestPairing(_code.text);
       if (!mounted) return;
       if (request == null) {
-        _backToCode(
-          'Kod yanlış veya süresi dolmuş. Ebeveyn telefonundan yeni kod alın.',
-        );
+        _backToCode(strings.pairingWrongCode);
         return;
       }
       setState(() => _request = request);
@@ -62,9 +61,7 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
           .watchPairing(request.childId)
           .listen(
             (state) => _onAnswer(request.childId, state),
-            onError: (_) => _backToCode(
-              'Bağlantı kurulamadı. İnterneti kontrol edip tekrar deneyin.',
-            ),
+            onError: (_) => _backToCode(strings.connectionFailed),
           );
     } on AppException catch (e) {
       if (mounted) _backToCode(e.message);
@@ -80,9 +77,7 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
         // Router çocuk kurulumuna geçer.
         ref.read(pairedChildIdProvider.notifier).completePairing(childId);
       case PairingState.removed:
-        _backToCode(
-          'Bağlantı onaylanmadı. Yeni kodla tekrar deneyebilirsiniz.',
-        );
+        _backToCode(context.strings.pairingRejected);
     }
   }
 
@@ -110,7 +105,7 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
     final request = _request;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Cihazı Eşleştir'),
+        title: Text(context.strings.pairingTitle),
         leading: BackButton(
           onPressed: () => request == null
               ? ref
@@ -127,10 +122,7 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
   }
 
   List<Widget> _codeForm() => [
-    const Text(
-      'Ebeveyn telefonunun ana sayfasında "Cihaz eşleştir"e dokunun ve '
-      'çıkan ${AppConfig.pairingCodeLength} haneli kodu buraya girin.',
-    ),
+    Text(context.strings.pairingIntro(AppConfig.pairingCodeLength)),
     const SizedBox(height: AppSpacing.lg),
     TextField(
       controller: _code,
@@ -149,7 +141,7 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
     ),
     const SizedBox(height: AppSpacing.lg),
     PrimaryButton(
-      label: 'Eşleştir',
+      label: context.strings.pairingButton,
       loading: _loading,
       onPressed: _isComplete ? _submit : null,
     ),
@@ -161,8 +153,8 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
     ),
     if (!AppConfig.usesFirebase) ...[
       const SizedBox(height: AppSpacing.lg),
-      const Text(
-        'Demo kodu: ${MockDatabase.demoPairingCode}',
+      Text(
+        context.strings.pairingDemoCode(MockDatabase.demoPairingCode),
         textAlign: TextAlign.center,
       ),
     ],
@@ -174,13 +166,13 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
     final text = Theme.of(context).textTheme;
     return [
       Text(
-        'Onay bekleniyor',
+        context.strings.pairingWaiting,
         textAlign: TextAlign.center,
         style: text.titleLarge,
       ),
       const SizedBox(height: AppSpacing.sm),
       Text(
-        'Ebeveyn telefonunda da bu sayı çıkacak. Aynıysa oradan onaylayın.',
+        context.strings.pairingCompare,
         textAlign: TextAlign.center,
         style: text.bodyMedium,
       ),
@@ -189,7 +181,7 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
       const SizedBox(height: AppSpacing.lg),
       OutlinedButton(
         onPressed: () => _cancel(request),
-        child: const Text('Vazgeç'),
+        child: Text(context.strings.cancel),
       ),
     ];
   }

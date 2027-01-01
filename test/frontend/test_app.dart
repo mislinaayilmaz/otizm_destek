@@ -15,9 +15,11 @@ import 'package:otizm_destek/backend/services/secret_store.dart';
 import 'package:otizm_destek/backend/services/speech_service.dart';
 import 'package:otizm_destek/backend/services/voice_audio_service.dart';
 import 'package:otizm_destek/frontend/app.dart';
+import 'package:otizm_destek/l10n/app_strings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/fake_services.dart';
+import '../support/texts.dart';
 
 /// Testlerde ebeveynin önceden belirlediği PIN.
 const testPin = '2580';
@@ -72,7 +74,8 @@ Future<(ProviderContainer, TestDevice)> pumpApp(
   bool phoneSize = true,
   List<Override> overrides = const [],
 }) async {
-  SharedPreferences.setMockInitialValues(prefs);
+  // Testler Türkçe metinlerle yazılmıştır; İngilizcesi english_test.dart'ta.
+  SharedPreferences.setMockInitialValues({'language': 'tr', ...prefs});
   final storage = LocalStorage(await SharedPreferences.getInstance());
   final fakes = device ?? TestDevice();
   final container = ProviderContainer(
@@ -130,13 +133,17 @@ Future<void> choose(WidgetTester tester, String who) async {
 }
 
 /// Demo ebeveyn hesabıyla giriş yapar (kilit ekranına kadar).
-Future<void> signInAsDemoParent(WidgetTester tester) async {
-  if (find.text('Kim kullanacak?').evaluate().isNotEmpty) {
-    await choose(tester, 'Ebeveyn');
+Future<void> signInAsDemoParent(
+  WidgetTester tester, {
+  AppStrings? strings,
+}) async {
+  final texts = strings ?? turkish;
+  if (find.text(texts.whoWillUse).evaluate().isNotEmpty) {
+    await choose(tester, texts.parent);
   }
   await tester.enterText(find.byType(TextField).at(0), 'demo@otizm.app');
   await tester.enterText(find.byType(TextField).at(1), '123456');
-  await tester.tap(find.text('Giriş yap'));
+  await tester.tap(find.text(texts.signIn));
   await tester.pumpAndSettle();
 }
 

@@ -96,6 +96,22 @@
   "reportGames": "Oyunlar tek tek",
   "reportNoGames": "Bu hafta kaydedilen oyun yok.",
   "reportTimeline": "Ne zaman ne yaptı?",
+  "alertTapHint": "{time} · Dokunun",
+  "@alertTapHint": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "percent": "%{value}",
+  "@percent": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
   "reportPlays": "{count} kez oynadı",
   "@reportPlays": {
     "placeholders": {
@@ -195,7 +211,7 @@
       }
     }
   },
-  "routeNoAccess": "Yol tarifi için konumunuz gerekiyor. iPhone Ayarları'nda Otizm Destek → Konum bölümünden \"Uygulamayı Kullanırken\"i seçin.",
+  "routeNoAccess": "Yol tarifi için konumunuz gerekiyor. iPhone Ayarları'nda Autism Support → Konum bölümünden \"Uygulamayı Kullanırken\"i seçin.",
   "routeFailed": "Yol tarifi alınamadı. İnterneti kontrol edip tekrar deneyin.",
   "routeNear": "{name} yakınınızda görünüyor.",
   "@routeNear": {
@@ -430,5 +446,987 @@
   "leaveConfirm": "Kaydetmeden çık",
   "leaveStay": "Düzenlemeye dön",
   "mobilePhone": "Cep telefonu",
-  "copyAddress": "Adresi kopyala"
+  "copyAddress": "Adresi kopyala",
+  "sectionCompanion": "Konuşalım",
+  "sectionGames": "Oyunlar",
+  "sectionVideos": "Videolar",
+  "sectionSchedule": "Günüm",
+  "sectionCards": "Kartlar",
+  "sectionCalm": "Sakinleş",
+  "moodHappy": "Mutlu",
+  "moodCalm": "Sakin",
+  "moodSad": "Üzgün",
+  "moodAngry": "Kızgın",
+  "moodScared": "Korkmuş",
+  "moodTired": "Yorgun",
+  "actionGames": "Oyun oynayalım",
+  "actionVideos": "Video izleyelim",
+  "actionTalkToFamily": "Ailemle konuşayım",
+  "actionHelp": "Yardım iste",
+  "gameMatch": "Aynısını Bul",
+  "gameMatchHint": "Aynı resmi bul",
+  "gameMatchSkill": "Görsel dikkat",
+  "gameMatchAsk": "Aynısını bul",
+  "gameColors": "Renkler",
+  "gameColorsHint": "Rengi eşleştir",
+  "gameColorsSkill": "Renk tanıma",
+  "gameColorsAsk": "{color} olanı bul",
+  "@gameColorsAsk": {
+    "placeholders": {
+      "color": {}
+    }
+  },
+  "gameEmotions": "Duygular",
+  "gameEmotionsHint": "Duyguyu bul",
+  "gameEmotionsSkill": "Duygu tanıma",
+  "gameEmotionsAsk": "{mood} olan yüzü bul",
+  "@gameEmotionsAsk": {
+    "placeholders": {
+      "mood": {}
+    }
+  },
+  "gameCounting": "Sayalım",
+  "gameCountingHint": "Kaç tane olduğunu say",
+  "gameCountingSkill": "Sayma",
+  "gameSequence": "Sırala",
+  "gameSequenceHint": "Adımları sırayla diz",
+  "gameSequenceSkill": "Sıralama ve rutin",
+  "gameSequenceStep": "{title}: {step}. adım",
+  "@gameSequenceStep": {
+    "placeholders": {
+      "title": {},
+      "step": {}
+    }
+  },
+  "gameMemory": "Hafıza",
+  "gameMemoryHint": "Eş kartları bul",
+  "gameMemorySkill": "Görsel hafıza",
+  "colorRed": "Kırmızı",
+  "colorBlue": "Mavi",
+  "colorGreen": "Yeşil",
+  "colorYellow": "Sarı",
+  "colorOrange": "Turuncu",
+  "colorPurple": "Mor",
+  "countApples": "Kaç tane elma var?",
+  "countStars": "Kaç tane yıldız var?",
+  "countFish": "Kaç tane balık var?",
+  "countBalloons": "Kaç tane balon var?",
+  "countFlowers": "Kaç tane çiçek var?",
+  "countCars": "Kaç tane araba var?",
+  "routineHands": "Ellerimizi yıkayalım",
+  "stepWet": "Islat",
+  "stepSoap": "Sabunla",
+  "stepRub": "Ov",
+  "stepRinse": "Durula",
+  "stepDry": "Kurula",
+  "routineTeeth": "Dişlerimizi fırçalayalım",
+  "stepTakeBrush": "Fırçayı al",
+  "stepPaste": "Macun sür",
+  "stepBrush": "Fırçala",
+  "stepRinseMouth": "Çalkala",
+  "routineDress": "Giyinelim",
+  "stepShirt": "Tişört",
+  "stepTrousers": "Pantolon",
+  "stepSocks": "Çorap",
+  "stepShoes": "Ayakkabı",
+  "routineSleep": "Uyku zamanı",
+  "stepBath": "Banyo",
+  "stepPyjamas": "Pijama",
+  "stepStory": "Masal",
+  "stepSleep": "Uyku",
+  "cardMe": "Ben",
+  "cardWant": "İstiyorum",
+  "cardDontWant": "İstemiyorum",
+  "cardWater": "Su",
+  "cardFood": "Yemek",
+  "cardToilet": "Tuvalet",
+  "cardPlay": "Oyun",
+  "cardBreak": "Mola",
+  "cardYes": "Evet",
+  "cardNo": "Hayır",
+  "cardMum": "Anne",
+  "cardDad": "Baba",
+  "cardHurts": "Acıyor",
+  "cardGoHome": "Eve gitmek",
+  "videoHands": "Ellerimizi Yıkayalım",
+  "videoTeeth": "Dişlerimizi Fırçalayalım",
+  "videoFeelings": "Duygularımızı Tanıyalım",
+  "videoBreathing": "Birlikte Nefes Alalım",
+  "videoHello": "Merhaba Demek",
+  "skillSelfCare": "Öz bakım",
+  "skillCalming": "Sakinleşme",
+  "skillSocial": "Sosyal beceri",
+  "timeJustNow": "az önce",
+  "timeMinutesAgo": "{minutes} dk önce",
+  "@timeMinutesAgo": {
+    "placeholders": {
+      "minutes": {}
+    }
+  },
+  "timeHoursAgo": "{hours} sa önce",
+  "@timeHoursAgo": {
+    "placeholders": {
+      "hours": {}
+    }
+  },
+  "timeDaysAgo": "{days} gün önce",
+  "@timeDaysAgo": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "timeHours": "{hours} sa",
+  "@timeHours": {
+    "placeholders": {
+      "hours": {}
+    }
+  },
+  "timeHoursMinutes": "{hours} sa {minutes} dk",
+  "@timeHoursMinutes": {
+    "placeholders": {
+      "hours": {},
+      "minutes": {}
+    }
+  },
+  "timeSeconds": "{seconds} sn",
+  "@timeSeconds": {
+    "placeholders": {
+      "seconds": {}
+    }
+  },
+  "timeMinutesSeconds": "{minutes} dk {seconds} sn",
+  "@timeMinutesSeconds": {
+    "placeholders": {
+      "minutes": {},
+      "seconds": {}
+    }
+  },
+  "yesterday": "Dün",
+  "monthNames": "Oca Şub Mar Nis May Haz Tem Ağu Eyl Eki Kas Ara",
+  "weekdayNames": "Pzt Sal Çar Per Cum Cmt Paz",
+  "dayAndMonth": "{day} {month}",
+  "@dayAndMonth": {
+    "placeholders": {
+      "day": {},
+      "month": {}
+    }
+  },
+  "locationUpdated": "Güncellendi: {ago} ({time})",
+  "@locationUpdated": {
+    "placeholders": {
+      "ago": {},
+      "time": {}
+    }
+  },
+  "helpNoLocation": "Konum henüz gelmedi.",
+  "helpLocationAt": "Konum: {ago}",
+  "@helpLocationAt": {
+    "placeholders": {
+      "ago": {}
+    }
+  },
+  "helpTellChild": "Çocuğunuza gördüğünüzü bildirin; ekranında \"Ailen geliyor\" yazacak.",
+  "holdToTalk": "Basılı tut ve konuş",
+  "youAreTalking": "Konuşuyorsun… bırakınca biter",
+  "walkieOpeningNow": "Telsiz açılıyor…",
+  "connectionNone": "Bağlantı kurulamadı",
+  "walkieNoMic": "Mikrofon izni yok · yalnızca dinleyebilirsin (Ayarlar → Autism Support → Mikrofon)",
+  "pinSet": "PIN'inizi belirleyin",
+  "parentAreaReason": "Ebeveyn alanına geçmek için kimliğinizi doğrulayın",
+  "language": "Dil",
+  "languageHint": "Uygulama, Bulut ve videolar bu dilde konuşur. Bu telefon için geçerlidir.",
+  "sayImSad": "Üzgünüm",
+  "sayImHappy": "Mutluyum",
+  "sayImScared": "Korkuyorum",
+  "sayImAngry": "Kızgınım",
+  "sayImTired": "Yoruldum",
+  "sayTooLoud": "Ses çok fazla",
+  "sayWantToPlay": "Oynamak istiyorum",
+  "sayWantHug": "Sarılmak istiyorum",
+  "breathStart": "Birlikte nefes alalım. Rahatça otur.",
+  "breathIn1": "Burnundan yavaşça nefes al.",
+  "breathOut1": "Şimdi ağzından yavaşça ver.",
+  "breathIn2": "Yine burnundan yavaşça al.",
+  "breathOut2": "Ve yavaşça ver.",
+  "breathIn3": "Bir kez daha, yavaşça al.",
+  "breathOut3": "Ve bırak.",
+  "breathEnd": "Çok güzel yaptın. Şimdi biraz daha sakinsin.",
+  "breakTimeUp": "Bugünlük ekran süresi bitti.\nYarın yine görüşürüz!",
+  "breakRest": "Şimdi dinlenme zamanı.",
+  "breakTitle": "Mola zamanı",
+  "familyComingSpoken": "Ailen geliyor! Haberini gördüler ve yanına geliyorlar.",
+  "bannerComingTalk": "Ailen geliyor · Konuşmak için dokun",
+  "bannerWalkieTalk": "Ailen telsizde · Konuşmak için dokun",
+  "familyComing": "Ailen geliyor",
+  "hello": "Merhaba",
+  "childStars": "⭐ {stars} yıldızın var",
+  "@childStars": {
+    "placeholders": {
+      "stars": {
+        "type": "int"
+      }
+    }
+  },
+  "moodQuestion": "Bugün nasıl hissediyorsun?",
+  "moodShared": "Ailen nasıl hissettiğini görebilir.",
+  "walkieChildWaiting": "Ailen gelince konuşabilirsin",
+  "walkieChildPeer": "Ailen konuşuyor, dinle",
+  "walkieChildHeard": "Seni duyuyorlar",
+  "walkieOpening": "Telsiz açılıyor",
+  "connecting": "Bağlanıyor",
+  "walkieChildUnavailable": "Şu an konuşulamıyor",
+  "walkieChildNoMic": "Mikrofon kapalı. Ailenden yardım iste.",
+  "walkieFamilyHears": "Ailen seni duyuyor",
+  "walkieReleaseHint": "Bitince düğmeyi bırak.",
+  "walkieFamilyTalks": "Ailen konuşuyor",
+  "walkieListenHint": "Sessizce dinle.",
+  "walkieFamilyHere": "Ailen burada!",
+  "walkieHoldHint": "Düğmeye basılı tut, konuş, sonra bırak.",
+  "walkieFamilySoon": "Ailen birazdan gelir",
+  "walkieFamilySoonHint": "Ailen telsizi açınca burada konuşabilirsiniz.",
+  "walkieNotWorking": "Telsiz şu an çalışmıyor",
+  "askFamily": "Ailenden yardım isteyebilirsin.",
+  "waitABit": "Biraz bekle.",
+  "sectionClosedTitle": "Bu bölüm şu an kapalı",
+  "sectionClosedHint": "Ana sayfada başka bir şey seçebilirsin.",
+  "homePage": "Ana sayfa",
+  "cardsTouch": "Kartlara dokun",
+  "cardsSay": "Söyle",
+  "cardsClear": "Temizle",
+  "companionAskAgain": "Şimdi nasıl hissediyorsun? Bana söyleyebilir ya da bir resim seçebilirsin.",
+  "companionListening": "Seni dinliyorum…",
+  "companionPictures": "Resimlerden birini seçerek konuşabilirsin.",
+  "companionStopListening": "Dinlemeyi bitir",
+  "companionTapToStop": "Bitirmek için dokun",
+  "gameTryAgain": "Tekrar deneyelim",
+  "gameGreat": "Harika!",
+  "gameGreatStar": "Harika! 🌟",
+  "gameRound": "{total} turdan {current}.",
+  "@gameRound": {
+    "placeholders": {
+      "total": {},
+      "current": {}
+    }
+  },
+  "gameDoneTitle": "Harika oynadın!",
+  "gameStarsWon": "⭐ × {stars} yıldız kazandın",
+  "@gameStarsWon": {
+    "placeholders": {
+      "stars": {
+        "type": "int"
+      }
+    }
+  },
+  "gameTriedWell": "Çok güzel denedin.",
+  "gamePlayAgain": "Tekrar oyna",
+  "gameOther": "Başka oyun",
+  "memorySpoken": "Kartlara dokun ve eşlerini bul.",
+  "memoryFoundStar": "Eşini buldun! 🌟",
+  "memoryAll": "Harika! Hepsini buldun.",
+  "memoryFound": "Eşini buldun!",
+  "memoryTitle": "Eş kartları bul",
+  "memoryHidden": "Kapalı kart",
+  "sequenceSpoken": "{title}. Önce ne yapıyoruz?",
+  "@sequenceSpoken": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "sequenceDone": "{step}. Harika! Doğru sırayla yaptın.",
+  "@sequenceDone": {
+    "placeholders": {
+      "step": {}
+    }
+  },
+  "helpSending": "Ailene haber veriyorum…",
+  "helpUnsent": "Ailene henüz ulaşamadım.",
+  "helpUnsentAdult": "Yanında bir büyük varsa ondan yardım iste. Haberin hazır, birazdan kendiliğinden gidecek.",
+  "helpUnsentCall": "Aileni arayabilirsin. Haberin hazır, birazdan kendiliğinden gidecek.",
+  "helpSent": "Ailene haber verdim.",
+  "helpSentHint": "Sakin ol, güvendesin. Birazdan seninle olacaklar. Beklerken yavaşça nefes alabilirsin.",
+  "helpUnseen": "Ailen haberi henüz görmedi.",
+  "helpUnseenAdult": "Haberin onları bekliyor. Yanında bir büyük varsa ondan yardım iste.",
+  "helpUnseenCall": "Haberin onları bekliyor. İstersen aileni ara.",
+  "helpComing": "Ailen geliyor! 💛",
+  "helpComingHint": "Haberini gördüler ve yanına geliyorlar.",
+  "back": "Geri",
+  "helpCannotCall": "Bu cihaz arama yapamıyor. Numarayı bir büyüğe göster:\n{phone}",
+  "@helpCannotCall": {
+    "placeholders": {
+      "phone": {}
+    }
+  },
+  "talkToFamily": "Ailemle konuş",
+  "homeScreen": "Ana ekran",
+  "callFamily": "Aileni ara",
+  "breatheTogether": "Birlikte nefes alalım",
+  "helpByMistake": "Yanlışlıkla bastım",
+  "locationDenied": "Konum izni kapalı",
+  "locationSetupDenied": "Çocuğunuzun yerini görebilmeniz için iPhone Ayarları'nda Autism Support → Konum bölümünden \"Uygulamayı Kullanırken\"i seçin ve \"Kesin Konum\"u açın.",
+  "locationServicesOff": "Konum Servisleri kapalı",
+  "locationSetupServices": "Bu telefonda konum tamamen kapalı. Ayarlar → Gizlilik ve Güvenlik → Konum Servisleri'ni açın.",
+  "forParent": "Ebeveyn için",
+  "locationSetupAsk": "Çocuğunuzun yerini yalnızca siz görürsünüz. iPhone sorduğunda \"Uygulamayı Kullanırken İzin Ver\"i seçin; \"Kesin Konum\" açık kalsın.",
+  "locationAllow": "İzinleri ver",
+  "locationSharing": "Konum paylaşımı",
+  "notNow": "Şimdi değil",
+  "exitPinHint": "Çocuk modundan çıkarken bu PIN sorulur. Çocuğunuza söylemeyin.",
+  "exitPinTitle": "Çıkış PIN'i belirleyin",
+  "videoMissing": "Video bulunamadı",
+  "videoAgain": "Tekrar izle",
+  "videoPause": "Durdur",
+  "videoPlay": "Oynat",
+  "videoRestart": "Baştan başlat",
+  "scheduleStepSpoken": "Aferin! {step} bitti.",
+  "@scheduleStepSpoken": {
+    "placeholders": {
+      "step": {}
+    }
+  },
+  "scheduleAllDone": "Bugünkü adımların bitti.",
+  "scheduleNow": "Şimdi",
+  "scheduleDone": "Bitti",
+  "scheduleNext": "Sonra",
+  "hintCompanion": "Bulut ile sohbet et",
+  "hintGames": "Eğitici oyunlar",
+  "hintVideos": "İzle ve öğren",
+  "hintSchedule": "Bugünkü adımlar",
+  "hintCards": "Ne istediğini göster",
+  "hintWalkie": "Ailenle konuş",
+  "hintCalm": "Yavaşça nefes al",
+  "help": "Yardım",
+  "switchToParent": "Ebeveyn moduna geç",
+  "pairingWrongCode": "Kod yanlış veya süresi dolmuş. Ebeveyn telefonundan yeni kod alın.",
+  "connectionFailed": "Bağlantı kurulamadı. İnterneti kontrol edip tekrar deneyin.",
+  "pairingRejected": "Bağlantı onaylanmadı. Yeni kodla tekrar deneyebilirsiniz.",
+  "pairingTitle": "Cihazı Eşleştir",
+  "pairingIntro": "Ebeveyn telefonunun ana sayfasında \"Cihaz eşleştir\"e dokunun ve çıkan {length} haneli kodu buraya girin.",
+  "@pairingIntro": {
+    "placeholders": {
+      "length": {}
+    }
+  },
+  "pairingButton": "Eşleştir",
+  "pairingDemoCode": "Demo kodu: {code}",
+  "@pairingDemoCode": {
+    "placeholders": {
+      "code": {}
+    }
+  },
+  "pairingWaiting": "Onay bekleniyor",
+  "pairingCompare": "Ebeveyn telefonunda da bu sayı çıkacak. Aynıysa oradan onaylayın.",
+  "nameMissing": "Lütfen adınızı yazın.",
+  "registerTitle": "Kayıt Ol",
+  "fullName": "Ad Soyad",
+  "email": "E-posta",
+  "registerConsent": "Aydınlatma metnini okudum; çocuğumun verilerinin ve konumunun işlenmesine onay veriyorum.",
+  "createAccount": "Hesap oluştur",
+  "confirmAccount": "Ebeveyn hesabınızı doğrulayın",
+  "accountPassword": "Hesap şifresi",
+  "confirm": "Onayla",
+  "bulut": "Bulut",
+  "codeInputLabel": "Doğrulama kodu, {length} hane",
+  "@codeInputLabel": {
+    "placeholders": {
+      "length": {}
+    }
+  },
+  "talkButtonLabel": "Bas-konuş düğmesi",
+  "parentPin": "Ebeveyn PIN'i",
+  "pinWait": "Çok fazla yanlış deneme. Yeniden deneme saati: {time}",
+  "@pinWait": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "pinWrong": "PIN yanlış, tekrar deneyin.",
+  "pinForgot": "PIN'imi unuttum",
+  "pinsDiffer": "İki PIN aynı değil, baştan girin.",
+  "pinRepeat": "PIN'inizi bir kez daha girin",
+  "micNeeded": "Mikrofon izni gerekiyor (Ayarlar → Autism Support).",
+  "holdToTalkHint": "Konuşmak için düğmeyi basılı tut.",
+  "recording": "Dinliyorum… {time}",
+  "@recording": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "sending": "Gönderiliyor…",
+  "quickActions": "Hızlı işlemler",
+  "today": "Bugün",
+  "goodMorning": "Günaydın",
+  "goodAfternoon": "İyi günler",
+  "goodEvening": "İyi akşamlar",
+  "firstChildTitle": "İlk çocuk profilini ekleyin",
+  "firstChildHint": "Profil oluşturunca çocuğunuzun cihazını eşleştirebilir ya da bu telefonu çocuk moduna alabilirsiniz.",
+  "add": "Ekle",
+  "childSummary": "{age} yaş · ⭐ {stars} yıldız",
+  "@childSummary": {
+    "placeholders": {
+      "age": {},
+      "stars": {
+        "type": "int"
+      }
+    }
+  },
+  "rightNow": "ŞU AN",
+  "switchToChild": "Çocuk moduna geç",
+  "switchToChildHint": "Telefonu çocuğunuza verin. Geri dönmek için Face ID veya PIN gerekir.",
+  "location": "Konum",
+  "locationTileHint": "Son görülen yer",
+  "walkie": "Telsiz",
+  "walkieTileHint": "Canlı konuş",
+  "dailySchedule": "Günlük program",
+  "scheduleTileHint": "Resimli adımlar",
+  "restrictions": "Kısıtlamalar",
+  "restrictionsTileHint": "Süre ve içerik",
+  "reports": "Raporlar",
+  "lastSevenDays": "Son 7 gün",
+  "pairDevice": "Cihaz eşleştir",
+  "connectPhone": "Telefon bağla",
+  "phonesConnected": "{phones} telefon bağlı",
+  "@phonesConnected": {
+    "placeholders": {
+      "phones": {
+        "type": "int"
+      }
+    }
+  },
+  "noMoodYet": "Henüz duygu seçilmedi",
+  "lastMood": "Son duygu: {mood}",
+  "@lastMood": {
+    "placeholders": {
+      "mood": {}
+    }
+  },
+  "noMoodHint": "Çocuğunuz \"Konuşalım\"da modunu seçince burada görünür.",
+  "correctOf": "{correct}/{total} doğru",
+  "@correctOf": {
+    "placeholders": {
+      "correct": {},
+      "total": {}
+    }
+  },
+  "seeFullReport": "Tüm raporu gör",
+  "locationUpdates": "Çocuk modu açıkken konum birkaç dakikada bir güncellenir.",
+  "addChildFirst": "Önce bir çocuk ekleyin.",
+  "sharingUnknown": "Bilinmiyor",
+  "sharingUnknownHint": "Çocuğun cihazında uygulama açılınca izin durumu burada görünür.",
+  "sharingThisPhone": "Bu telefon",
+  "sharingThisPhoneHint": "Çocuk modu sizin telefonunuzda açılıyor; gösterilen yer bu telefonun konumu.",
+  "sharingApproximate": "Yaklaşık konum",
+  "sharingApproximateHint": "Konum kilometreler düzeyinde. Çocuğun cihazında Ayarlar → Autism Support → Konum → \"Kesin Konum\"u açın.",
+  "sharingPrecise": "Açık · Kesin",
+  "sharingPreciseHint": "Çocuk modu açıkken, ekran kilitlense de gelir. Çocuk uygulamayı kaydırıp tamamen kapatırsa durur.",
+  "sharingNotAsked": "İzin henüz verilmedi",
+  "sharingNotAskedHint": "Çocuğun cihazında uygulamayı açın ve \"Konum paylaşımı\" ekranında \"İzinleri ver\"e dokunun.",
+  "sharingDeniedHint": "Çocuğun cihazında Ayarlar → Autism Support → Konum → \"Uygulamayı Kullanırken\"i seçin.",
+  "sharingServicesHint": "Çocuğun cihazında Ayarlar → Gizlilik ve Güvenlik → Konum Servisleri'ni açın.",
+  "unlockReason": "Ebeveyn alanını açmak için kimliğinizi doğrulayın",
+  "unlockFaceId": "Face ID ile aç",
+  "unlockPin": "PIN ile gir",
+  "unlockTryFaceId": "Face ID ile dene",
+  "parentArea": "Ebeveyn alanı",
+  "unlockHint": "Devam etmek için kimliğinizi doğrulayın",
+  "unlockHintFor": "{email} · Devam etmek için kimliğinizi doğrulayın",
+  "@unlockHintFor": {
+    "placeholders": {
+      "email": {}
+    }
+  },
+  "tabHome": "Ana Sayfa",
+  "settings": "Ayarlar",
+  "walkieParentWaiting": "{name} telsizi açınca konuşabilirsiniz",
+  "@walkieParentWaiting": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "walkiePeerTalkingNow": "{name} konuşuyor…",
+  "@walkiePeerTalkingNow": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "walkieParentTalking": "Konuşuyorsunuz… bırakınca biter",
+  "walkieParentNoMic": "Mikrofon izni yok · yalnızca dinleyebilirsiniz (Ayarlar → Autism Support → Mikrofon)",
+  "walkieDemo": "Demo modu: canlı ses için iki telefon ve Firebase bağlantısı gerekir.",
+  "walkieHearsYou": "Sizi duyuyor",
+  "walkieHearsYouHint": "Sesiniz {name}'in telefonundan anında çıkıyor.",
+  "@walkieHearsYouHint": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "walkiePeerTalks": "{name} konuşuyor",
+  "@walkiePeerTalks": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "walkiePeerTalksHint": "Dinleyin; bitince siz konuşabilirsiniz.",
+  "connectingNow": "Bağlanıyor…",
+  "walkieConnectingHint": "Ses bağlantısı kuruluyor.",
+  "walkieNotYet": "{name} henüz telsizde değil",
+  "@walkieNotYet": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "walkieNotYetHint": "{name}'in ekranında \"Ailen telsizde\" yazısı çıktı. Telsizi açınca ikiniz de anında konuşabilirsiniz.",
+  "@walkieNotYetHint": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "walkieChannelOpen": "Kanal açık",
+  "walkieChannelHint": "Düğmeye basılı tutup konuşun; {name} sizi anında duyar. Bırakınca {name} cevap verebilir.",
+  "@walkieChannelHint": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "walkieFailed": "Ses bağlantısı kurulamadı",
+  "walkieFailedHint": "İki telefonun da internete bağlı olduğunu kontrol edin. Telsiz denemeyi sürdürüyor.",
+  "statusConnected": "Bağlı",
+  "statusWaiting": "Bekleniyor",
+  "statusFailed": "Bağlanamadı",
+  "reportsOf": "{name} · Raporlar",
+  "@reportsOf": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "reportsEmpty": "Son 7 günde kayıt yok",
+  "reportsEmptyHint": "Çocuğunuz uygulamayı kullandıkça süreler, oyun sonuçları ve duygular burada görünür.",
+  "reportTotal": "Toplam",
+  "reportDailyAverage": "Günlük ort.",
+  "reportGameCorrect": "Oyunda doğru",
+  "reportDailyUse": "Günlük kullanım",
+  "reportBySection": "Bölümlere göre",
+  "reportNoSections": "Bu hafta bölüm kullanımı yok.",
+  "reportMoods": "Duygu günlüğü",
+  "reportNoMoods": "Bu hafta duygu seçilmedi. Çocuğunuz ana ekranda \"Bugün nasıl hissediyorsun?\" sorusuna cevap verince burada görünür.",
+  "reportSessions": "{sessions} oturum · {time}",
+  "@reportSessions": {
+    "placeholders": {
+      "sessions": {
+        "type": "int"
+      },
+      "time": {}
+    }
+  },
+  "reportRate": "%{percent} doğru",
+  "@reportRate": {
+    "placeholders": {
+      "percent": {}
+    }
+  },
+  "screenTime": "Ekran süresi",
+  "dailyLimit": "Günlük süre sınırı",
+  "dailyLimitHint": "Oyunlar, Videolar ve Konuşalım sayılır",
+  "dailyLimitValue": "Günde {minutes} dakika",
+  "@dailyLimitValue": {
+    "placeholders": {
+      "minutes": {}
+    }
+  },
+  "minutesShort": "{minutes} dk",
+  "@minutesShort": {
+    "placeholders": {
+      "minutes": {}
+    }
+  },
+  "allowedHours": "Kullanım saatleri: {from}:00 – {to}:00",
+  "@allowedHours": {
+    "placeholders": {
+      "from": {},
+      "to": {}
+    }
+  },
+  "difficulty": "Oyun zorluğu",
+  "difficultyEasy": "Kolay",
+  "difficultyMedium": "Orta",
+  "difficultyHard": "Zor",
+  "sensorySettings": "Duyusal ayarlar",
+  "sounds": "Sesler",
+  "soundsHint": "Bulut, yönergeler ve videolar. Kapalıyken de Kartlar konuşur: çocuğunuzun kendi sözüdür.",
+  "animations": "Animasyonlar",
+  "animationsHint": "Kapalıyken ekranlar tamamen durağan olur",
+  "scheduleReset": "Yeni gün: tüm adımları sıfırla",
+  "scheduleAddStep": "Adım ekle",
+  "scheduleEmpty": "Programda adım yok.",
+  "stepCompleted": "Tamamlandı",
+  "stepWaiting": "Bekliyor",
+  "stepName": "Adım (ör. Elini yıka)",
+  "faceIdEnableReason": "Face ID ile kilidi açmayı etkinleştirin",
+  "faceIdFailed": "Face ID doğrulanamadı. Cihaz ayarlarından Face ID'yi kontrol edin.",
+  "updateMyDetails": "Bilgilerimi güncelle",
+  "updateMyDetailsHint": "Ad, e-posta, telefon ve şifre",
+  "security": "Güvenlik",
+  "faceIdLock": "Face ID ile kilit",
+  "faceIdLockHint": "Ebeveyn alanına geçerken Face ID sorulur",
+  "changePin": "Ebeveyn PIN'ini değiştir",
+  "changePinHint": "Face ID kullanılamadığında sorulur",
+  "thisDevice": "Bu cihaz",
+  "switchToChildFor": "{name} için çocuk moduna geç",
+  "@switchToChildFor": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "faceIdToReturn": "Geri dönmek için Face ID gerekir",
+  "makeChildsPhone": "Bu telefonu çocuğumun telefonu yap",
+  "makeChildsPhoneHint": "Başka bir telefondan kodla eşleştirilir",
+  "makeChildsPhoneAsk": "Bu telefon çocuğunuzun telefonu olsun mu?",
+  "makeChildsPhoneDetail": "Ebeveyn alanından çıkılacak ve eşleştirme kodu istenecek. Kodu, ebeveyn hesabınızın açık olduğu başka bir telefondan alabilirsiniz.",
+  "change": "Değiştir",
+  "privacy": "Gizlilik",
+  "privacyDetail": "Bulut ile yapılan sohbetler kaydedilmez; yalnızca seçilen duygu raporlarda görünür. Konum ve sesli mesajlar yalnızca sizin ve eşleşmiş cihazın erişebildiği şekilde saklanır.",
+  "signOutAsk": "Çıkış yapmak istediğinize emin misiniz?",
+  "signOutDetail": "Tekrar girmek için e-posta ve şifreniz, ardından Face ID gerekecek.",
+  "newPin": "Yeni PIN",
+  "currentPin": "Şimdiki PIN'iniz",
+  "emailLinkSent": "Yeni adrese onay bağlantısı gönderdik; onaylayınca e-postanız değişir.",
+  "emailUpdated": "E-postanız güncellendi.",
+  "changeEmail": "E-postayı değiştir",
+  "newEmail": "Yeni e-posta",
+  "currentPassword": "Mevcut şifre",
+  "phoneAdded": "Telefon numaranız doğrulandı ve eklendi.",
+  "phoneNumber": "Telefon numarası",
+  "enterSmsCode": "SMS kodunu girin",
+  "smsCodeSentTo": "{phone} numarasına gönderilen 6 haneli kodu girin.",
+  "@smsCodeSentTo": {
+    "placeholders": {
+      "phone": {}
+    }
+  },
+  "verify": "Doğrula",
+  "newPasswordsDiffer": "Yeni şifreler aynı değil.",
+  "passwordChangedShort": "Şifreniz değiştirildi.",
+  "nameUpdated": "Adınız güncellendi.",
+  "signInDetails": "Giriş bilgileri",
+  "phone": "Telefon",
+  "phoneNotAdded": "Eklenmedi · şifremi unuttum için ekleyin",
+  "phoneVerified": "{phone} · doğrulandı",
+  "@phoneVerified": {
+    "placeholders": {
+      "phone": {}
+    }
+  },
+  "profileSecurityNote": "E-posta ve şifre değişikliklerinde güvenliğiniz için mevcut şifreniz sorulur. Telefon numarası SMS koduyla doğrulanmadan eklenmez.",
+  "notPaired": "Bağlanmadı",
+  "activeNow": "Şu an aktif",
+  "noActivity": "Bir etkinlikte değil",
+  "newPhoneTitle": "Yeni telefon bağlanmak istiyor",
+  "newPhoneAsk": "Bir telefon {name} profilinin kodunu girdi. O telefonun ekranında bu sayı yazıyor mu?",
+  "@newPhoneAsk": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "newPhoneWarning": "Kodu siz girmediyseniz reddedin.",
+  "newPhoneReject": "Farklı, reddet",
+  "newPhoneApprove": "Aynı, onayla",
+  "asksForHelp": "{name} yardım istiyor",
+  "@asksForHelp": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "helpOnMyWay": "Gördüm, geliyorum",
+  "talkByWalkie": "Telsizle konuş",
+  "onYourWay": "{name} için yola çıktınız",
+  "@onYourWay": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "closeCallHint": "Yanına ulaşınca çağrıyı kapatın",
+  "close": "Kapat",
+  "helpPhoneAdd": "Yardım numarası ekleyin",
+  "helpPhoneAddHint": "İnternet yokken Yardım'a basılırsa çocuğunuz sizi arayabilsin.",
+  "helpPhoneOf": "Yardım numarası · {name}",
+  "@helpPhoneOf": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "helpPhoneMissing": "Ekli değil. İnternet yokken sizi arayamaz.",
+  "helpPhone": "Yardım numarası",
+  "helpPhoneDetail": "{name} internet yokken Yardım'a basarsa ekranında \"Aileni ara\" düğmesi çıkar ve bu numara aranır.",
+  "@helpPhoneDetail": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "notifyAskTitle": "Yardım çağrısını kaçırmayın",
+  "notifyAskDetail": "Çocuğunuz Yardım'a basınca telefonunuza bildirim gelsin. Bunun için bildirim izni gerekiyor.",
+  "allow": "İzin ver",
+  "notifyOff": "Bildirimler kapalı",
+  "notifyOffHint": "Yardım çağrısını ancak uygulama açıkken görürsünüz. Açmak için dokunun.",
+  "codeFailed": "Kod alınamadı. İnternet bağlantınızı kontrol edin.",
+  "removePhoneAsk": "Telefon kaldırılsın mı?",
+  "removePhoneDetail": "Bu telefon {name} profilinden çıkar ve artık yardım çağrısı gönderemez. Yeniden bağlamak için yeni kod gerekir.",
+  "@removePhoneDetail": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "remove": "Kaldır",
+  "removePhoneFailed": "Telefon henüz kaldırılamadı. İnternet bağlantınızı kontrol edin.",
+  "connectPhoneFor": "{name} · Telefon bağla",
+  "@connectPhoneFor": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "connectedPhone": "Bağlı telefon",
+  "connectedOn": "{day} bağlandı",
+  "@connectedOn": {
+    "placeholders": {
+      "day": {}
+    }
+  },
+  "phoneConnected": "Telefon bağlandı",
+  "phoneConnectedHint": "Kuruluma çocuğun telefonunda devam edin.",
+  "codeExpiredShort": "Kodun süresi doldu.",
+  "newCode": "Yeni kod al",
+  "pairingSteps": "Çocuğun telefonunda uygulamayı açıp Çocuk'u seçin ve bu kodu girin. Sonra bağlantıyı buradan onaylayın.",
+  "pairingCodeNote": "Kod 10 dakika geçerli ve tek kullanımlıktır.",
+  "helpNoticeTitle": "🆘 {name} yardım istiyor",
+  "@helpNoticeTitle": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "helpNoticeBody": "Uygulamayı açıp çocuğunuza gördüğünüzü bildirin.",
+  "helpMistakeTitle": "{name} yanlışlıkla bastı",
+  "@helpMistakeTitle": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "helpMistakeBody": "Yardım çağrısını kendisi iptal etti.",
+  "helpMistakeToast": "{title}. Yardım çağrısını kendisi iptal etti.",
+  "@helpMistakeToast": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "newPhoneNotice": "{name} için yeni telefon",
+  "@newPhoneNotice": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "newPhoneNoticeBody": "Bağlanmak istiyor. Onaylamak için uygulamayı açın.",
+  "walkieNotice": "📻 {name} telsizde",
+  "@walkieNotice": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "walkieNoticeBody": "Konuşmak için telsizi açın.",
+  "walkieNoticeToast": "📻 {name} telsizde, sizi bekliyor",
+  "@walkieNoticeToast": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "talk": "Konuş",
+  "nameEmpty": "Ad boş olamaz.",
+  "emailInvalid": "Geçerli bir e-posta adresi girin.",
+  "phoneNoAccount": "Bu telefon numarasına bağlı bir hesap yok. E-postanızla giriş yapın; numaranızı Ayarlar → Bilgilerimi güncelle'den ekleyebilirsiniz.",
+  "currentPasswordWrong": "Mevcut şifre hatalı.",
+  "signInFirst": "Önce giriş yapın.",
+  "phoneInvalidExample": "Geçerli bir cep telefonu girin (ör. 0555 123 45 67).",
+  "signInWrong": "E-posta veya şifre hatalı.",
+  "emailInUse": "Bu e-posta ile zaten bir hesap var.",
+  "passwordWeak": "Şifre çok zayıf; en az 8 karakter, harf ve rakam kullanın.",
+  "signInAgainError": "Güvenlik için çıkış yapıp tekrar giriş yapın.",
+  "codeWrong": "Kod hatalı. Tekrar deneyin.",
+  "codeExpired": "Kodun süresi doldu. Yeni kod isteyin.",
+  "linkExpired": "Bağlantının süresi doldu. Yeni kod isteyin.",
+  "linkInvalid": "Bağlantı/kod geçersiz veya daha önce kullanılmış.",
+  "phoneInvalid": "Geçerli bir cep telefonu girin.",
+  "phoneInUse": "Bu numara başka bir hesaba bağlı.",
+  "phoneSignInOff": "Telefonla doğrulama henüz açık değil. E-postanızı kullanın.",
+  "smsLimit": "SMS sınırına ulaşıldı. Biraz sonra tekrar deneyin.",
+  "noInternet": "İnternet bağlantısı yok.",
+  "tooManyTries": "Çok fazla deneme yapıldı. Biraz sonra tekrar deneyin.",
+  "unknownProblem": "Bir sorun oluştu ({code}).",
+  "@unknownProblem": {
+    "placeholders": {
+      "code": {}
+    }
+  },
+  "pairingCodeFailed": "Eşleştirme kodu üretilemedi, tekrar deneyin.",
+  "codeInvalid": "Kod geçersiz. Yeni kod isteyin.",
+  "codeWait": "Yeni kod için {seconds} saniye bekleyin.",
+  "@codeWait": {
+    "placeholders": {
+      "seconds": {}
+    }
+  },
+  "passwordShort": "Şifre en az 8 karakter olmalı.",
+  "passwordNoLetter": "Şifrede en az bir harf olmalı.",
+  "passwordNoDigit": "Şifrede en az bir rakam olmalı.",
+  "pinEasy": "Bu PIN kolay tahmin edilir, başka bir PIN seçin.",
+  "codeLocked": "Çok fazla yanlış deneme. Yeni kod isteyin.",
+  "demoNewEmail": "📧 Yeni e-posta",
+  "demoNewSms": "💬 Yeni SMS",
+  "demoCodeBody": "Autism Support doğrulama kodunuz: {code}. Bu kodu kimseyle paylaşmayın.",
+  "@demoCodeBody": {
+    "placeholders": {
+      "code": {}
+    }
+  },
+  "talkOfferCalmVideo": "Sakin bir video izleyebiliriz.",
+  "talkHello": "Merhaba {name}! Ben Bulut. Bugün nasıl hissediyorsun? Bana söyleyebilir ya da aşağıdaki resimlerden birini seçebilirsin.",
+  "@talkHello": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "talkHelloHappy": "Merhaba {name}! Mutlu olduğunu duymak beni çok sevindirdi. Bugün seni ne mutlu etti?",
+  "@talkHelloHappy": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "talkHelloCalm": "Merhaba {name}. Sakin hissetmen ne güzel. Birlikte biraz sohbet edelim mi?",
+  "@talkHelloCalm": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "talkHelloSad": "Merhaba {name}. Üzgün hissettiğini söyledin. Bu çok normal. Ben yanındayım. İstersen birlikte yavaşça nefes alalım.",
+  "@talkHelloSad": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "talkHelloAngry": "Merhaba {name}. Kızgın hissediyorsun. Kızmak da bir duygudur, sorun değil. Hadi birlikte yavaşça nefes alalım.",
+  "@talkHelloAngry": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "talkHelloScared": "Merhaba {name}. Korktuğunu söyledin. Şu an güvendesin, ben buradayım. {offer}",
+  "@talkHelloScared": {
+    "placeholders": {
+      "name": {},
+      "offer": {}
+    }
+  },
+  "talkHelloTired": "Merhaba {name}. Yorgun hissediyorsun. Biraz dinlenelim mi? {offer}",
+  "@talkHelloTired": {
+    "placeholders": {
+      "name": {},
+      "offer": {}
+    }
+  },
+  "talkOfferBreath": "İstersen birlikte yavaşça nefes alalım.",
+  "talkOfferFamily": "İstersen ailenle konuşabilirsin.",
+  "talkTellByWalkie": "{need} Telsizle ailene söyleyebilirsin.",
+  "@talkTellByWalkie": {
+    "placeholders": {
+      "need": {}
+    }
+  },
+  "talkTellByHelp": "{need} Yardım düğmesiyle ailene haber verebilirsin.",
+  "@talkTellByHelp": {
+    "placeholders": {
+      "need": {}
+    }
+  },
+  "talkClosed": "Bu bölüm şu an kapalı. İstersen biraz sohbet edelim ya da birlikte yavaşça nefes alalım.",
+  "talkBoredNothing": "Sıkıldın mı? Bana bugün ne yaptığını anlatabilirsin. Ya da birlikte yavaşça nefes alalım.",
+  "talkBored": "Sıkıldın mı?",
+  "talkBoredGame": "Birlikte bir oyun oynayabiliriz.",
+  "talkBoredVideo": "Kısa bir video izleyebiliriz.",
+  "talkNegated": "Bunu bana söylediğin için teşekkür ederim. Şu an nasıl hissediyorsun? Aşağıdaki resimlerden birini seçebilirsin.",
+  "talkRefused": "Tamam, sorun değil. İstediğin zaman buradayım. Başka bir şey anlatmak ister misin?",
+  "talkEmpty1": "Seni dinliyorum. Hazır olduğunda konuşabilirsin.",
+  "talkEmpty2": "Acele etme. İstersen aşağıdaki resimlerden birini seçebilirsin.",
+  "talkNeedsHelp": "Bunu bana söylediğin için teşekkür ederim. Ailene hemen haber verebiliriz. Yardım düğmesine basabilirsin.",
+  "talkTooMuch": "Etraf sana çok fazla gelmiş olabilir. Bu çok normal. Sessiz bir yere geçebilir ya da kulaklarını kapatabilirsin. İstersen birlikte nefes alalım.",
+  "talkSad1": "Üzgün hissettiğini anlıyorum. Üzgün olmak normaldir. Ben buradayım, seni dinliyorum.",
+  "talkSad2": "Üzüldüğünü söylediğin için teşekkür ederim. İstersen neden üzüldüğünü anlatabilirsin. İstersen de birlikte nefes alalım.",
+  "talkScared": "Korktuğunu söyledin. Şu an güvendesin. Ben buradayım. {offer}",
+  "@talkScared": {
+    "placeholders": {
+      "offer": {}
+    }
+  },
+  "talkAngry": "Kızgın hissediyorsun. Kızmak da bir duygudur, sorun değil. Hadi birlikte yavaşça nefes alalım. Ellerini sıkıp bırakmak da iyi gelebilir.",
+  "talkRestVideo": "Sakin bir video izleyebilir ya da gözlerini biraz kapatabilirsin.",
+  "talkRestEyes": "Gözlerini biraz kapatabilirsin.",
+  "talkTired": "Yorulmuşsun. Biraz dinlenmek çok iyi gelir. {offer}",
+  "@talkTired": {
+    "placeholders": {
+      "offer": {}
+    }
+  },
+  "talkHungry": "Karnın acıkmış olabilir.",
+  "talkThirsty": "Susamışsın. Su içmek iyi gelir.",
+  "talkToilet": "Tuvalete gitmen gerekiyor.",
+  "talkHug": "Sana kocaman, sıcacık bir sarılma gönderiyorum. Ailene sarılmak da çok iyi gelir.",
+  "talkMissFamily": "Aileni özlemiş olabilirsin.",
+  "talkGames": "Oyun oynamak çok güzel bir fikir! Oyunlar bölümüne gidebiliriz.",
+  "talkVideos": "Birlikte bir video izleyebiliriz. Videolar bölümünde güzel videolar var.",
+  "talkCalmDown": "Birlikte sakinleşelim. Yavaşça nefes alıp vereceğiz.",
+  "talkAskPlay": "Birlikte oyun oynamak ister misin?",
+  "talkAskMore": "Biraz daha anlatır mısın?",
+  "talkHappy1": "Bunu duyduğuma çok sevindim! Mutlu olduğunda ben de mutlu oluyorum. Bugün en çok neyi sevdin?",
+  "talkHappy2": "Ne güzel! Gülümsediğini hayal ediyorum. {question}",
+  "@talkHappy2": {
+    "placeholders": {
+      "question": {}
+    }
+  },
+  "talkLove": "Ben de seninle konuşmayı çok seviyorum.",
+  "talkGreeting": "Merhaba {name}! Seni görmek çok güzel. Bugün nasılsın?",
+  "@talkGreeting": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "talkWelcome": "Rica ederim. Seninle konuşmak çok güzel.",
+  "talkGoodbye": "Hoşça kal {name}. Ne zaman istersen buradayım.",
+  "@talkGoodbye": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "talkLetsStart": "Harika. Hadi başlayalım.",
+  "talkWhatElse": "Tamam. Başka ne anlatmak istersin?",
+  "talkUnknown1": "Seni dinliyorum. Biraz daha anlatır mısın?",
+  "talkUnknown2": "Anladım. Bunu bana söylediğin için teşekkür ederim. İstersen aşağıdaki resimlerden birini seçebilirsin.",
+  "talkUnknown3": "Seninle konuşmak çok güzel. Şu an nasıl hissediyorsun?",
+  "guideHello": "Merhaba.",
+  "guideHelloName": "Merhaba {name}.",
+  "@guideHelloName": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "guideIAmHere": "Ben Bulut. Yanındayım.",
+  "guideUntilFamily": "Ailen gelene kadar birlikte vakit geçirelim.",
+  "guideWhatNow": "Ne yapalım?",
+  "guideGlad": "Bunu duyduğuma sevindim.",
+  "guideHeard": "Seni duydum.",
+  "guideNoHurry": "Acele yok. Ben buradayım.",
+  "guideQuietly": "Ben sessizce yanındayım.",
+  "guideStory": "Sana bir masal anlatayım. Dinlemen yeter.",
+  "guideOkay": "Tamam, sorun değil.",
+  "videoHandsAbout": "El yıkamanın adımlarını sırayla öğrenelim.",
+  "videoTeethAbout": "Diş fırçalamayı adım adım yapalım.",
+  "videoFeelingsAbout": "Mutlu, üzgün, kızgın, korkmuş ve sakin yüzleri tanıyalım.",
+  "videoBreathingAbout": "Yavaş nefesle sakinleşmeyi öğrenelim.",
+  "videoHelloAbout": "Biriyle karşılaşınca nasıl selam verebiliriz?",
+  "voiceHeard": "dinlendi"
 }

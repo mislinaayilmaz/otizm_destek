@@ -4,13 +4,13 @@ import 'package:otizm_destek/backend/logic/pin_rules.dart';
 void main() {
   test('kolay tahmin edilen PIN kabul edilmez', () {
     for (final easy in ['1234', '4321', '0000', '7777', '6789', '9876']) {
-      expect(PinRules.problem(easy), isNotNull, reason: easy);
+      expect(PinRules.isEasy(easy), isTrue, reason: easy);
     }
   });
 
   test('sıradan bir PIN kabul edilir', () {
     for (final ok in ['2580', '1235', '9012', '1122']) {
-      expect(PinRules.problem(ok), isNull, reason: ok);
+      expect(PinRules.isEasy(ok), isFalse, reason: ok);
     }
   });
 

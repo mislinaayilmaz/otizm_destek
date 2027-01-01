@@ -27,12 +27,9 @@ class BreakScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final (emoji, message) = switch (status) {
-      ScreenTimeStatus.limitReached => (
-        '🌙',
-        'Bugünlük ekran süresi bitti.\nYarın yine görüşürüz!',
-      ),
+      ScreenTimeStatus.limitReached => ('🌙', context.strings.breakTimeUp),
       ScreenTimeStatus.outsidePlaces => ('🏡', context.strings.breakOutside),
-      _ => ('🌙', 'Şimdi dinlenme zamanı.'),
+      _ => ('🌙', context.strings.breakRest),
     };
 
     return Scaffold(
@@ -59,7 +56,7 @@ class BreakScreen extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.md),
             Text(
-              'Mola zamanı',
+              context.strings.breakTitle,
               textAlign: TextAlign.center,
               style: text.headlineMedium,
             ),
@@ -77,7 +74,7 @@ class BreakScreen extends StatelessWidget {
                 for (final section in sections)
                   BigCardButton(
                     emoji: section.emoji,
-                    label: section.label,
+                    label: section.label(context.strings),
                     color: section.color,
                     onTap: () => context.go(Routes.childActivity(section)),
                   ),

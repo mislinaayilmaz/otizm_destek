@@ -5,6 +5,7 @@ import 'package:otizm_destek/backend/models/child_status.dart';
 import 'package:otizm_destek/backend/state/data_providers.dart';
 
 import 'package:otizm_destek/frontend/theme/app_colors.dart';
+import 'package:otizm_destek/frontend/utils/strings.dart';
 import 'package:otizm_destek/frontend/utils/time_format.dart';
 import 'package:otizm_destek/frontend/widgets/widgets.dart';
 
@@ -20,21 +21,21 @@ class ChildPresencePill extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final status = ref.watch(childStatusProvider(childId)).value;
-    return presencePill(status);
+    return presencePill(context, status);
   }
 
-  static Widget presencePill(ChildStatus? status) {
+  static Widget presencePill(BuildContext context, ChildStatus? status) {
     final seen = status?.lastSeenAt;
     if (seen == null) {
-      return const StatusPill(
-        label: 'Bağlanmadı',
+      return StatusPill(
+        label: context.strings.notPaired,
         color: AppColors.textSecondary,
         background: AppColors.surfaceMuted,
       );
     }
     final active = DateTime.now().difference(seen) < activeWindow;
     return StatusPill(
-      label: active ? 'Şu an aktif' : TimeFormat.ago(seen),
+      label: active ? context.strings.activeNow : context.strings.ago(seen),
       color: active ? AppColors.success : AppColors.textSecondary,
       background: active ? AppColors.successSoft : AppColors.surfaceMuted,
     );
@@ -56,8 +57,8 @@ class ChildActivityText extends ConsumerWidget {
         ?.currentActivity;
     return Text(
       activity == null
-          ? 'Bir etkinlikte değil'
-          : '${activity.emoji}  ${activity.label}',
+          ? context.strings.noActivity
+          : '${activity.emoji}  ${activity.label(context.strings)}',
       style: style,
     );
   }

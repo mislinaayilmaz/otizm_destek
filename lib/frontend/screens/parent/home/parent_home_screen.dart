@@ -62,9 +62,9 @@ class ParentHomeScreen extends ConsumerWidget {
                 const SizedBox(height: AppSpacing.md),
                 HelpPhoneReminder(child: selected),
               ],
-              const SectionHeader('Hızlı işlemler'),
+              SectionHeader(context.strings.quickActions),
               _QuickActions(child: selected),
-              const SectionHeader('Bugün'),
+              SectionHeader(context.strings.today),
               _TodayCard(child: selected),
             ],
           ],
@@ -84,15 +84,15 @@ class _Greeting extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final hour = DateTime.now().hour;
     final hello = hour < 12
-        ? 'Günaydın'
+        ? context.strings.goodMorning
         : hour < 18
-        ? 'İyi günler'
-        : 'İyi akşamlar';
+        ? context.strings.goodAfternoon
+        : context.strings.goodEvening;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '${TimeFormat.day(DateTime.now())}, ${TimeFormat.hourMinute(DateTime.now())}',
+          '${context.strings.day(DateTime.now())}, ${TimeFormat.hourMinute(DateTime.now())}',
           style: text.bodyMedium,
         ),
         const SizedBox(height: 2),
@@ -110,12 +110,10 @@ class _NoChildYet extends StatelessWidget {
     return AppCard(
       child: EmptyState(
         emoji: '👶',
-        message: 'İlk çocuk profilini ekleyin',
-        detail:
-            'Profil oluşturunca çocuğunuzun cihazını eşleştirebilir ya da bu '
-            'telefonu çocuk moduna alabilirsiniz.',
+        message: context.strings.firstChildTitle,
+        detail: context.strings.firstChildHint,
         action: PrimaryButton(
-          label: 'Çocuk ekle',
+          label: context.strings.childAdd,
           icon: Icons.add_rounded,
           onPressed: () => context.push(Routes.addChild),
         ),
@@ -152,7 +150,7 @@ class _ChildSelector extends ConsumerWidget {
           ],
           ActionChip(
             avatar: const Icon(Icons.add_rounded, size: 18),
-            label: const Text('Ekle'),
+            label: Text(context.strings.add),
             onPressed: () => context.push(Routes.addChild),
           ),
         ],
@@ -196,7 +194,7 @@ class _ChildHeroCard extends ConsumerWidget {
                         ),
                       ),
                       Text(
-                        '${child.age} yaş · ⭐ $stars yıldız',
+                        context.strings.childSummary(child.age, stars),
                         style: text.bodyMedium?.copyWith(color: Colors.white70),
                       ),
                     ],
@@ -214,7 +212,7 @@ class _ChildHeroCard extends ConsumerWidget {
             ChildPresencePill(childId: child.id),
             const SizedBox(height: AppSpacing.md),
             Text(
-              'ŞU AN',
+              context.strings.rightNow,
               style: text.labelMedium?.copyWith(
                 color: Colors.white70,
                 letterSpacing: 1.2,
@@ -266,9 +264,9 @@ class _ChildModeSwitch extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Çocuk moduna geç', style: text.titleMedium),
+                Text(context.strings.switchToChild, style: text.titleMedium),
                 Text(
-                  'Telefonu çocuğunuza verin. Geri dönmek için Face ID veya PIN gerekir.',
+                  context.strings.switchToChildHint,
                   style: text.bodyMedium?.copyWith(fontSize: 13),
                 ),
               ],
@@ -293,43 +291,45 @@ class _QuickActions extends ConsumerWidget {
     final tiles = [
       QuickActionTile(
         icon: Icons.location_on_rounded,
-        title: 'Konum',
-        subtitle: 'Son görülen yer',
+        title: context.strings.location,
+        subtitle: context.strings.locationTileHint,
         tint: AppColors.primary,
         onTap: () => context.go(Routes.parentLocation),
       ),
       QuickActionTile(
         icon: Icons.mic_rounded,
-        title: 'Telsiz',
-        subtitle: 'Canlı konuş',
+        title: context.strings.walkie,
+        subtitle: context.strings.walkieTileHint,
         tint: const Color(0xFFD9488F),
         onTap: () => context.go(Routes.parentWalkie),
       ),
       QuickActionTile(
         icon: Icons.view_agenda_rounded,
-        title: 'Günlük program',
-        subtitle: 'Resimli adımlar',
+        title: context.strings.dailySchedule,
+        subtitle: context.strings.scheduleTileHint,
         tint: AppColors.warning,
         onTap: () => context.push(Routes.childSchedule(child.id)),
       ),
       QuickActionTile(
         icon: Icons.lock_clock_rounded,
-        title: 'Kısıtlamalar',
-        subtitle: 'Süre ve içerik',
+        title: context.strings.restrictions,
+        subtitle: context.strings.restrictionsTileHint,
         tint: const Color(0xFF7C5CDB),
         onTap: () => context.push(Routes.childRestrictions(child.id)),
       ),
       QuickActionTile(
         icon: Icons.insights_rounded,
-        title: 'Raporlar',
-        subtitle: 'Son 7 gün',
+        title: context.strings.reports,
+        subtitle: context.strings.lastSevenDays,
         tint: AppColors.success,
         onTap: () => context.push(Routes.childReports(child.id)),
       ),
       QuickActionTile(
         icon: Icons.phonelink_ring_rounded,
-        title: 'Cihaz eşleştir',
-        subtitle: phones == 0 ? 'Telefon bağla' : '$phones telefon bağlı',
+        title: context.strings.pairDevice,
+        subtitle: phones == 0
+            ? context.strings.connectPhone
+            : context.strings.phonesConnected(phones),
         tint: AppColors.textSecondary,
         onTap: () => showPairingSheet(context, child),
       ),
@@ -380,14 +380,16 @@ class _TodayCard extends ConsumerWidget {
             ),
             title: Text(
               latestMood == null
-                  ? 'Henüz duygu seçilmedi'
-                  : 'Son duygu: ${latestMood.emotion.label}',
+                  ? context.strings.noMoodYet
+                  : context.strings.lastMood(
+                      latestMood.emotion.label(context.strings),
+                    ),
               style: text.titleMedium,
             ),
             subtitle: Text(
               latestMood == null
-                  ? 'Çocuğunuz "Konuşalım"da modunu seçince burada görünür.'
-                  : '${TimeFormat.day(latestMood.at)} ${TimeFormat.hourMinute(latestMood.at)}',
+                  ? context.strings.noMoodHint
+                  : '${context.strings.day(latestMood.at)} ${TimeFormat.hourMinute(latestMood.at)}',
             ),
           ),
           if (recent.isNotEmpty) const Divider(),
@@ -400,21 +402,23 @@ class _TodayCard extends ConsumerWidget {
                 s.activity.emoji,
                 style: const TextStyle(fontSize: 24),
               ),
-              title: Text(s.activity.label),
+              title: Text(s.activity.label(context.strings)),
               subtitle: Text(
-                '${TimeFormat.day(s.startedAt)} ${TimeFormat.hourMinute(s.startedAt)}'
-                ' · ${TimeFormat.duration(s.duration)}',
+                '${context.strings.day(s.startedAt)} ${TimeFormat.hourMinute(s.startedAt)}'
+                ' · ${context.strings.duration(s.duration)}',
               ),
               trailing: s.correct + s.wrong == 0
                   ? null
-                  : Text('${s.correct}/${s.correct + s.wrong} doğru'),
+                  : Text(
+                      context.strings.correctOf(s.correct, s.correct + s.wrong),
+                    ),
             ),
           if (recent.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.sm),
               child: TextButton(
                 onPressed: () => context.push(Routes.childReports(child.id)),
-                child: const Text('Tüm raporu gör'),
+                child: Text(context.strings.seeFullReport),
               ),
             ),
         ],

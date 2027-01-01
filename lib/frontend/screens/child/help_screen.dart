@@ -15,6 +15,7 @@ import 'package:otizm_destek/frontend/routes.dart';
 import 'package:otizm_destek/frontend/screens/child/widgets/child_widgets.dart';
 import 'package:otizm_destek/frontend/theme/app_colors.dart';
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
+import 'package:otizm_destek/frontend/utils/strings.dart';
 
 /// Acil yardım: açıldığı anda ebeveynin telefonuna çağrı (konumla) gider.
 ///
@@ -110,34 +111,32 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
 
   String? get _phone => ref.read(currentChildProvider).value?.helpPhone;
 
-  static (String, String) _texts(HelpStage stage, String? phone) =>
-      switch (stage) {
-        HelpStage.sending => ('Ailene haber veriyorum…', 'Biraz bekle.'),
-        HelpStage.unreachable => (
-          'Ailene henüz ulaşamadım.',
-          phone == null
-              ? 'Yanında bir büyük varsa ondan yardım iste. '
-                    'Haberin hazır, birazdan kendiliğinden gidecek.'
-              : 'Aileni arayabilirsin. '
-                    'Haberin hazır, birazdan kendiliğinden gidecek.',
-        ),
-        HelpStage.delivered => (
-          'Ailene haber verdim.',
-          'Sakin ol, güvendesin. Birazdan seninle olacaklar. '
-              'Beklerken yavaşça nefes alabilirsin.',
-        ),
-        HelpStage.unanswered => (
-          'Ailen haberi henüz görmedi.',
-          phone == null
-              ? 'Haberin onları bekliyor. '
-                    'Yanında bir büyük varsa ondan yardım iste.'
-              : 'Haberin onları bekliyor. İstersen aileni ara.',
-        ),
-        HelpStage.coming => (
-          'Ailen geliyor! 💛',
-          'Haberini gördüler ve yanına geliyorlar.',
-        ),
-      };
+  (String, String) _texts(HelpStage stage, String? phone) => switch (stage) {
+    HelpStage.sending => (
+      context.strings.helpSending,
+      context.strings.waitABit,
+    ),
+    HelpStage.unreachable => (
+      context.strings.helpUnsent,
+      phone == null
+          ? context.strings.helpUnsentAdult
+          : context.strings.helpUnsentCall,
+    ),
+    HelpStage.delivered => (
+      context.strings.helpSent,
+      context.strings.helpSentHint,
+    ),
+    HelpStage.unanswered => (
+      context.strings.helpUnseen,
+      phone == null
+          ? context.strings.helpUnseenAdult
+          : context.strings.helpUnseenCall,
+    ),
+    HelpStage.coming => (
+      context.strings.helpComing,
+      context.strings.helpComingHint,
+    ),
+  };
 
   Future<void> _dial(String phone) async {
     final ok = await ref.read(phoneCallerProvider).call(phone);
@@ -177,7 +176,7 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
                       alignment: Alignment.centerLeft,
                       child: ChildRoundButton(
                         icon: Icons.arrow_back_rounded,
-                        label: 'Geri',
+                        label: context.strings.back,
                         onTap: () => context.go(Routes.childHome),
                       ),
                     ),
@@ -201,8 +200,9 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
                     if (_dialFailed && needsCall && phone != null) ...[
                       const SizedBox(height: AppSpacing.md),
                       Text(
-                        'Bu cihaz arama yapamıyor. Numarayı bir büyüğe '
-                        'göster:\n${CredentialRules.formatTrPhone(phone)}',
+                        context.strings.helpCannotCall(
+                          CredentialRules.formatTrPhone(phone),
+                        ),
                         textAlign: TextAlign.center,
                         style: text.titleLarge,
                       ),
@@ -229,7 +229,7 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
     if (coming) {
       return [
         ChildButton(
-          label: 'Ailemle konuş',
+          label: context.strings.talkToFamily,
           icon: Icons.mic_rounded,
           color: AppColors.rose,
           onPressed: () =>
@@ -237,7 +237,7 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
         ),
         gap,
         ChildButton(
-          label: 'Ana ekran',
+          label: context.strings.homeScreen,
           secondary: true,
           onPressed: () => context.go(Routes.childHome),
         ),
@@ -246,7 +246,7 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
     return [
       if (phoneToCall != null) ...[
         ChildButton(
-          label: 'Aileni ara',
+          label: context.strings.callFamily,
           icon: Icons.phone_rounded,
           color: AppColors.mint,
           onPressed: () => _dial(phoneToCall),
@@ -254,14 +254,14 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
         gap,
       ],
       ChildButton(
-        label: 'Birlikte nefes alalım',
+        label: context.strings.breatheTogether,
         color: AppColors.aqua,
         secondary: phoneToCall != null,
         onPressed: () => context.go(Routes.childActivity(ActivityType.calm)),
       ),
       gap,
       ChildButton(
-        label: 'Yanlışlıkla bastım',
+        label: context.strings.helpByMistake,
         secondary: true,
         onPressed: _cancel,
       ),

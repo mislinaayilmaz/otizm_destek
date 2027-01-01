@@ -5,6 +5,7 @@ import 'package:otizm_destek/backend/logic/verification_code.dart';
 
 import 'package:otizm_destek/frontend/theme/app_colors.dart';
 import 'package:otizm_destek/frontend/theme/ui_constants.dart';
+import 'package:otizm_destek/frontend/utils/strings.dart';
 
 /// 6 haneli doğrulama kodu girişi: altı kutu görünür, tek bir alan yazar.
 ///
@@ -50,7 +51,7 @@ class _CodeInputState extends State<CodeInput> {
     final value = _controller.text;
 
     return Semantics(
-      label: 'Doğrulama kodu, $length hane',
+      label: context.strings.codeInputLabel(length),
       child: GestureDetector(
         onTap: _focus.requestFocus,
         child: Stack(
